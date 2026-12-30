@@ -1,0 +1,17 @@
+# UI SDK Admin
+
+> React 19 + Vite 8 + Tailwind CSS v4 admin dashboard template built exclusively on `@ui-sdk/*` native Top Layer primitives with Vercel Geist theme, full RTL support, and Playwright browser verification.
+
+## Documentation
+
+- [README](./README.md): Quick start, runtime prerequisites, verification commands, and simulated auth overview.
+- [AGENTS](./AGENTS.md): Source entrypoints, UI SDK non-negotiable invariants, RBAC/API client wiring, and single-command check pipeline.
+- [DESIGN](./DESIGN.md): Theme SSOT (`src/styles/theme.css`), Geist typography, `--radius` linear scale, status contrast rules, and RTL conventions.
+
+## Core Modules
+
+- [Theme Tokens](./src/styles/theme.css): Light/dark surfaces, semantic status pairs, and border radius variables.
+- [API Client](./src/lib/api-client.ts): Zero-dependency native `fetch` wrapper with Bearer token injection, `AbortSignal` support, and RFC 7807 / Go JSON error extraction.
+- [Auth & RBAC](./src/stores/auth-store.ts): Auth session store, `hasRole` / `useHasRole` helpers, route guard (`src/routes/_authenticated/route.tsx`), and `<Can>` boundary (`src/components/can.tsx`).
+- [Table URL Sync](./src/hooks/use-table-url-state.ts): Two-way URL synchronization for pagination, global/column filters, and sorting.
+- [UI SDK Primitives](./src/components/ui/button.tsx): Headless `@ui-sdk/react/*` subpath wrappers (`Dialog`, `Sheet`, `AlertDialog`, `Select`, `Combobox`, `NumberInput`, `FileInput`, `Tree`, `Breadcrumb`, `Tabs`, `Calendar`, `Toast`, `Sidebar`).

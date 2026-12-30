@@ -2,6 +2,12 @@
   "name": "ui-sdk-admin",
   "private": false,
   "version": "2.3.0",
+  "description": "React 19 + Vite 8 + Tailwind CSS v4 admin dashboard template powered by UI SDK primitives and Vercel Geist theme.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Avlonjune7/ui-sdk-admin.git"
+  },
   "type": "module",
   "packageManager": "pnpm@11.25.0",
   "scripts": {
