@@ -130,4 +130,44 @@ describe('UserAuthForm', () => {
       })
     )
   })
+
+  it('parses query and hash in redirectTo instead of treating them as literal route path', async () => {
+    vi.clearAllMocks()
+
+    const { getByRole, getByLabelText } = await render(
+      <UserAuthForm redirectTo='/users?page=2#directory' />
+    )
+
+    await userEvent.fill(getByRole('textbox', { name: /Email/i }), 'a@b.com')
+    await userEvent.fill(getByLabelText('Password'), '1234567')
+    await userEvent.click(getByRole('button', { name: /Sign in/i }))
+
+    await vi.waitFor(() =>
+      expect(navigate).toHaveBeenCalledWith({
+        to: '/users',
+        search: { page: 2 },
+        hash: 'directory',
+        replace: true,
+      })
+    )
+  })
+
+  it('blocks open redirect to external origins and falls back to /', async () => {
+    vi.clearAllMocks()
+
+    const { getByRole, getByLabelText } = await render(
+      <UserAuthForm redirectTo='https://evil.example/steal' />
+    )
+
+    await userEvent.fill(getByRole('textbox', { name: /Email/i }), 'a@b.com')
+    await userEvent.fill(getByLabelText('Password'), '1234567')
+    await userEvent.click(getByRole('button', { name: /Sign in/i }))
+
+    await vi.waitFor(() =>
+      expect(navigate).toHaveBeenCalledWith({
+        to: '/',
+        replace: true,
+      })
+    )
+  })
 })

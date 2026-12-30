@@ -29,18 +29,28 @@ const queryClient = new QueryClient({
         if (failureCount > 3 && import.meta.env.PROD) return false
 
         const status = getErrorStatus(error)
-        return !(status !== undefined && [401, 403].includes(status))
+        if (
+          status !== undefined &&
+          status >= 400 &&
+          status < 500 &&
+          status !== 408 &&
+          status !== 429
+        ) {
+          return false
+        }
+        return true
       },
       refetchOnWindowFocus: import.meta.env.PROD,
       staleTime: 10 * 1000, // 10s
     },
     mutations: {
       onError: (error) => {
-        handleServerError(error)
-
         if (getErrorStatus(error) === 304) {
           toast.error('Content not modified!')
+          return
         }
+
+        handleServerError(error)
       },
     },
   },

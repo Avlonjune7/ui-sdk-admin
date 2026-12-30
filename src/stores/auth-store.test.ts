@@ -1,10 +1,7 @@
 import { clearCookies } from '@/test-utils/cookies'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-async function importAuthStore() {
-  const { useAuthStore } = await import('./auth-store')
-  return useAuthStore
-}
+import { beforeEach, describe, expect, it } from 'vitest'
+import { getCookie } from '@/lib/cookies'
+import { createAuthStore } from './auth-store'
 
 const sampleUser = {
   accountNo: 'ACC-1',
@@ -16,61 +13,81 @@ const sampleUser = {
 describe('useAuthStore', () => {
   beforeEach(() => {
     clearCookies()
-    vi.resetModules()
   })
 
-  it('starts with an empty access token when nothing is persisted', async () => {
-    const useAuthStore = await importAuthStore()
+  it('starts with an empty access token when nothing is persisted', () => {
+    const store = createAuthStore()
 
-    expect(useAuthStore.getState().auth.accessToken).toBe('')
-    expect(useAuthStore.getState().auth.user).toBeNull()
+    expect(store.getState().auth.accessToken).toBe('')
+    expect(store.getState().auth.user).toBeNull()
   })
 
-  it('persists access token so a new store instance reads it back', async () => {
-    const useAuthStore = await importAuthStore()
-    useAuthStore.getState().auth.setAccessToken('session-token')
+  it('persists access token so a new store instance reads it back', () => {
+    const store = createAuthStore()
+    store.getState().auth.setAccessToken('session-token')
 
-    vi.resetModules()
-    const useAuthStoreAfterReload = await importAuthStore()
+    const reloadedStore = createAuthStore()
 
-    expect(useAuthStoreAfterReload.getState().auth.accessToken).toBe(
-      'session-token'
-    )
+    expect(reloadedStore.getState().auth.accessToken).toBe('session-token')
   })
 
-  it('clears persisted access token when resetAccessToken is used', async () => {
-    const useAuthStore = await importAuthStore()
-    useAuthStore.getState().auth.setAccessToken('to-clear')
-    useAuthStore.getState().auth.resetAccessToken()
+  it('clears persisted access token when resetAccessToken is used', () => {
+    const store = createAuthStore()
+    store.getState().auth.setAccessToken('to-clear')
+    store.getState().auth.resetAccessToken()
 
-    vi.resetModules()
-    const useAuthStoreAfterReload = await importAuthStore()
+    const reloadedStore = createAuthStore()
 
-    expect(useAuthStoreAfterReload.getState().auth.accessToken).toBe('')
+    expect(reloadedStore.getState().auth.accessToken).toBe('')
   })
 
-  it('updates the signed-in user via setUser', async () => {
-    const useAuthStore = await importAuthStore()
+  it('updates the signed-in user via setUser', () => {
+    const store = createAuthStore()
 
-    useAuthStore.getState().auth.setUser({ ...sampleUser })
+    store.getState().auth.setUser({ ...sampleUser })
 
-    expect(useAuthStore.getState().auth.user).toEqual(sampleUser)
+    expect(store.getState().auth.user).toEqual(sampleUser)
   })
 
-  it('reset clears user and access token and drops persistence', async () => {
-    const useAuthStore = await importAuthStore()
-    useAuthStore.getState().auth.setAccessToken('will-be-cleared')
-    useAuthStore.getState().auth.setUser({ ...sampleUser })
+  it('reset clears user and access token and drops persistence', () => {
+    const store = createAuthStore()
+    store.getState().auth.setAccessToken('will-be-cleared')
+    store.getState().auth.setUser({ ...sampleUser })
 
-    useAuthStore.getState().auth.reset()
+    store.getState().auth.reset()
 
-    expect(useAuthStore.getState().auth.user).toBeNull()
-    expect(useAuthStore.getState().auth.accessToken).toBe('')
+    expect(store.getState().auth.user).toBeNull()
+    expect(store.getState().auth.accessToken).toBe('')
 
-    vi.resetModules()
-    const useAuthStoreAfterReload = await importAuthStore()
+    const reloadedStore = createAuthStore()
 
-    expect(useAuthStoreAfterReload.getState().auth.user).toBeNull()
-    expect(useAuthStoreAfterReload.getState().auth.accessToken).toBe('')
+    expect(reloadedStore.getState().auth.user).toBeNull()
+    expect(reloadedStore.getState().auth.accessToken).toBe('')
+  })
+
+  it('persists signed-in user across reloads so RBAC roles remain intact', () => {
+    const store = createAuthStore()
+    store.getState().auth.setAccessToken('jwt-admin')
+    store.getState().auth.setUser({ ...sampleUser, role: ['admin', 'user'] })
+
+    const reloadedStore = createAuthStore()
+
+    expect(reloadedStore.getState().auth.accessToken).toBe('jwt-admin')
+    expect(reloadedStore.getState().auth.user).toEqual({
+      ...sampleUser,
+      role: ['admin', 'user'],
+    })
+  })
+
+  it('recovers gracefully and evicts corrupted JSON auth cookies on cold boot', () => {
+    document.cookie = 'thisisjustarandomstring={corrupted-json; path=/'
+    document.cookie = 'ui_sdk_auth_user=not-valid-json; path=/'
+
+    const store = createAuthStore()
+
+    expect(store.getState().auth.accessToken).toBe('')
+    expect(store.getState().auth.user).toBeNull()
+    expect(getCookie('thisisjustarandomstring')).toBeUndefined()
+    expect(getCookie('ui_sdk_auth_user')).toBeUndefined()
   })
 })

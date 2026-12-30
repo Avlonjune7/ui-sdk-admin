@@ -31,4 +31,20 @@ describe('cookies', () => {
 
     expect(getCookie(name)).toBeUndefined()
   })
+
+  it('round-trips special characters including semicolons, equals signs, and JSON quotes', () => {
+    const name = uniqueName()
+    const payload = JSON.stringify({ token: 'a=b;c=d', role: ['admin'] })
+
+    setCookie(name, payload)
+
+    expect(getCookie(name)).toBe(payload)
+  })
+
+  it('tolerates unencoded or malformed percent-sequences without throwing', () => {
+    const name = uniqueName()
+    document.cookie = `${name}=raw%E0%A4%Avalue; path=/`
+
+    expect(getCookie(name)).toBe('raw%E0%A4%Avalue')
+  })
 })

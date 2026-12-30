@@ -6,6 +6,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { Loader2, LogIn } from 'lucide-react'
 import { IconFacebook, IconGithub } from '@/assets/brand-icons'
 import { useAuthStore } from '@/stores/auth-store'
+import { parseRedirectTarget } from '@/lib/redirect'
 import { sleep, cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -71,9 +72,9 @@ export function UserAuthForm({
         auth.setUser(mockUser)
         auth.setAccessToken('mock-access-token')
 
-        // Redirect to the stored location or default to dashboard
-        const targetPath = redirectTo || '/'
-        navigate({ to: targetPath, replace: true })
+        // Redirect to the validated internal location or default to dashboard
+        const target = parseRedirectTarget(redirectTo)
+        navigate({ ...target, replace: true })
 
         return `Welcome back, ${data.email}!`
       },
@@ -120,7 +121,12 @@ export function UserAuthForm({
             </FormItem>
           )}
         />
-        <Button type='submit' className='mt-2' disabled={isLoading}>
+        <Button
+          type='submit'
+          className='mt-2'
+          disabled={isLoading}
+          focusableWhenDisabled
+        >
           {isLoading ? <Loader2 className='animate-spin' /> : <LogIn />}
           Sign in
         </Button>

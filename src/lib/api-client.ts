@@ -28,12 +28,18 @@ export class ApiError extends Error {
   }
 }
 
+const HTML_PAYLOAD_RE = /^\s*(?:<!doctype\s+html|<html[\s>])/i
+
 export function extractApiErrorMessage(
   data: unknown,
   fallback = 'Something went wrong!'
 ): string {
-  if (typeof data === 'string' && data.trim().length > 0) {
-    return data.trim()
+  if (typeof data === 'string') {
+    const trimmed = data.trim()
+    if (trimmed.length > 0 && !HTML_PAYLOAD_RE.test(trimmed)) {
+      return trimmed
+    }
+    return fallback
   }
   if (data && typeof data === 'object') {
     const record = data as Record<string, unknown>

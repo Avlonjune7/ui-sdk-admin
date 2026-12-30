@@ -77,4 +77,19 @@ describe('apiClient', () => {
     expect(getErrorStatus(err)).toBe(403)
     expect(getErrorStatus({ status: 401 })).toBe(401)
   })
+
+  it('falls back to a safe message instead of dumping raw HTML gateway error pages', async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response('<!DOCTYPE html><html><body>502 Bad Gateway</body></html>', {
+        status: 502,
+        headers: { 'Content-Type': 'text/html' },
+      })
+    )
+
+    await expect(apiClient.get('/api/health')).rejects.toMatchObject({
+      name: 'ApiError',
+      status: 502,
+      message: 'Something went wrong!',
+    })
+  })
 })

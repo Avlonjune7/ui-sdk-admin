@@ -6,8 +6,8 @@ export const Route = createFileRoute('/_authenticated')({
   beforeLoad: ({ location }) => {
     if (import.meta.env.VITE_AUTH_REQUIRED !== 'true') return
 
-    const { accessToken, user } = useAuthStore.getState().auth
-    if (!accessToken && !user) {
+    const { accessToken } = useAuthStore.getState().auth
+    if (!accessToken) {
       throw redirect({
         to: '/sign-in',
         search: { redirect: location.href },
