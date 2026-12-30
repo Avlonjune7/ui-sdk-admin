@@ -97,12 +97,14 @@ type UserActionDialogProps = {
   currentRow?: User
   open: boolean
   onOpenChange: (open: boolean) => void
+  onOpenChangeComplete?: (open: boolean) => void
 }
 
 export function UsersActionDialog({
   currentRow,
   open,
   onOpenChange,
+  onOpenChangeComplete,
 }: UserActionDialogProps) {
   const isEdit = !!currentRow
   const form = useForm<UserForm>({
@@ -146,9 +148,10 @@ export function UsersActionDialog({
     <Dialog
       open={open}
       onOpenChange={(state) => {
-        form.reset()
+        if (!state) form.reset()
         onOpenChange(state)
       }}
+      onOpenChangeComplete={onOpenChangeComplete}
     >
       <DialogContent className='sm:max-w-lg'>
         <DialogHeader className='text-start'>

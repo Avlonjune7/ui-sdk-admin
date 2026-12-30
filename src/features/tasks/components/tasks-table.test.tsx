@@ -480,7 +480,7 @@ describe('TasksTable', () => {
   describe('row selection', () => {
     it('shows the bulk actions for the selected rows', async () => {
       await renderTable()
-      const rowCheckboxes = page.getByRole('checkbox', { name: 'Select row' })
+      const rowCheckboxes = page.getByRole('checkbox', { name: /^Select row / })
 
       await userEvent.click(rowCheckboxes.nth(1))
       await expect

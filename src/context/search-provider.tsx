@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useContext, useState } from 'react'
+import { useShortcut } from '@ui-sdk/react/shortcuts'
 import { CommandMenu } from '@/components/command-menu'
 
 type SearchContextType = {
@@ -15,16 +16,7 @@ type SearchProviderProps = {
 export function SearchProvider({ children }: SearchProviderProps) {
   const [open, setOpen] = useState(false)
 
-  useEffect(() => {
-    const down = (e: KeyboardEvent) => {
-      if (e.key === 'k' && (e.metaKey || e.ctrlKey)) {
-        e.preventDefault()
-        setOpen((open) => !open)
-      }
-    }
-    document.addEventListener('keydown', down)
-    return () => document.removeEventListener('keydown', down)
-  }, [])
+  useShortcut('meta+k ctrl+k', () => setOpen((prev) => !prev))
 
   return (
     <SearchContext value={{ open, setOpen }}>

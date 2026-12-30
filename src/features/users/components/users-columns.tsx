@@ -32,7 +32,7 @@ export const usersColumns: ColumnDef<DataTableFeatures, User>[] = [
       <Checkbox
         checked={row.getIsSelected()}
         onCheckedChange={(value) => row.toggleSelected(!!value)}
-        aria-label='Select row'
+        aria-label={`Select row ${row.original.username}`}
         className='translate-y-0.5'
       />
     ),

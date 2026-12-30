@@ -215,4 +215,32 @@ describe('ConfirmDialog', () => {
     await expect.element(deleteBtn).toBeDisabled()
     expect(handleFormSubmit).not.toHaveBeenCalled()
   })
+
+  it('blocks Escape dismissal while isLoading is true and marks destructive confirm with data-agent-confirm', async () => {
+    const onOpenChange = vi.fn()
+    const { getByRole } = await render(
+      <ConfirmDialog
+        open
+        onOpenChange={onOpenChange}
+        title='Delete workspace'
+        desc='Removes everything.'
+        confirmText='Delete forever'
+        agentConfirm='Deletes the workspace permanently'
+        destructive
+        isLoading
+        handleConfirm={vi.fn()}
+      />
+    )
+
+    const confirmBtn = getByRole('button', { name: 'Delete forever' })
+    await expect
+      .element(confirmBtn)
+      .toHaveAttribute(
+        'data-agent-confirm',
+        'Deletes the workspace permanently'
+      )
+
+    await userEvent.keyboard('{Escape}')
+    expect(onOpenChange).not.toHaveBeenCalled()
+  })
 })

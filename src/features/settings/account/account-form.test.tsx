@@ -85,34 +85,39 @@ describe('AccountForm', () => {
       .not.toBeInTheDocument()
   })
 
-  it('searches and picks a language', async () => {
+  it('searches, picks a language, and closes the combobox popup automatically', async () => {
     const screen = await render(<AccountForm />)
     const language = screen.getByRole('combobox', { name: 'Language' })
 
-    await expect.element(language).toHaveTextContent('Select language')
+    await expect
+      .element(language)
+      .toHaveAttribute('placeholder', 'Select language')
+    await expect.element(language).toHaveValue('')
 
-    await userEvent.click(language)
-    const search = screen.getByPlaceholder('Search language...')
-    await userEvent.fill(search, 'xyz')
+    await userEvent.fill(language, 'xyz')
 
     await expect.element(screen.getByText('No language found.')).toBeVisible()
 
-    await userEvent.fill(search, 'fre')
+    await userEvent.fill(language, 'fre')
 
     await expect
       .element(screen.getByRole('option', { name: 'German' }))
       .not.toBeInTheDocument()
     await userEvent.click(screen.getByRole('option', { name: 'French' }))
 
-    await expect.element(language).toHaveTextContent('French')
+    await expect.element(language).toHaveValue('French')
+    await expect.element(screen.getByRole('listbox')).not.toBeInTheDocument()
   })
 
-  it('clears the messages and submits once every field is filled', async () => {
+  it('clears the messages immediately on selection and submits once every field is filled', async () => {
     const screen = await render(<AccountForm />)
 
     await submit(screen)
     await expect
       .element(screen.getByText(FORM_MESSAGES.nameEmpty))
+      .toBeVisible()
+    await expect
+      .element(screen.getByText(FORM_MESSAGES.languageEmpty))
       .toBeVisible()
 
     await userEvent.fill(screen.getByRole('textbox', { name: 'Name' }), 'Sat')
@@ -120,9 +125,15 @@ describe('AccountForm', () => {
     await userEvent.click(
       screen.getByRole('grid').getByRole('gridcell').first()
     )
-    await userEvent.click(screen.getByRole('combobox', { name: 'Language' }))
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Show languages' })
+    )
     await userEvent.click(screen.getByRole('option', { name: 'French' }))
-    await userEvent.keyboard('{Escape}')
+
+    await expect
+      .element(screen.getByText(FORM_MESSAGES.languageEmpty))
+      .not.toBeInTheDocument()
+
     await submit(screen)
 
     for (const message of Object.values(FORM_MESSAGES)) {

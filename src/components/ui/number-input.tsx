@@ -63,7 +63,7 @@ function NumberInputDecrement({
     <NumberInputPrimitive.NumberInputDecrement
       aria-label={ariaLabel}
       className={cn(
-        'flex h-full w-9 shrink-0 items-center justify-center border-e border-input text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-40 data-disabled:opacity-40',
+        'flex h-full w-9 shrink-0 items-center justify-center border-e border-input text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50',
         className
       )}
       {...props}
@@ -83,7 +83,7 @@ function NumberInputIncrement({
     <NumberInputPrimitive.NumberInputIncrement
       aria-label={ariaLabel}
       className={cn(
-        'flex h-full w-9 shrink-0 items-center justify-center border-s border-input text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-40 data-disabled:opacity-40',
+        'flex h-full w-9 shrink-0 items-center justify-center border-s border-input text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50',
         className
       )}
       {...props}

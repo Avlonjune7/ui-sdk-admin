@@ -61,17 +61,28 @@
   --background: #0a0a0a;
   --foreground: #ededed;
   --card: #171717;
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: var(--foreground);
   --primary-foreground: var(--background);
   --secondary: #222222;
+  --secondary-foreground: var(--foreground);
+  --muted: var(--secondary);
   --muted-foreground: #a1a1a1;
+  --accent: var(--secondary);
+  --accent-foreground: var(--foreground);
   --border: #2e2e2e;
+  --input: var(--border);
   --control: #777777;
 
   --link: #52a8ff;
   --link-strong: #80c2ff;
+  --ring: var(--link);
   --success: #52a8ff;
   --success-soft: #0f1c2e;
   --success-strong: var(--success);
+  --warning: #f5a623;
   --warning-soft: #2b1c07;
   --warning-strong: var(--warning);
   --inactive: var(--secondary);
@@ -79,6 +90,23 @@
   --destructive-foreground: var(--background);
   --destructive-soft: #321316;
   --destructive-strong: var(--destructive);
+  --selection: #ededed;
+  --selection-foreground: #0a0a0a;
+
+  --chart-1: var(--primary);
+  --chart-2: var(--link);
+  --chart-3: var(--muted-foreground);
+  --chart-4: var(--warning);
+  --chart-5: var(--destructive);
+
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
 }
 
 @theme inline {

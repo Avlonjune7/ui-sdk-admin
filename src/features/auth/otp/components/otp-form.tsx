@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -41,12 +41,19 @@ export function OtpForm({ className, ...props }: OtpFormProps) {
 
   // eslint-disable-next-line react-hooks/incompatible-library
   const otp = form.watch('otp')
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current)
+    }
+  }, [])
 
   function onSubmit() {
     setIsLoading(true)
     showSubmittedData({ verified: true })
 
-    setTimeout(() => {
+    timerRef.current = setTimeout(() => {
       setIsLoading(false)
       navigate({ to: '/' })
     }, 1000)

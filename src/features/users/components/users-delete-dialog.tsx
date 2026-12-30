@@ -12,27 +12,36 @@ import { type User } from '../data/schema'
 type UserDeleteDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
+  onOpenChangeComplete?: (open: boolean) => void
   currentRow: User
 }
 
 export function UsersDeleteDialog({
   open,
   onOpenChange,
+  onOpenChangeComplete,
   currentRow,
 }: UserDeleteDialogProps) {
   const [value, setValue] = useState('')
 
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (!nextOpen) setValue('')
+    onOpenChange(nextOpen)
+  }
+
   const handleDelete = () => {
     if (value.trim() !== currentRow.username) return
 
-    onOpenChange(false)
+    handleOpenChange(false)
     showSubmittedData(currentRow, 'The following user has been deleted:')
   }
 
   return (
     <ConfirmDialog
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={handleOpenChange}
+      onOpenChangeComplete={onOpenChangeComplete}
+      agentConfirm={`Permanently deletes user ${currentRow.username}`}
       form='users-delete-form'
       disabled={value.trim() !== currentRow.username}
       title={

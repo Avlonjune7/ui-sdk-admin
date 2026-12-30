@@ -1,18 +1,17 @@
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Check, ChevronsUpDown } from 'lucide-react'
 import { showSubmittedData } from '@/lib/show-submitted-data'
-import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from '@/components/ui/command'
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxTrigger,
+} from '@/components/ui/combobox'
 import {
   Form,
   FormControl,
@@ -23,11 +22,6 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover'
 import { DatePicker } from '@/components/date-picker'
 
 const languages = [
@@ -42,6 +36,9 @@ const languages = [
   { label: 'Chinese', value: 'zh' },
 ] as const
 
+const languageLabel = (value: string) =>
+  languages.find((language) => language.value === value)?.label ?? value
+
 const accountFormSchema = z.object({
   name: z
     .string()
@@ -49,12 +46,13 @@ const accountFormSchema = z.object({
     .min(2, 'Name must be at least 2 characters.')
     .max(30, 'Name must not be longer than 30 characters.'),
   dob: z.date('Please select your date of birth.'),
-  language: z.string('Please select a language.'),
+  language: z
+    .string('Please select a language.')
+    .min(1, 'Please select a language.'),
 })
 
 type AccountFormValues = z.infer<typeof accountFormSchema>
 
-// This can come from your database or API.
 const defaultValues: Partial<AccountFormValues> = {
   name: '',
 }
@@ -111,58 +109,41 @@ export function AccountForm() {
           render={({ field }) => (
             <FormItem className='flex flex-col'>
               <FormLabel>Language</FormLabel>
-              <Popover>
-                <FormControl>
-                  <PopoverTrigger
-                    render={
-                      <Button
-                        variant='outline'
-                        role='combobox'
-                        className={cn(
-                          'w-50 justify-between',
-                          !field.value && 'text-muted-foreground'
-                        )}
-                      />
-                    }
-                  >
-                    {field.value
-                      ? languages.find(
-                          (language) => language.value === field.value
-                        )?.label
-                      : 'Select language'}
-                    <ChevronsUpDown className='ms-2 h-4 w-4 shrink-0 opacity-50' />
-                  </PopoverTrigger>
-                </FormControl>
-                <PopoverContent className='w-50 p-0'>
-                  <Command>
-                    <CommandInput placeholder='Search language...' />
-                    <CommandEmpty>No language found.</CommandEmpty>
-                    <CommandList>
-                      <CommandGroup>
-                        {languages.map((language) => (
-                          <CommandItem
-                            value={language.label}
-                            key={language.value}
-                            onSelect={() => {
-                              form.setValue('language', language.value)
-                            }}
-                          >
-                            <Check
-                              className={cn(
-                                'size-4',
-                                language.value === field.value
-                                  ? 'opacity-100'
-                                  : 'opacity-0'
-                              )}
-                            />
-                            {language.label}
-                          </CommandItem>
-                        ))}
-                      </CommandGroup>
-                    </CommandList>
-                  </Command>
-                </PopoverContent>
-              </Popover>
+              <Combobox
+                value={field.value ?? null}
+                onValueChange={(value) => {
+                  field.onChange(value ?? '')
+                }}
+                itemToLabel={languageLabel}
+              >
+                <div className='relative w-50'>
+                  <FormControl>
+                    <ComboboxInput
+                      placeholder='Select language'
+                      onBlur={field.onBlur}
+                      className='pe-8'
+                    />
+                  </FormControl>
+                  <ComboboxTrigger
+                    aria-label='Show languages'
+                    className='absolute inset-e-1 top-1/2 -translate-y-1/2'
+                  />
+                </div>
+                <ComboboxContent className='w-50'>
+                  <ComboboxEmpty>No language found.</ComboboxEmpty>
+                  <ComboboxList>
+                    {languages.map((language) => (
+                      <ComboboxItem
+                        key={language.value}
+                        value={language.value}
+                        label={language.label}
+                      >
+                        {language.label}
+                      </ComboboxItem>
+                    ))}
+                  </ComboboxList>
+                </ComboboxContent>
+              </Combobox>
               <FormDescription>
                 This is the language that will be used in the dashboard.
               </FormDescription>

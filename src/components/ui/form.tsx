@@ -21,9 +21,7 @@ type FormFieldContextValue<
   name: TName
 }
 
-const FormFieldContext = React.createContext<FormFieldContextValue>(
-  {} as FormFieldContextValue
-)
+const FormFieldContext = React.createContext<FormFieldContextValue | null>(null)
 
 const FormField = <
   TFieldValues extends FieldValues = FieldValues,
@@ -38,18 +36,31 @@ const FormField = <
   )
 }
 
+type FormItemContextValue = {
+  id: string
+  hasDescription: boolean
+  setHasDescription: React.Dispatch<React.SetStateAction<boolean>>
+}
+
+const FormItemContext = React.createContext<FormItemContextValue | null>(null)
+
 const useFormField = () => {
   const fieldContext = React.useContext(FormFieldContext)
   const itemContext = React.useContext(FormItemContext)
-  const { getFieldState } = useFormContext()
-  const formState = useFormState({ name: fieldContext.name })
-  const fieldState = getFieldState(fieldContext.name, formState)
 
   if (!fieldContext) {
     throw new Error('useFormField should be used within <FormField>')
   }
 
-  const { id } = itemContext
+  if (!itemContext) {
+    throw new Error('useFormField should be used within <FormItem>')
+  }
+
+  const { getFieldState } = useFormContext()
+  const formState = useFormState({ name: fieldContext.name })
+  const fieldState = getFieldState(fieldContext.name, formState)
+
+  const { id, hasDescription, setHasDescription } = itemContext
 
   return {
     id,
@@ -57,23 +68,18 @@ const useFormField = () => {
     formItemId: `${id}-form-item`,
     formDescriptionId: `${id}-form-item-description`,
     formMessageId: `${id}-form-item-message`,
+    hasDescription,
+    setHasDescription,
     ...fieldState,
   }
 }
 
-type FormItemContextValue = {
-  id: string
-}
-
-const FormItemContext = React.createContext<FormItemContextValue>(
-  {} as FormItemContextValue
-)
-
 function FormItem({ className, ...props }: React.ComponentProps<'div'>) {
   const id = React.useId()
+  const [hasDescription, setHasDescription] = React.useState(false)
 
   return (
-    <FormItemContext.Provider value={{ id }}>
+    <FormItemContext.Provider value={{ id, hasDescription, setHasDescription }}>
       <div
         data-slot='form-item'
         className={cn('grid gap-2', className)}
@@ -106,7 +112,18 @@ function FormControl({
 }: Omit<React.HTMLAttributes<HTMLElement>, 'children'> & {
   children: React.ReactElement
 }) {
-  const { error, formItemId, formDescriptionId, formMessageId } = useFormField()
+  const {
+    error,
+    formItemId,
+    formDescriptionId,
+    formMessageId,
+    hasDescription,
+  } = useFormField()
+
+  const describedBy =
+    [hasDescription ? formDescriptionId : null, error ? formMessageId : null]
+      .filter(Boolean)
+      .join(' ') || undefined
 
   return renderElement(
     'div',
@@ -114,9 +131,7 @@ function FormControl({
       {
         'data-slot': 'form-control',
         id: formItemId,
-        'aria-describedby': !error
-          ? `${formDescriptionId}`
-          : `${formDescriptionId} ${formMessageId}`,
+        'aria-describedby': describedBy,
         'aria-invalid': !!error,
       },
       props
@@ -126,7 +141,12 @@ function FormControl({
 }
 
 function FormDescription({ className, ...props }: React.ComponentProps<'p'>) {
-  const { formDescriptionId } = useFormField()
+  const { formDescriptionId, setHasDescription } = useFormField()
+
+  React.useLayoutEffect(() => {
+    setHasDescription(true)
+    return () => setHasDescription(false)
+  }, [setHasDescription])
 
   return (
     <p

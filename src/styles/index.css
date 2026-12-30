@@ -6,7 +6,7 @@
 @import '@fontsource-variable/manrope';
 @import './theme.css';
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:is(.dark, .dark *, [data-theme-preview='dark'], [data-theme-preview='dark'] *):not([data-theme-preview='light'], [data-theme-preview='light'] *));
 
 @custom-variant data-open {
   &:where([data-open]:not([data-open='false'])) {
@@ -34,6 +34,12 @@
 
 @custom-variant data-disabled {
   &:where([data-disabled]:not([data-disabled='false'])) {
+    @slot;
+  }
+}
+
+@custom-variant data-pending {
+  &:where([data-pending]:not([data-pending='false'])) {
     @slot;
   }
 }

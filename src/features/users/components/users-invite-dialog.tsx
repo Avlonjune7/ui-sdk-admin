@@ -40,11 +40,13 @@ type UserInviteForm = z.infer<typeof formSchema>
 type UserInviteDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
+  onOpenChangeComplete?: (open: boolean) => void
 }
 
 export function UsersInviteDialog({
   open,
   onOpenChange,
+  onOpenChangeComplete,
 }: UserInviteDialogProps) {
   const form = useForm<UserInviteForm>({
     resolver: zodResolver(formSchema),
@@ -61,9 +63,10 @@ export function UsersInviteDialog({
     <Dialog
       open={open}
       onOpenChange={(state) => {
-        form.reset()
+        if (!state) form.reset()
         onOpenChange(state)
       }}
+      onOpenChangeComplete={onOpenChangeComplete}
     >
       <DialogContent className='sm:max-w-md'>
         <DialogHeader className='text-start'>

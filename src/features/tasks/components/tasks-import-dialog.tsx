@@ -37,11 +37,13 @@ const formSchema = z.object({
 type TaskImportDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
+  onOpenChangeComplete?: (open: boolean) => void
 }
 
 export function TasksImportDialog({
   open,
   onOpenChange,
+  onOpenChangeComplete,
 }: TaskImportDialogProps) {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -69,8 +71,9 @@ export function TasksImportDialog({
       open={open}
       onOpenChange={(val) => {
         onOpenChange(val)
-        form.reset()
+        if (!val) form.reset()
       }}
+      onOpenChangeComplete={onOpenChangeComplete}
     >
       <DialogContent className='gap-2 sm:max-w-sm'>
         <DialogHeader className='text-start'>

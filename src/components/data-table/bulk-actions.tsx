@@ -1,10 +1,10 @@
-import { useState, useEffect, useRef } from 'react'
+import { useEffect, useId, useState } from 'react'
+import { Toolbar, ToolbarButton, ToolbarSeparator } from '@ui-sdk/react/toolbar'
 import { type RowData, type Table } from '@tanstack/react-table'
 import { X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Separator } from '@/components/ui/separator'
 import {
   Tooltip,
   TooltipContent,
@@ -18,16 +18,8 @@ type DataTableBulkActionsProps<TData extends RowData> = {
   children: React.ReactNode
 }
 
-/**
- * A modular toolbar for displaying bulk actions when table rows are selected.
- *
- * @template TData The type of data in the table.
- * @param {object} props The component props.
- * @param {Table<DataTableFeatures, TData>} props.table The react-table instance.
- * @param {string} props.entityName The name of the entity being acted upon (e.g., "task", "user").
- * @param {React.ReactNode} props.children The action buttons to be rendered inside the toolbar.
- * @returns {React.ReactNode | null} The rendered component or null if no rows are selected.
- */
+export { ToolbarButton as DataTableBulkActionButton }
+
 export function DataTableBulkActions<TData extends RowData>({
   table,
   entityName,
@@ -35,20 +27,17 @@ export function DataTableBulkActions<TData extends RowData>({
 }: DataTableBulkActionsProps<TData>): React.ReactNode | null {
   const selectedRows = table.getFilteredSelectedRowModel().rows
   const selectedCount = selectedRows.length
-  const toolbarRef = useRef<HTMLDivElement>(null)
+  const descriptionId = useId()
   const [announcement, setAnnouncement] = useState('')
 
-  // Announce selection changes to screen readers
   useEffect(() => {
     if (selectedCount > 0) {
       const message = `${selectedCount} ${entityName}${selectedCount > 1 ? 's' : ''} selected. Bulk actions toolbar is available.`
 
-      // Use queueMicrotask to defer state update and avoid cascading renders
       queueMicrotask(() => {
         setAnnouncement(message)
       })
 
-      // Clear announcement after a delay
       const timer = setTimeout(() => setAnnouncement(''), 3000)
       return () => clearTimeout(timer)
     }
@@ -59,64 +48,13 @@ export function DataTableBulkActions<TData extends RowData>({
   }
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
-    const buttons = toolbarRef.current?.querySelectorAll<HTMLButtonElement>(
-      'button:not([popover] *)'
-    )
-    if (!buttons) return
+    if (event.key !== 'Escape' || event.defaultPrevented) return
 
-    const currentIndex = Array.from(buttons).findIndex(
-      (button) => button === document.activeElement
-    )
+    const target = event.target as HTMLElement | null
+    if (target?.closest('[data-slot="menu-content"]')) return
 
-    switch (event.key) {
-      case 'ArrowRight': {
-        event.preventDefault()
-        const nextIndex = (currentIndex + 1) % buttons.length
-        buttons[nextIndex]?.focus()
-        break
-      }
-      case 'ArrowLeft': {
-        event.preventDefault()
-        const prevIndex =
-          currentIndex === 0 ? buttons.length - 1 : currentIndex - 1
-        buttons[prevIndex]?.focus()
-        break
-      }
-      case 'Home':
-        event.preventDefault()
-        buttons[0]?.focus()
-        break
-      case 'End':
-        event.preventDefault()
-        buttons[buttons.length - 1]?.focus()
-        break
-      case 'Escape': {
-        // Check if the Escape key came from a dropdown trigger or content
-        // We can't check dropdown state because Radix UI closes it before our handler runs
-        const target = event.target as HTMLElement
-        const activeElement = document.activeElement as HTMLElement
-
-        const isFromDropdownTrigger =
-          target?.getAttribute('data-slot') === 'menu-trigger' ||
-          activeElement?.getAttribute('data-slot') === 'menu-trigger' ||
-          target?.closest('[data-slot="menu-trigger"]') ||
-          activeElement?.closest('[data-slot="menu-trigger"]')
-
-        const isFromDropdownContent =
-          activeElement?.closest('[data-slot="menu-content"]') ||
-          target?.closest('[data-slot="menu-content"]')
-
-        if (isFromDropdownTrigger || isFromDropdownContent) {
-          // Escape was meant for the dropdown - don't clear selection
-          return
-        }
-
-        // Escape was meant for the toolbar - clear selection
-        event.preventDefault()
-        handleClearSelection()
-        break
-      }
-    }
+    event.preventDefault()
+    handleClearSelection()
   }
 
   if (selectedCount === 0) {
@@ -125,7 +63,6 @@ export function DataTableBulkActions<TData extends RowData>({
 
   return (
     <>
-      {/* Live region for screen reader announcements */}
       <div
         aria-live='polite'
         aria-atomic='true'
@@ -135,79 +72,62 @@ export function DataTableBulkActions<TData extends RowData>({
         {announcement}
       </div>
 
-      <div
-        ref={toolbarRef}
-        role='toolbar'
+      <Toolbar
         aria-label={`Bulk actions for ${selectedCount} selected ${entityName}${selectedCount > 1 ? 's' : ''}`}
-        aria-describedby='bulk-actions-description'
-        tabIndex={-1}
+        aria-describedby={descriptionId}
         onKeyDown={handleKeyDown}
         className={cn(
-          'fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-2xl',
+          'fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-2xl border bg-popover p-2 text-popover-foreground shadow-floating',
+          'flex items-center gap-x-2',
           'transition-all delay-100 duration-300 ease-out hover:scale-105',
           'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
         )}
       >
-        <div
-          className={cn(
-            'rounded-2xl border bg-popover p-2 text-popover-foreground shadow-floating',
-            'flex items-center gap-x-2'
-          )}
-        >
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <Button
-                  variant='outline'
-                  size='icon'
-                  onClick={handleClearSelection}
-                  className='size-6 rounded-full'
-                  aria-label='Clear selection'
-                  title='Clear selection (Escape)'
-                />
-              }
-            >
-              <X />
-              <span className='sr-only'>Clear selection</span>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>Clear selection (Escape)</p>
-            </TooltipContent>
-          </Tooltip>
-
-          <Separator
-            className='h-5'
-            orientation='vertical'
-            aria-hidden='true'
-          />
-
-          <div
-            className='flex items-center gap-x-1 text-sm'
-            id='bulk-actions-description'
+        <Tooltip>
+          <ToolbarButton
+            render={
+              <TooltipTrigger
+                render={
+                  <Button
+                    variant='outline'
+                    size='icon'
+                    onClick={handleClearSelection}
+                    className='size-6 rounded-full'
+                    aria-label='Clear selection'
+                  />
+                }
+              />
+            }
           >
-            <Badge
-              variant='default'
-              className='min-w-8'
-              aria-label={`${selectedCount} selected`}
-            >
-              {selectedCount}
-            </Badge>{' '}
-            <span className='hidden sm:inline'>
-              {entityName}
-              {selectedCount > 1 ? 's' : ''}
-            </span>{' '}
-            selected
-          </div>
+            <X aria-hidden='true' />
+            <span className='sr-only'>Clear selection</span>
+          </ToolbarButton>
+          <TooltipContent>
+            <p>Clear selection (Escape)</p>
+          </TooltipContent>
+        </Tooltip>
 
-          <Separator
-            className='h-5'
-            orientation='vertical'
-            aria-hidden='true'
-          />
+        <ToolbarSeparator className='h-5 w-px shrink-0 bg-border' />
 
-          {children}
+        <div className='flex items-center gap-x-1 text-sm' id={descriptionId}>
+          <Badge
+            variant='default'
+            className='min-w-8'
+            aria-label={`${selectedCount} selected`}
+          >
+            {selectedCount}
+          </Badge>{' '}
+          <span className='hidden sm:inline'>
+            {entityName}
+            {selectedCount > 1 ? 's' : ''}
+          </span>{' '}
+          selected
         </div>
-      </div>
+
+        <ToolbarSeparator className='h-5 w-px shrink-0 bg-border' />
+
+        {children}
+      </Toolbar>
     </>
   )
 }

@@ -119,4 +119,53 @@ describe('Rendered theme', () => {
       await page.viewport(1280, 900)
     }
   })
+
+  it('resolves self-contained dark semantic tokens inside [data-theme-preview="dark"] on a light page', async () => {
+    const screen = await render(
+      <div className='light bg-background text-foreground'>
+        <div
+          data-testid='dark-preview-card'
+          data-theme-preview='dark'
+          className='bg-card text-card-foreground'
+        >
+          <span
+            data-testid='dark-preview-pill'
+            className='bg-primary text-primary-foreground'
+          >
+            Preview
+          </span>
+        </div>
+      </div>
+    )
+
+    const card = screen.getByTestId('dark-preview-card').element()
+    const pill = screen.getByTestId('dark-preview-pill').element()
+    const cardStyles = getComputedStyle(card)
+    const pillStyles = getComputedStyle(pill)
+
+    const cardFg = luminance(cardStyles.color)
+    const cardBg = luminance(cardStyles.backgroundColor)
+    expect(cardFg).toBeGreaterThan(cardBg)
+    expect((cardFg + 0.05) / (cardBg + 0.05)).toBeGreaterThanOrEqual(4.5)
+
+    const pillFg = luminance(pillStyles.color)
+    const pillBg = luminance(pillStyles.backgroundColor)
+    expect(pillBg).toBeGreaterThan(pillFg)
+    expect((pillBg + 0.05) / (pillFg + 0.05)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('switches text selection tokens for legible contrast in dark mode', async () => {
+    const screen = await render(
+      <div data-testid='dark-surface' className='dark bg-background'>
+        Selectable content
+      </div>
+    )
+
+    const surface = screen.getByTestId('dark-surface').element()
+    const styles = getComputedStyle(surface)
+    expect(styles.getPropertyValue('--selection').trim()).toBe('#ededed')
+    expect(styles.getPropertyValue('--selection-foreground').trim()).toBe(
+      '#0a0a0a'
+    )
+  })
 })

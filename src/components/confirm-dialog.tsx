@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button'
 type ConfirmDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
+  onOpenChangeComplete?: (open: boolean) => void
   title: React.ReactNode
   disabled?: boolean
   desc: React.JSX.Element | string
@@ -20,6 +21,7 @@ type ConfirmDialogProps = {
   confirmText?: React.ReactNode
   destructive?: boolean
   isLoading?: boolean
+  agentConfirm?: string
   className?: string
   children?: React.ReactNode
 } & (
@@ -37,18 +39,31 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
     cancelBtnText,
     destructive,
     isLoading,
+    agentConfirm,
     disabled = false,
     form,
     handleConfirm,
     onOpenChange,
+    onOpenChangeComplete,
     ...actions
   } = props
+
+  const resolvedAgentConfirm =
+    agentConfirm ??
+    (destructive
+      ? typeof title === 'string'
+        ? title
+        : 'Confirm destructive action'
+      : undefined)
+
   return (
     <AlertDialog
       {...actions}
+      dismissible={!isLoading}
       onOpenChange={(next) => {
         onOpenChange(next)
       }}
+      onOpenChangeComplete={onOpenChangeComplete}
     >
       <AlertDialogContent className={cn(className && className)}>
         <AlertDialogHeader className='text-start'>
@@ -68,6 +83,7 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
             onClick={handleConfirm}
             variant={destructive ? 'destructive' : 'default'}
             disabled={disabled || isLoading}
+            data-agent-confirm={resolvedAgentConfirm}
           >
             {confirmText ?? 'Continue'}
           </Button>

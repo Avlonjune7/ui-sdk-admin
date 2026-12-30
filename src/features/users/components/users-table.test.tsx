@@ -534,7 +534,7 @@ describe('UsersTable', () => {
   describe('row selection', () => {
     it('shows the bulk actions for the selected rows', async () => {
       await render(<Harness data={buildUsers(5)} />)
-      const rowCheckboxes = page.getByRole('checkbox', { name: 'Select row' })
+      const rowCheckboxes = page.getByRole('checkbox', { name: /^Select row / })
 
       await expect.element(page.getByRole('toolbar')).not.toBeInTheDocument()
 
@@ -561,7 +561,7 @@ describe('UsersTable', () => {
     it('marks the header checkbox as mixed, then checked, as rows are selected', async () => {
       await render(<Harness data={buildUsers(3)} />)
       const selectAll = page.getByRole('checkbox', { name: 'Select all' })
-      const rowCheckboxes = page.getByRole('checkbox', { name: 'Select row' })
+      const rowCheckboxes = page.getByRole('checkbox', { name: /^Select row / })
 
       await expect.element(selectAll).toHaveAttribute('aria-checked', 'false')
 

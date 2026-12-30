@@ -1,3 +1,4 @@
+import { fontOptions } from '@/config/fonts'
 import { clearCookies } from '@/test-utils/cookies'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
@@ -80,7 +81,7 @@ describe('AppearanceForm', () => {
 
     await expect
       .element(screen.getByRole('combobox', { name: 'Font' }))
-      .toHaveValue('geist')
+      .toHaveTextContent(fontOptions.geist.label)
     await expect
       .element(screen.getByRole('radio', { name: 'Light' }))
       .not.toBeChecked()
@@ -96,7 +97,7 @@ describe('AppearanceForm', () => {
     ['inter', 'geist'],
     ['unknown', 'geist'],
     ['system', 'system'],
-  ])(
+  ] as const)(
     'resolves the saved font %s to %s without rewriting the cookie',
     async (saved, expected) => {
       mockSystemTheme('light')
@@ -105,7 +106,7 @@ describe('AppearanceForm', () => {
 
       await expect
         .element(screen.getByRole('combobox', { name: 'Font' }))
-        .toHaveValue(expected)
+        .toHaveTextContent(fontOptions[expected].label)
       expect(htmlClasses().contains(`font-${expected}`)).toBe(true)
       expect(getCookie(FONT_COOKIE)).toBe(saved)
     }
@@ -129,7 +130,6 @@ describe('AppearanceForm', () => {
       .element(screen.getByRole('radio', { name: 'System' }))
       .toHaveAttribute('aria-invalid', 'false')
     expect(htmlClasses().contains('dark')).toBe(true)
-    // Unchanged values aren't written back.
     expect(getCookie(THEME_COOKIE)).toBeUndefined()
     expect(getCookie(FONT_COOKIE)).toBeUndefined()
 
@@ -147,7 +147,7 @@ describe('AppearanceForm', () => {
 
     await expect
       .element(screen.getByRole('combobox', { name: 'Font' }))
-      .toHaveValue('manrope')
+      .toHaveTextContent(fontOptions.manrope.label)
     await expect
       .element(screen.getByRole('radio', { name: 'Dark' }))
       .toBeChecked()
@@ -164,9 +164,9 @@ describe('AppearanceForm', () => {
       expect(htmlClasses().contains('font-geist')).toBe(true)
     )
 
-    await userEvent.selectOptions(
-      screen.getByRole('combobox', { name: 'Font' }),
-      'manrope'
+    await userEvent.click(screen.getByRole('combobox', { name: 'Font' }))
+    await userEvent.click(
+      screen.getByRole('option', { name: fontOptions.manrope.label })
     )
     await userEvent.click(screen.getByRole('radio', { name: 'Dark' }))
 
@@ -226,5 +226,22 @@ describe('AppearanceForm', () => {
         .element()
         .querySelector('svg')
     ).toHaveClass('hidden')
+  })
+
+  it('syncs checked theme radio when header ThemeSwitch changes theme externally', async () => {
+    mockSystemTheme('light')
+    setCookie(THEME_COOKIE, 'light')
+    const screen = await renderAppearanceForm({ withThemeSwitch: true })
+
+    await expect
+      .element(screen.getByRole('radio', { name: 'Light' }))
+      .toBeChecked()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Toggle theme' }))
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Dark' }))
+
+    await expect
+      .element(screen.getByRole('radio', { name: 'Dark' }))
+      .toBeChecked()
   })
 })

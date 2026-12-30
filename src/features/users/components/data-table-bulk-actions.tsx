@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/tooltip'
 import {
   type DataTableFeatures,
+  DataTableBulkActionButton,
   DataTableBulkActions as BulkActionsToolbar,
 } from '@/components/data-table'
 import { type User } from '../data/schema'
@@ -28,112 +29,120 @@ export function DataTableBulkActions<TData extends RowData>({
 
   const handleBulkStatusChange = (status: 'active' | 'inactive') => {
     const selectedUsers = selectedRows.map((row) => row.original as User)
+    table.resetRowSelection()
     toast.promise(sleep(2000), {
       loading: `${status === 'active' ? 'Activating' : 'Deactivating'} users...`,
-      success: () => {
-        table.resetRowSelection()
-        return `${status === 'active' ? 'Activated' : 'Deactivated'} ${selectedUsers.length} user${selectedUsers.length > 1 ? 's' : ''}`
-      },
+      success: () =>
+        `${status === 'active' ? 'Activated' : 'Deactivated'} ${selectedUsers.length} user${selectedUsers.length > 1 ? 's' : ''}`,
       error: `Error ${status === 'active' ? 'activating' : 'deactivating'} users`,
     })
-    table.resetRowSelection()
   }
 
   const handleBulkInvite = () => {
     const selectedUsers = selectedRows.map((row) => row.original as User)
+    table.resetRowSelection()
     toast.promise(sleep(2000), {
       loading: 'Inviting users...',
-      success: () => {
-        table.resetRowSelection()
-        return `Invited ${selectedUsers.length} user${selectedUsers.length > 1 ? 's' : ''}`
-      },
+      success: () =>
+        `Invited ${selectedUsers.length} user${selectedUsers.length > 1 ? 's' : ''}`,
       error: 'Error inviting users',
     })
-    table.resetRowSelection()
   }
 
   return (
     <>
       <BulkActionsToolbar table={table} entityName='user'>
         <Tooltip>
-          <TooltipTrigger
+          <DataTableBulkActionButton
             render={
-              <Button
-                variant='outline'
-                size='icon'
-                onClick={handleBulkInvite}
-                className='size-8'
-                aria-label='Invite selected users'
-                title='Invite selected users'
+              <TooltipTrigger
+                render={
+                  <Button
+                    variant='outline'
+                    size='icon'
+                    onClick={handleBulkInvite}
+                    className='size-8'
+                    aria-label='Invite selected users'
+                  />
+                }
               />
             }
           >
-            <Mail />
+            <Mail aria-hidden='true' />
             <span className='sr-only'>Invite selected users</span>
-          </TooltipTrigger>
+          </DataTableBulkActionButton>
           <TooltipContent>
             <p>Invite selected users</p>
           </TooltipContent>
         </Tooltip>
 
         <Tooltip>
-          <TooltipTrigger
+          <DataTableBulkActionButton
             render={
-              <Button
-                variant='outline'
-                size='icon'
-                onClick={() => handleBulkStatusChange('active')}
-                className='size-8'
-                aria-label='Activate selected users'
-                title='Activate selected users'
+              <TooltipTrigger
+                render={
+                  <Button
+                    variant='outline'
+                    size='icon'
+                    onClick={() => handleBulkStatusChange('active')}
+                    className='size-8'
+                    aria-label='Activate selected users'
+                  />
+                }
               />
             }
           >
-            <UserCheck />
+            <UserCheck aria-hidden='true' />
             <span className='sr-only'>Activate selected users</span>
-          </TooltipTrigger>
+          </DataTableBulkActionButton>
           <TooltipContent>
             <p>Activate selected users</p>
           </TooltipContent>
         </Tooltip>
 
         <Tooltip>
-          <TooltipTrigger
+          <DataTableBulkActionButton
             render={
-              <Button
-                variant='outline'
-                size='icon'
-                onClick={() => handleBulkStatusChange('inactive')}
-                className='size-8'
-                aria-label='Deactivate selected users'
-                title='Deactivate selected users'
+              <TooltipTrigger
+                render={
+                  <Button
+                    variant='outline'
+                    size='icon'
+                    onClick={() => handleBulkStatusChange('inactive')}
+                    className='size-8'
+                    aria-label='Deactivate selected users'
+                  />
+                }
               />
             }
           >
-            <UserX />
+            <UserX aria-hidden='true' />
             <span className='sr-only'>Deactivate selected users</span>
-          </TooltipTrigger>
+          </DataTableBulkActionButton>
           <TooltipContent>
             <p>Deactivate selected users</p>
           </TooltipContent>
         </Tooltip>
 
         <Tooltip>
-          <TooltipTrigger
+          <DataTableBulkActionButton
             render={
-              <Button
-                variant='destructive'
-                size='icon'
-                onClick={() => setShowDeleteConfirm(true)}
-                className='size-8'
-                aria-label='Delete selected users'
-                title='Delete selected users'
+              <TooltipTrigger
+                render={
+                  <Button
+                    variant='destructive'
+                    size='icon'
+                    onClick={() => setShowDeleteConfirm(true)}
+                    className='size-8'
+                    aria-label='Delete selected users'
+                  />
+                }
               />
             }
           >
-            <Trash2 />
+            <Trash2 aria-hidden='true' />
             <span className='sr-only'>Delete selected users</span>
-          </TooltipTrigger>
+          </DataTableBulkActionButton>
           <TooltipContent>
             <p>Delete selected users</p>
           </TooltipContent>

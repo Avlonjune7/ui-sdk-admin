@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/tooltip'
 import {
   type DataTableFeatures,
+  DataTableBulkActionButton,
   DataTableBulkActions as BulkActionsToolbar,
 } from '@/components/data-table'
 import { priorities, statuses } from '../data/data'
@@ -35,41 +36,35 @@ export function DataTableBulkActions<TData extends RowData>({
 
   const handleBulkStatusChange = (status: string) => {
     const selectedTasks = selectedRows.map((row) => row.original as Task)
+    table.resetRowSelection()
     toast.promise(sleep(2000), {
       loading: 'Updating status...',
-      success: () => {
-        table.resetRowSelection()
-        return `Status updated to "${status}" for ${selectedTasks.length} task${selectedTasks.length > 1 ? 's' : ''}.`
-      },
+      success: () =>
+        `Status updated to "${status}" for ${selectedTasks.length} task${selectedTasks.length > 1 ? 's' : ''}.`,
       error: 'Error',
     })
-    table.resetRowSelection()
   }
 
   const handleBulkPriorityChange = (priority: string) => {
     const selectedTasks = selectedRows.map((row) => row.original as Task)
+    table.resetRowSelection()
     toast.promise(sleep(2000), {
       loading: 'Updating priority...',
-      success: () => {
-        table.resetRowSelection()
-        return `Priority updated to "${priority}" for ${selectedTasks.length} task${selectedTasks.length > 1 ? 's' : ''}.`
-      },
+      success: () =>
+        `Priority updated to "${priority}" for ${selectedTasks.length} task${selectedTasks.length > 1 ? 's' : ''}.`,
       error: 'Error',
     })
-    table.resetRowSelection()
   }
 
   const handleBulkExport = () => {
     const selectedTasks = selectedRows.map((row) => row.original as Task)
+    table.resetRowSelection()
     toast.promise(sleep(2000), {
       loading: 'Exporting tasks...',
-      success: () => {
-        table.resetRowSelection()
-        return `Exported ${selectedTasks.length} task${selectedTasks.length > 1 ? 's' : ''} to CSV.`
-      },
+      success: () =>
+        `Exported ${selectedTasks.length} task${selectedTasks.length > 1 ? 's' : ''} to CSV.`,
       error: 'Error',
     })
-    table.resetRowSelection()
   }
 
   return (
@@ -77,24 +72,27 @@ export function DataTableBulkActions<TData extends RowData>({
       <BulkActionsToolbar table={table} entityName='task'>
         <DropdownMenu>
           <Tooltip>
-            <TooltipTrigger
+            <DataTableBulkActionButton
               render={
-                <DropdownMenuTrigger
+                <TooltipTrigger
                   render={
-                    <Button
-                      variant='outline'
-                      size='icon'
-                      className='size-8'
-                      aria-label='Update status'
-                      title='Update status'
+                    <DropdownMenuTrigger
+                      render={
+                        <Button
+                          variant='outline'
+                          size='icon'
+                          className='size-8'
+                          aria-label='Update status'
+                        />
+                      }
                     />
                   }
                 />
               }
             >
-              <CircleArrowUp />
+              <CircleArrowUp aria-hidden='true' />
               <span className='sr-only'>Update status</span>
-            </TooltipTrigger>
+            </DataTableBulkActionButton>
             <TooltipContent>
               <p>Update status</p>
             </TooltipContent>
@@ -116,24 +114,27 @@ export function DataTableBulkActions<TData extends RowData>({
 
         <DropdownMenu>
           <Tooltip>
-            <TooltipTrigger
+            <DataTableBulkActionButton
               render={
-                <DropdownMenuTrigger
+                <TooltipTrigger
                   render={
-                    <Button
-                      variant='outline'
-                      size='icon'
-                      className='size-8'
-                      aria-label='Update priority'
-                      title='Update priority'
+                    <DropdownMenuTrigger
+                      render={
+                        <Button
+                          variant='outline'
+                          size='icon'
+                          className='size-8'
+                          aria-label='Update priority'
+                        />
+                      }
                     />
                   }
                 />
               }
             >
-              <ArrowUpDown />
+              <ArrowUpDown aria-hidden='true' />
               <span className='sr-only'>Update priority</span>
-            </TooltipTrigger>
+            </DataTableBulkActionButton>
             <TooltipContent>
               <p>Update priority</p>
             </TooltipContent>
@@ -154,42 +155,48 @@ export function DataTableBulkActions<TData extends RowData>({
         </DropdownMenu>
 
         <Tooltip>
-          <TooltipTrigger
+          <DataTableBulkActionButton
             render={
-              <Button
-                variant='outline'
-                size='icon'
-                onClick={() => handleBulkExport()}
-                className='size-8'
-                aria-label='Export tasks'
-                title='Export tasks'
+              <TooltipTrigger
+                render={
+                  <Button
+                    variant='outline'
+                    size='icon'
+                    onClick={handleBulkExport}
+                    className='size-8'
+                    aria-label='Export tasks'
+                  />
+                }
               />
             }
           >
-            <Download />
+            <Download aria-hidden='true' />
             <span className='sr-only'>Export tasks</span>
-          </TooltipTrigger>
+          </DataTableBulkActionButton>
           <TooltipContent>
             <p>Export tasks</p>
           </TooltipContent>
         </Tooltip>
 
         <Tooltip>
-          <TooltipTrigger
+          <DataTableBulkActionButton
             render={
-              <Button
-                variant='destructive'
-                size='icon'
-                onClick={() => setShowDeleteConfirm(true)}
-                className='size-8'
-                aria-label='Delete selected tasks'
-                title='Delete selected tasks'
+              <TooltipTrigger
+                render={
+                  <Button
+                    variant='destructive'
+                    size='icon'
+                    onClick={() => setShowDeleteConfirm(true)}
+                    className='size-8'
+                    aria-label='Delete selected tasks'
+                  />
+                }
               />
             }
           >
-            <Trash2 />
+            <Trash2 aria-hidden='true' />
             <span className='sr-only'>Delete selected tasks</span>
-          </TooltipTrigger>
+          </DataTableBulkActionButton>
           <TooltipContent>
             <p>Delete selected tasks</p>
           </TooltipContent>

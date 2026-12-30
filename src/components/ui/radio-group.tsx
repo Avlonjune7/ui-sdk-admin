@@ -25,7 +25,7 @@ function RadioGroupItem({
   return (
     <Radio
       className={cn(
-        'aspect-square size-4 shrink-0 rounded-full border border-control bg-card text-primary transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive',
+        'aspect-square size-4 shrink-0 rounded-full border border-control bg-card text-primary transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive data-disabled:cursor-not-allowed data-disabled:opacity-50',
         className
       )}
       {...props}

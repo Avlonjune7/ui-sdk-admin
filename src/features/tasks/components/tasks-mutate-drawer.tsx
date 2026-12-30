@@ -23,11 +23,13 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import { SelectDropdown } from '@/components/select-dropdown'
+import { labels, priorities, statuses } from '../data/data'
 import { type Task } from '../data/schema'
 
 type TaskMutateDrawerProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
+  onOpenChangeComplete?: (open: boolean) => void
   currentRow?: Task
 }
 
@@ -39,9 +41,12 @@ const formSchema = z.object({
 })
 type TaskForm = z.infer<typeof formSchema>
 
+const statusItems = statuses.map(({ label, value }) => ({ label, value }))
+
 export function TasksMutateDrawer({
   open,
   onOpenChange,
+  onOpenChangeComplete,
   currentRow,
 }: TaskMutateDrawerProps) {
   const isUpdate = !!currentRow
@@ -57,7 +62,6 @@ export function TasksMutateDrawer({
   })
 
   const onSubmit = (data: TaskForm) => {
-    // do something with the form data
     onOpenChange(false)
     form.reset()
     showSubmittedData(data)
@@ -68,8 +72,9 @@ export function TasksMutateDrawer({
       open={open}
       onOpenChange={(v) => {
         onOpenChange(v)
-        form.reset()
+        if (!v) form.reset()
       }}
+      onOpenChangeComplete={onOpenChangeComplete}
     >
       <SheetContent className='flex flex-col'>
         <SheetHeader className='text-start'>
@@ -110,13 +115,7 @@ export function TasksMutateDrawer({
                     defaultValue={field.value}
                     onValueChange={field.onChange}
                     placeholder='Select dropdown'
-                    items={[
-                      { label: 'In Progress', value: 'in progress' },
-                      { label: 'Backlog', value: 'backlog' },
-                      { label: 'Todo', value: 'todo' },
-                      { label: 'Canceled', value: 'canceled' },
-                      { label: 'Done', value: 'done' },
-                    ]}
+                    items={statusItems}
                   />
                   <FormMessage />
                 </FormItem>
@@ -134,26 +133,19 @@ export function TasksMutateDrawer({
                       value={field.value || null}
                       className='flex flex-col space-y-1'
                     >
-                      <FormItem className='flex items-center'>
-                        <FormControl>
-                          <RadioGroupItem value='documentation' />
-                        </FormControl>
-                        <FormLabel className='font-normal'>
-                          Documentation
-                        </FormLabel>
-                      </FormItem>
-                      <FormItem className='flex items-center'>
-                        <FormControl>
-                          <RadioGroupItem value='feature' />
-                        </FormControl>
-                        <FormLabel className='font-normal'>Feature</FormLabel>
-                      </FormItem>
-                      <FormItem className='flex items-center'>
-                        <FormControl>
-                          <RadioGroupItem value='bug' />
-                        </FormControl>
-                        <FormLabel className='font-normal'>Bug</FormLabel>
-                      </FormItem>
+                      {labels.map((item) => (
+                        <FormItem
+                          key={item.value}
+                          className='flex items-center'
+                        >
+                          <FormControl>
+                            <RadioGroupItem value={item.value} />
+                          </FormControl>
+                          <FormLabel className='font-normal'>
+                            {item.label}
+                          </FormLabel>
+                        </FormItem>
+                      ))}
                     </RadioGroup>
                   </FormControl>
                   <FormMessage />
@@ -172,24 +164,19 @@ export function TasksMutateDrawer({
                       value={field.value || null}
                       className='flex flex-col space-y-1'
                     >
-                      <FormItem className='flex items-center'>
-                        <FormControl>
-                          <RadioGroupItem value='high' />
-                        </FormControl>
-                        <FormLabel className='font-normal'>High</FormLabel>
-                      </FormItem>
-                      <FormItem className='flex items-center'>
-                        <FormControl>
-                          <RadioGroupItem value='medium' />
-                        </FormControl>
-                        <FormLabel className='font-normal'>Medium</FormLabel>
-                      </FormItem>
-                      <FormItem className='flex items-center'>
-                        <FormControl>
-                          <RadioGroupItem value='low' />
-                        </FormControl>
-                        <FormLabel className='font-normal'>Low</FormLabel>
-                      </FormItem>
+                      {priorities.map((item) => (
+                        <FormItem
+                          key={item.value}
+                          className='flex items-center'
+                        >
+                          <FormControl>
+                            <RadioGroupItem value={item.value} />
+                          </FormControl>
+                          <FormLabel className='font-normal'>
+                            {item.label}
+                          </FormLabel>
+                        </FormItem>
+                      ))}
                     </RadioGroup>
                   </FormControl>
                   <FormMessage />

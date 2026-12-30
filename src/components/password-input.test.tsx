@@ -1,4 +1,5 @@
 import { useForm } from 'react-hook-form'
+import { createAgent } from '@ui-sdk/react/agent'
 import { describe, expect, it } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { userEvent } from 'vitest/browser'
@@ -11,57 +12,60 @@ import {
 } from '@/components/ui/form'
 import { PasswordInput } from './password-input'
 
+const agent = createAgent()
+
 describe('PasswordInput', () => {
-  it('renders the password input correctly', async () => {
+  it('renders the password input and APG toggle button', async () => {
     const { getByPlaceholder, getByRole } = await render(
       <PasswordInput placeholder='password' />
     )
 
     const passwordInput = getByPlaceholder('password')
-    const showPasswordButton = getByRole('button', { name: /show password/i })
+    const showPasswordButton = getByRole('button', { name: 'Show password' })
 
     await expect.element(passwordInput).toBeInTheDocument()
     await expect.element(passwordInput).toHaveAttribute('type', 'password')
     await expect.element(showPasswordButton).toBeVisible()
+    await expect
+      .element(showPasswordButton)
+      .toHaveAttribute('aria-pressed', 'false')
   })
 
-  it('toggles the password visibility when the show password button is clicked', async () => {
+  it('toggles visibility with aria-pressed while keeping a stable accessible name and hides on submit', async () => {
     const { getByPlaceholder, getByRole } = await render(
-      <PasswordInput placeholder='password' />
+      <form onSubmit={(e) => e.preventDefault()}>
+        <PasswordInput name='password' placeholder='password' />
+        <button type='submit'>Submit</button>
+      </form>
     )
 
     const passwordInput = getByPlaceholder('password')
-    const showPasswordButton = getByRole('button', { name: /show password/i })
+    const toggleButton = getByRole('button', { name: 'Show password' })
 
-    await expect.element(passwordInput).toHaveAttribute('type', 'password')
-    await expect.element(showPasswordButton).toBeInTheDocument()
-
-    await userEvent.click(showPasswordButton)
+    await userEvent.fill(passwordInput, 'hunter22')
+    await userEvent.click(toggleButton)
 
     await expect.element(passwordInput).toHaveAttribute('type', 'text')
-    const hidePasswordButton = getByRole('button', { name: /hide password/i })
-    await expect.element(hidePasswordButton).toBeInTheDocument()
+    await expect.element(toggleButton).toHaveAttribute('aria-pressed', 'true')
 
-    await userEvent.click(hidePasswordButton)
+    await userEvent.click(getByRole('button', { name: 'Submit' }))
 
     await expect.element(passwordInput).toHaveAttribute('type', 'password')
-    await expect
-      .element(getByRole('button', { name: /show password/i }))
-      .toBeInTheDocument()
+    await expect.element(toggleButton).toHaveAttribute('aria-pressed', 'false')
   })
 
-  it('disables the show password button when the password input is disabled', async () => {
+  it('disables both the input and toggle button when disabled', async () => {
     const { getByPlaceholder, getByRole } = await render(
       <PasswordInput placeholder='password' disabled />
     )
 
     const passwordInput = getByPlaceholder('password')
-    const showPasswordButton = getByRole('button', { name: /show password/i })
+    const showPasswordButton = getByRole('button', { name: 'Show password' })
     await expect.element(showPasswordButton).toBeDisabled()
     await expect.element(passwordInput).toBeDisabled()
   })
 
-  it('works with FormLabel and react-hook-form field spread', async () => {
+  it('works with FormLabel, react-hook-form field spread, and UI SDK agent bridge', async () => {
     function PasswordInLabeledForm() {
       const form = useForm<{ password: string }>({
         defaultValues: { password: '' },
@@ -91,9 +95,17 @@ describe('PasswordInput', () => {
 
     const password = getByLabelText(/^Password$/i)
     await expect.element(password).toHaveAttribute('type', 'password')
+    await expect.element(password).not.toHaveAttribute('aria-describedby')
 
-    await userEvent.type(password, 'secret-value')
+    const snapshot = agent.snapshot().filter((entry) => !entry.offPage)
+    expect(snapshot.some((entry) => entry.label === 'Password')).toBe(true)
 
-    await expect.element(password).toHaveValue('secret-value')
+    const result = await agent.act({
+      steps: [
+        { ref: 'Password', action: 'setValue', args: ['secret-from-agent'] },
+      ],
+    })
+    expect(result.ok, result.error?.message).toBe(true)
+    await expect.element(password).toHaveValue('secret-from-agent')
   })
 })

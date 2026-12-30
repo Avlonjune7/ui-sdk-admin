@@ -41,7 +41,7 @@ export function DataTableRowActions<TData extends RowData>({
         }
       >
         <Ellipsis className='h-4 w-4' />
-        <span className='sr-only'>Open menu</span>
+        <span className='sr-only'>{`Open menu for ${task.id}`}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align='end' className='w-40'>
         <DropdownMenuItem

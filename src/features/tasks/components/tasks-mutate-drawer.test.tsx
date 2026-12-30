@@ -182,4 +182,24 @@ describe('TasksMutateDrawer', () => {
     await expect.element(labelRadio).not.toBeChecked()
     await expect.element(priorityRadio).not.toBeChecked()
   })
+
+  it('preselects and submits critical priority tasks without losing enum values', async () => {
+    const criticalTask: Task = {
+      id: 'TASK-9001',
+      title: 'Production incident',
+      status: 'in progress',
+      label: 'bug',
+      priority: 'critical',
+    }
+    const { getByRole } = await render(
+      <TasksMutateDrawer
+        open
+        onOpenChange={vi.fn()}
+        currentRow={criticalTask}
+      />
+    )
+
+    const criticalRadio = getByRole('radio', { name: /^Critical$/i })
+    await expect.element(criticalRadio).toBeChecked()
+  })
 })

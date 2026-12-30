@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { showSubmittedData } from '@/lib/show-submitted-data'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { TasksImportDialog } from './tasks-import-dialog'
@@ -6,18 +7,33 @@ import { useTasks } from './tasks-provider'
 
 export function TasksDialogs() {
   const { open, setOpen, currentRow, setCurrentRow } = useTasks()
+  const openRef = useRef(open)
+  useEffect(() => {
+    openRef.current = open
+  }, [open])
+
+  const clearRowWhenIdle = (nextOpen: boolean) => {
+    if (
+      !nextOpen &&
+      openRef.current !== 'update' &&
+      openRef.current !== 'delete'
+    ) {
+      setCurrentRow(null)
+    }
+  }
+
   return (
     <>
       <TasksMutateDrawer
         key='task-create'
         open={open === 'create'}
-        onOpenChange={() => setOpen('create')}
+        onOpenChange={(nextOpen) => setOpen(nextOpen ? 'create' : null)}
       />
 
       <TasksImportDialog
         key='tasks-import'
         open={open === 'import'}
-        onOpenChange={() => setOpen('import')}
+        onOpenChange={(nextOpen) => setOpen(nextOpen ? 'import' : null)}
       />
 
       {currentRow && (
@@ -25,30 +41,20 @@ export function TasksDialogs() {
           <TasksMutateDrawer
             key={`task-update-${currentRow.id}`}
             open={open === 'update'}
-            onOpenChange={() => {
-              setOpen('update')
-              setTimeout(() => {
-                setCurrentRow(null)
-              }, 500)
-            }}
+            onOpenChange={(nextOpen) => setOpen(nextOpen ? 'update' : null)}
+            onOpenChangeComplete={clearRowWhenIdle}
             currentRow={currentRow}
           />
 
           <ConfirmDialog
-            key='task-delete'
+            key={`task-delete-${currentRow.id}`}
             destructive
+            agentConfirm={`Deletes task ${currentRow.id}`}
             open={open === 'delete'}
-            onOpenChange={() => {
-              setOpen('delete')
-              setTimeout(() => {
-                setCurrentRow(null)
-              }, 500)
-            }}
+            onOpenChange={(nextOpen) => setOpen(nextOpen ? 'delete' : null)}
+            onOpenChangeComplete={clearRowWhenIdle}
             handleConfirm={() => {
               setOpen(null)
-              setTimeout(() => {
-                setCurrentRow(null)
-              }, 500)
               showSubmittedData(
                 currentRow,
                 'The following task has been deleted:'

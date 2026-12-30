@@ -1,13 +1,12 @@
+import { useEffect } from 'react'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { fontOptions, fonts } from '@/config/fonts'
-import { ChevronDown } from 'lucide-react'
 import { showSubmittedData } from '@/lib/show-submitted-data'
-import { cn } from '@/lib/utils'
 import { useFont } from '@/context/font-provider'
 import { useTheme } from '@/context/theme-provider'
-import { Button, buttonVariants } from '@/components/ui/button'
+import { Button } from '@/components/ui/button'
 import {
   Form,
   FormControl,
@@ -18,6 +17,14 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 
 const appearanceFormSchema = z.object({
   theme: z.enum(['light', 'dark', 'system']),
@@ -26,24 +33,30 @@ const appearanceFormSchema = z.object({
 
 type AppearanceFormValues = z.infer<typeof appearanceFormSchema>
 
+const fontItems = fonts.map((font) => ({
+  value: font,
+  label: fontOptions[font].label,
+}))
+
 export function AppearanceForm() {
   const { font, setFont } = useFont()
   const { theme, setTheme } = useTheme()
 
-  // This can come from your database or API.
-  const defaultValues: Partial<AppearanceFormValues> = {
-    theme,
-    font,
-  }
-
   const form = useForm<AppearanceFormValues>({
     resolver: zodResolver(appearanceFormSchema),
-    defaultValues,
+    defaultValues: {
+      theme,
+      font,
+    },
   })
 
+  useEffect(() => {
+    form.reset({ theme, font })
+  }, [theme, font, form])
+
   function onSubmit(data: AppearanceFormValues) {
-    if (data.font != font) setFont(data.font)
-    if (data.theme != theme) setTheme(data.theme)
+    if (data.font !== font) setFont(data.font)
+    if (data.theme !== theme) setTheme(data.theme)
 
     showSubmittedData(data)
   }
@@ -57,24 +70,28 @@ export function AppearanceForm() {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Font</FormLabel>
-              <div className='relative w-max'>
+              <Select
+                items={fontItems}
+                value={field.value}
+                onValueChange={(value) => {
+                  if (value) field.onChange(value)
+                }}
+              >
                 <FormControl>
-                  <select
-                    className={cn(
-                      buttonVariants({ variant: 'outline' }),
-                      'w-50 appearance-none font-normal'
-                    )}
-                    {...field}
-                  >
-                    {fonts.map((font) => (
-                      <option key={font} value={font}>
-                        {fontOptions[font].label}
-                      </option>
-                    ))}
-                  </select>
+                  <SelectTrigger className='w-50 font-normal'>
+                    <SelectValue placeholder='Select font' />
+                  </SelectTrigger>
                 </FormControl>
-                <ChevronDown className='pointer-events-none absolute inset-e-3 top-2.5 h-4 w-4 opacity-50' />
-              </div>
+                <SelectContent>
+                  <SelectGroup>
+                    {fontItems.map((item) => (
+                      <SelectItem key={item.value} value={item.value}>
+                        {item.label}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
               <FormDescription>
                 Set the font you want to use in the dashboard.
               </FormDescription>
@@ -92,116 +109,119 @@ export function AppearanceForm() {
                 Select the theme for the dashboard.
               </FormDescription>
               <FormMessage />
-              <RadioGroup
-                onValueChange={field.onChange}
-                value={field.value ?? null}
-                className='grid max-w-md grid-cols-2 gap-8 pt-2'
-              >
-                <FormItem>
-                  <FormLabel className='w-full max-w-42 flex-col [&:has(:focus-visible)>div]:ring-2 [&:has(:focus-visible)>div]:ring-ring [&:has([data-checked])>div]:border-primary'>
-                    <FormControl>
-                      <RadioGroupItem value='light' className='sr-only' />
-                    </FormControl>
-                    <div className='w-full items-center rounded-md border-2 border-muted bg-card p-1 hover:border-control'>
-                      <div
-                        data-theme-preview='light'
-                        className='space-y-2 rounded-sm bg-background p-2'
-                      >
-                        <div className='space-y-2 rounded-md bg-card p-2 ring-1 ring-border'>
-                          <div className='h-2 w-20/31 rounded-lg bg-control/30' />
-                          <div className='h-2 w-25/31 rounded-lg bg-control/30' />
-                        </div>
-                        <div className='flex items-center space-x-2 rounded-md bg-card p-2 ring-1 ring-border'>
-                          <div className='h-4 w-4 shrink-0 rounded-full bg-control/30' />
-                          <div className='h-2 flex-1 rounded-lg bg-control/30' />
-                        </div>
-                        <div className='flex items-center space-x-2 rounded-md bg-card p-2 ring-1 ring-border'>
-                          <div className='h-4 w-4 shrink-0 rounded-full bg-control/30' />
-                          <div className='h-2 flex-1 rounded-lg bg-control/30' />
-                        </div>
-                      </div>
-                    </div>
-                    <span className='block w-full p-2 text-center font-normal'>
-                      Light
-                    </span>
-                  </FormLabel>
-                </FormItem>
-                <FormItem>
-                  <FormLabel className='w-full max-w-42 flex-col [&:has(:focus-visible)>div]:ring-2 [&:has(:focus-visible)>div]:ring-ring [&:has([data-checked])>div]:border-primary'>
-                    <FormControl>
-                      <RadioGroupItem value='dark' className='sr-only' />
-                    </FormControl>
-                    <div className='w-full items-center rounded-md border-2 border-muted bg-card p-1 hover:border-control'>
-                      <div
-                        data-theme-preview='dark'
-                        className='space-y-2 rounded-sm bg-background p-2'
-                      >
-                        <div className='space-y-2 rounded-md bg-card p-2 ring-1 ring-border'>
-                          <div className='h-2 w-20/31 rounded-lg bg-control' />
-                          <div className='h-2 w-25/31 rounded-lg bg-control' />
-                        </div>
-                        <div className='flex items-center space-x-2 rounded-md bg-card p-2 ring-1 ring-border'>
-                          <div className='h-4 w-4 shrink-0 rounded-full bg-control' />
-                          <div className='h-2 flex-1 rounded-lg bg-control' />
-                        </div>
-                        <div className='flex items-center space-x-2 rounded-md bg-card p-2 ring-1 ring-border'>
-                          <div className='h-4 w-4 shrink-0 rounded-full bg-control' />
-                          <div className='h-2 flex-1 rounded-lg bg-control' />
-                        </div>
-                      </div>
-                    </div>
-                    <span className='block w-full p-2 text-center font-normal'>
-                      Dark
-                    </span>
-                  </FormLabel>
-                </FormItem>
-                <FormItem>
-                  <FormLabel className='w-full max-w-42 flex-col [&:has(:focus-visible)>div]:ring-2 [&:has(:focus-visible)>div]:ring-ring [&:has([data-checked])>div]:border-primary'>
-                    <FormControl>
-                      <RadioGroupItem value='system' className='sr-only' />
-                    </FormControl>
-                    <div className='w-full items-center rounded-md border-2 border-muted bg-card p-1 hover:border-control'>
-                      <div className='grid w-full grid-cols-2 overflow-hidden rounded-sm'>
+              <FormControl>
+                <RadioGroup
+                  aria-label='Theme'
+                  onValueChange={field.onChange}
+                  value={field.value ?? null}
+                  className='grid max-w-md grid-cols-2 gap-8 pt-2'
+                >
+                  <FormItem>
+                    <FormLabel className='w-full max-w-42 flex-col [&:has(:focus-visible)>div]:ring-2 [&:has(:focus-visible)>div]:ring-ring [&:has([data-checked])>div]:border-primary'>
+                      <FormControl>
+                        <RadioGroupItem value='light' className='sr-only' />
+                      </FormControl>
+                      <div className='w-full items-center rounded-md border-2 border-muted bg-card p-1 hover:border-control'>
                         <div
                           data-theme-preview='light'
-                          className='space-y-2 bg-background py-2 ps-2'
+                          className='space-y-2 rounded-sm bg-background p-2'
                         >
-                          <div className='space-y-2 rounded-s-md bg-card py-2 ps-2 ring-1 ring-border'>
-                            <div className='h-2 w-full rounded-s-lg bg-control/30' />
-                            <div className='h-2 w-full rounded-s-lg bg-control/30' />
+                          <div className='space-y-2 rounded-md bg-card p-2 ring-1 ring-border'>
+                            <div className='h-2 w-20/31 rounded-lg bg-control/30' />
+                            <div className='h-2 w-25/31 rounded-lg bg-control/30' />
                           </div>
-                          <div className='flex h-8 items-center space-x-2 rounded-s-md bg-card ps-2 ring-1 ring-border'>
+                          <div className='flex items-center space-x-2 rounded-md bg-card p-2 ring-1 ring-border'>
                             <div className='h-4 w-4 shrink-0 rounded-full bg-control/30' />
-                            <div className='h-2 w-full rounded-s-lg bg-control/30' />
+                            <div className='h-2 flex-1 rounded-lg bg-control/30' />
                           </div>
-                          <div className='flex h-8 items-center space-x-2 rounded-s-md bg-card ps-2 ring-1 ring-border'>
+                          <div className='flex items-center space-x-2 rounded-md bg-card p-2 ring-1 ring-border'>
                             <div className='h-4 w-4 shrink-0 rounded-full bg-control/30' />
-                            <div className='h-2 w-full rounded-s-lg bg-control/30' />
-                          </div>
-                        </div>
-                        <div
-                          data-theme-preview='dark'
-                          className='space-y-2 bg-background py-2 pe-2'
-                        >
-                          <div className='space-y-2 rounded-e-md bg-card py-2 pe-2 ring-1 ring-border'>
-                            <div className='h-2 w-1/2 rounded-e-lg bg-control' />
-                            <div className='h-2 w-3/4 rounded-e-lg bg-control' />
-                          </div>
-                          <div className='flex h-8 items-center rounded-e-md bg-card pe-2 ring-1 ring-border'>
-                            <div className='h-2 w-3/4 rounded-e-lg bg-control' />
-                          </div>
-                          <div className='flex h-8 items-center rounded-e-md bg-card pe-2 ring-1 ring-border'>
-                            <div className='h-2 w-3/4 rounded-e-lg bg-control' />
+                            <div className='h-2 flex-1 rounded-lg bg-control/30' />
                           </div>
                         </div>
                       </div>
-                    </div>
-                    <span className='block w-full p-2 text-center font-normal'>
-                      System
-                    </span>
-                  </FormLabel>
-                </FormItem>
-              </RadioGroup>
+                      <span className='block w-full p-2 text-center font-normal'>
+                        Light
+                      </span>
+                    </FormLabel>
+                  </FormItem>
+                  <FormItem>
+                    <FormLabel className='w-full max-w-42 flex-col [&:has(:focus-visible)>div]:ring-2 [&:has(:focus-visible)>div]:ring-ring [&:has([data-checked])>div]:border-primary'>
+                      <FormControl>
+                        <RadioGroupItem value='dark' className='sr-only' />
+                      </FormControl>
+                      <div className='w-full items-center rounded-md border-2 border-muted bg-card p-1 hover:border-control'>
+                        <div
+                          data-theme-preview='dark'
+                          className='space-y-2 rounded-sm bg-background p-2'
+                        >
+                          <div className='space-y-2 rounded-md bg-card p-2 ring-1 ring-border'>
+                            <div className='h-2 w-20/31 rounded-lg bg-control' />
+                            <div className='h-2 w-25/31 rounded-lg bg-control' />
+                          </div>
+                          <div className='flex items-center space-x-2 rounded-md bg-card p-2 ring-1 ring-border'>
+                            <div className='h-4 w-4 shrink-0 rounded-full bg-control' />
+                            <div className='h-2 flex-1 rounded-lg bg-control' />
+                          </div>
+                          <div className='flex items-center space-x-2 rounded-md bg-card p-2 ring-1 ring-border'>
+                            <div className='h-4 w-4 shrink-0 rounded-full bg-control' />
+                            <div className='h-2 flex-1 rounded-lg bg-control' />
+                          </div>
+                        </div>
+                      </div>
+                      <span className='block w-full p-2 text-center font-normal'>
+                        Dark
+                      </span>
+                    </FormLabel>
+                  </FormItem>
+                  <FormItem>
+                    <FormLabel className='w-full max-w-42 flex-col [&:has(:focus-visible)>div]:ring-2 [&:has(:focus-visible)>div]:ring-ring [&:has([data-checked])>div]:border-primary'>
+                      <FormControl>
+                        <RadioGroupItem value='system' className='sr-only' />
+                      </FormControl>
+                      <div className='w-full items-center rounded-md border-2 border-muted bg-card p-1 hover:border-control'>
+                        <div className='grid w-full grid-cols-2 overflow-hidden rounded-sm'>
+                          <div
+                            data-theme-preview='light'
+                            className='space-y-2 bg-background py-2 ps-2'
+                          >
+                            <div className='space-y-2 rounded-s-md bg-card py-2 ps-2 ring-1 ring-border'>
+                              <div className='h-2 w-full rounded-s-lg bg-control/30' />
+                              <div className='h-2 w-full rounded-s-lg bg-control/30' />
+                            </div>
+                            <div className='flex h-8 items-center space-x-2 rounded-s-md bg-card ps-2 ring-1 ring-border'>
+                              <div className='h-4 w-4 shrink-0 rounded-full bg-control/30' />
+                              <div className='h-2 w-full rounded-s-lg bg-control/30' />
+                            </div>
+                            <div className='flex h-8 items-center space-x-2 rounded-s-md bg-card ps-2 ring-1 ring-border'>
+                              <div className='h-4 w-4 shrink-0 rounded-full bg-control/30' />
+                              <div className='h-2 w-full rounded-s-lg bg-control/30' />
+                            </div>
+                          </div>
+                          <div
+                            data-theme-preview='dark'
+                            className='space-y-2 bg-background py-2 pe-2'
+                          >
+                            <div className='space-y-2 rounded-e-md bg-card py-2 pe-2 ring-1 ring-border'>
+                              <div className='h-2 w-1/2 rounded-e-lg bg-control' />
+                              <div className='h-2 w-3/4 rounded-e-lg bg-control' />
+                            </div>
+                            <div className='flex h-8 items-center rounded-e-md bg-card pe-2 ring-1 ring-border'>
+                              <div className='h-2 w-3/4 rounded-e-lg bg-control' />
+                            </div>
+                            <div className='flex h-8 items-center rounded-e-md bg-card pe-2 ring-1 ring-border'>
+                              <div className='h-2 w-3/4 rounded-e-lg bg-control' />
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <span className='block w-full p-2 text-center font-normal'>
+                        System
+                      </span>
+                    </FormLabel>
+                  </FormItem>
+                </RadioGroup>
+              </FormControl>
             </FormItem>
           )}
         />
