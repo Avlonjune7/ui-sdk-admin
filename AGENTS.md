@@ -5,17 +5,21 @@
 ## 关键源码入口
 
 - **应用挂载与全局 Query 错误拦截**：[src/main.tsx](./src/main.tsx)
+- **原生 `fetch` 请求客户端与错误归一化**：[src/lib/api-client.ts](./src/lib/api-client.ts)、[src/lib/handle-server-error.ts](./src/lib/handle-server-error.ts)（自动注入 Bearer Token、透传 `AbortSignal`、兼容 RFC 7807 与 Go JSON 错误体）
+- **认证状态、路由守卫与最小 RBAC**：[src/stores/auth-store.ts](./src/stores/auth-store.ts)、[src/routes/_authenticated/route.tsx](./src/routes/_authenticated/route.tsx)（`VITE_AUTH_REQUIRED=true` 启用未登录重定向）、[src/components/can.tsx](./src/components/can.tsx)（按钮级 `<Can roles={...}>` 权限边界，侧栏与 `⌘K` 命令面板自动按 `roles` 过滤）
 - **根路由与全局 `<Toaster />`**：[src/routes/__root.tsx](./src/routes/__root.tsx)
 - **全局样式与 `@layer ui-sdk` 置顶声明**：[src/styles/index.css](./src/styles/index.css)
 - **主题色板 SSOT**：[src/styles/theme.css](./src/styles/theme.css)
-- **UI SDK 基础组件层**：`src/components/ui/*`（全部基于 `@ui-sdk/react/*` 子路径构建）
+- **UI SDK 基础组件层**：`src/components/ui/*`（全部基于 `@ui-sdk/react/*` 子路径构建，含 `Combobox`、`NumberInput`、`FileInput`、`Tree`、`Breadcrumb` 等中后台扩展原语）
 - **全局状态与偏好 Context**：`src/context/*`（`theme-provider.tsx`、`direction-provider.tsx`、`layout-provider.tsx`、`font-provider.tsx`、`search-provider.tsx`）
 - **核心共享业务组件**：
+  - 顶栏与通用操作片段：[src/components/layout/header.tsx](./src/components/layout/header.tsx)、[src/components/layout/header-actions.tsx](./src/components/layout/header-actions.tsx)（7 处页面共用的无包裹层搜索/主题/配置/账户操作组）
+  - 模态框关闭回焦适配：[src/lib/resolve-final-focus.ts](./src/lib/resolve-final-focus.ts)（`Dialog`、`Sheet`、`AlertDialog` 共用 `finalFocus` / `onCloseAutoFocus` 桥接）
   - 外观/布局/方向抽屉：[src/components/config-drawer.tsx](./src/components/config-drawer.tsx)
   - 全局命令面板：[src/components/command-menu.tsx](./src/components/command-menu.tsx)
   - 日期选择器（`Date` ↔ ISO `"YYYY-MM-DD"` 桥接）：[src/components/date-picker.tsx](./src/components/date-picker.tsx)
   - 表单下拉封装：[src/components/select-dropdown.tsx](./src/components/select-dropdown.tsx)
-  - 数据表格套件：`src/components/data-table/*`
+  - 数据表格套件与 URL 状态同步：`src/components/data-table/*`、[src/hooks/use-table-url-state.ts](./src/hooks/use-table-url-state.ts)（分页、筛选、排序全量 URL 同步）、[src/components/empty-state.tsx](./src/components/empty-state.tsx)（空状态与一键重置筛选）
 - **业务页面模块**：`src/features/{dashboard,tasks,users,apps,chats,settings,auth,errors}/*`
 - **浏览器测试严格模式初始化**：[src/test-utils/setup.ts](./src/test-utils/setup.ts)
 
@@ -29,7 +33,8 @@
    - 不使用 `TooltipProvider` 或 `DirectionProvider` 原语包裹（方向直接同步于 `<html dir="ltr|rtl">`）。
    - 弹窗、菜单、Popover、Select、Tooltip 均在 DOM 原地渲染并通过原生 `[popover]` / `<dialog>` 进入 Top Layer，父容器切勿编写会误伤 `[popover]` 的宽泛子选择器（如未排除 `[popover]` 的 `*:w-full` 或 `querySelectorAll('button')`）。
 6. **状态属性与无障碍命名**：
-   - 使用 `data-open`、`data-closed`、`data-checked`、`data-unchecked`、`data-highlighted`、`data-[selected]`、`data-[indeterminate]`，不使用 Radix 的 `data-[state=*]`（仅 `Sidebar` 自定义布局保留 `data-state="expanded|collapsed"`）。
+   - 使用 `data-open`、`data-closed`、`data-checked`、`data-unchecked`、`data-disabled`、`data-active`、`data-highlighted`、`data-[selected]`、`data-[indeterminate]`（[src/styles/index.css](./src/styles/index.css) 仅匹配 UI SDK 状态属性并保留 `:not([data-*='false'])` 排除，不使用 Radix 遗留 `data-[state=open|closed|checked|active]`；仅 `Sidebar` 布局保留 `data-state="expanded|collapsed"`、TanStack Table 选中行保留 `data-state="selected"`）。
+   - base 层按钮手型光标统一排除 `:disabled`、`[aria-disabled='true']` 与有效 `[data-disabled]`，确保禁用控件保持普通光标。
    - 所有交互控件必须有明确可访问名称（`FormLabel` / `DialogTitle` / `aria-label`）；测试环境默认开启 `globalThis.__UI_SDK_STRICT__ = true`，任何可访问性或组合违规均直接阻断测试。
 
 ## 启动、构建与单一总验收命令
@@ -43,4 +48,4 @@
 pnpm check
 ```
 
-`pnpm check` 依次执行 `tsc -b`、`eslint .`、`knip`、`vitest run --browser.headless` 与 `vite build`，必须全部退出码为 `0`。
+`pnpm check` 全核并发执行 `tsc -b`、`eslint .`、`knip`、`vitest run --browser.headless` 与 `vite build`（[scripts/check.mjs](./scripts/check.mjs)），必须全部退出码为 `0`。

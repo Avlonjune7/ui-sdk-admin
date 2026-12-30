@@ -86,13 +86,11 @@ describe('TasksMultiDeleteDialog', () => {
           <button type='button' onClick={() => setOpen(true)}>
             Reopen
           </button>
-          {open ? (
-            <TasksMultiDeleteDialog
-              open={open}
-              onOpenChange={setOpen}
-              table={table}
-            />
-          ) : null}
+          <TasksMultiDeleteDialog
+            open={open}
+            onOpenChange={setOpen}
+            table={table}
+          />
         </>
       )
     }

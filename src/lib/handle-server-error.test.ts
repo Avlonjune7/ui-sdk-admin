@@ -1,5 +1,5 @@
-import { AxiosError } from 'axios'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { ApiError } from './api-client'
 import { handleServerError } from './handle-server-error'
 
 const toastError = vi.hoisted(() => vi.fn())
@@ -27,38 +27,21 @@ describe('handleServerError', () => {
     expect(toastError).toHaveBeenCalledWith('No content.')
   })
 
-  it('prefers the API title when the error is an Axios error with response data', () => {
-    const error = new AxiosError('Bad request')
-    error.response = {
-      status: 422,
-      data: { title: 'Validation failed' },
-    } as AxiosError['response']
-
-    handleServerError(error)
-
+  it('prefers RFC 7807 title or Go message from ApiError data', () => {
+    handleServerError(
+      new ApiError(422, 'Validation failed', { title: 'Validation failed' })
+    )
     expect(toastError).toHaveBeenCalledWith('Validation failed')
+
+    toastError.mockClear()
+    handleServerError(
+      new ApiError(400, 'Invalid role', { message: 'Invalid role' })
+    )
+    expect(toastError).toHaveBeenCalledWith('Invalid role')
   })
 
-  it('falls back to the generic message when Axios response has no data.title', () => {
-    const error = new AxiosError('Request failed')
-    error.response = {
-      status: 500,
-      data: {},
-    } as AxiosError['response']
-
-    handleServerError(error)
-
-    expect(toastError).toHaveBeenCalledWith('Something went wrong!')
-  })
-
-  it('falls back to the generic message when Axios data.title is an empty string', () => {
-    const error = new AxiosError('Bad request')
-    error.response = {
-      status: 400,
-      data: { title: '' },
-    } as AxiosError['response']
-
-    handleServerError(error)
+  it('falls back to the generic message when response data has empty title/message', () => {
+    handleServerError(new ApiError(500, '', { title: '' }))
 
     expect(toastError).toHaveBeenCalledWith('Something went wrong!')
   })

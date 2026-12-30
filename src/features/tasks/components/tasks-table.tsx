@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react'
 import { getRouteApi } from '@tanstack/react-router'
 import {
   type ColumnVisibilityState,
-  type SortingState,
   flexRender,
   useTable,
 } from '@tanstack/react-table'
 import { cn } from '@/lib/utils'
 import { useTableUrlState } from '@/hooks/use-table-url-state'
+import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import {
   Table,
   TableBody,
@@ -21,6 +22,7 @@ import {
   DataTableToolbar,
   dataTableFeatures,
 } from '@/components/data-table'
+import { EmptyState } from '@/components/empty-state'
 import { priorities, statuses } from '../data/data'
 import { type Task } from '../data/schema'
 import { DataTableBulkActions } from './data-table-bulk-actions'
@@ -30,19 +32,14 @@ const route = getRouteApi('/_authenticated/tasks/')
 
 type DataTableProps = {
   data: Task[]
+  isLoading?: boolean
 }
 
-export function TasksTable({ data }: DataTableProps) {
+export function TasksTable({ data, isLoading = false }: DataTableProps) {
   // Local UI-only states
   const [rowSelection, setRowSelection] = useState({})
-  const [sorting, setSorting] = useState<SortingState>([])
   const [columnVisibility, setColumnVisibility] =
     useState<ColumnVisibilityState>({})
-
-  // Local state management for table (uncomment to use local-only state, not synced with URL)
-  // const [globalFilter, onGlobalFilterChange] = useState('')
-  // const [columnFilters, onColumnFiltersChange] = useState<ColumnFiltersState>([])
-  // const [pagination, onPaginationChange] = useState<PaginationState>({ pageIndex: 0, pageSize: 10 })
 
   // Synced with URL states (updated to match route search schema defaults)
   const {
@@ -52,6 +49,8 @@ export function TasksTable({ data }: DataTableProps) {
     onColumnFiltersChange,
     pagination,
     onPaginationChange,
+    sorting,
+    onSortingChange,
     ensurePageInRange,
   } = useTableUrlState({
     search: route.useSearch(),
@@ -78,16 +77,10 @@ export function TasksTable({ data }: DataTableProps) {
     },
     enableRowSelection: true,
     onRowSelectionChange: setRowSelection,
-    // The URL hook already returns to the first page when a filter changes.
-    // The table's own reset would also fire on Back and Forward and lose the
-    // URL's page, so only sorting resets it here.
+    // The URL hook already returns to the first page when a filter or sort changes.
+    // The table's own reset would also fire on Back and Forward and lose the URL's page.
     autoResetPageIndex: false,
-    onSortingChange: (updater) => {
-      setSorting(updater)
-      if (pagination.pageIndex > 0) {
-        onPaginationChange({ ...pagination, pageIndex: 0 })
-      }
-    },
+    onSortingChange,
     onColumnVisibilityChange: setColumnVisibility,
     globalFilterFn: (row, _columnId, filterValue) => {
       const id = String(row.getValue('id')).toLowerCase()
@@ -100,6 +93,8 @@ export function TasksTable({ data }: DataTableProps) {
     onGlobalFilterChange,
     onColumnFiltersChange,
   })
+
+  const isFiltered = columnFilters.length > 0 || Boolean(globalFilter)
 
   const pageCount = table.getPageCount()
   useEffect(() => {
@@ -129,7 +124,7 @@ export function TasksTable({ data }: DataTableProps) {
           },
         ]}
       />
-      <div className='overflow-hidden rounded-lg border bg-card'>
+      <div className='overflow-hidden rounded-xl border bg-card'>
         <Table className='min-w-xl'>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -157,7 +152,17 @@ export function TasksTable({ data }: DataTableProps) {
             ))}
           </TableHeader>
           <TableBody>
-            {table.getRowModel().rows?.length ? (
+            {isLoading ? (
+              Array.from({ length: pagination.pageSize }).map((_, idx) => (
+                <TableRow key={`skeleton-${idx}`}>
+                  {table.getVisibleLeafColumns().map((col) => (
+                    <TableCell key={col.id}>
+                      <Skeleton className='h-5 w-full' />
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))
+            ) : table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
                 <TableRow
                   key={row.id}
@@ -181,11 +186,28 @@ export function TasksTable({ data }: DataTableProps) {
               ))
             ) : (
               <TableRow>
-                <TableCell
-                  colSpan={columns.length}
-                  className='h-24 text-center'
-                >
-                  No results.
+                <TableCell colSpan={columns.length} className='p-0'>
+                  <EmptyState
+                    description={
+                      isFiltered
+                        ? 'Try adjusting or clearing your filters.'
+                        : undefined
+                    }
+                    action={
+                      isFiltered ? (
+                        <Button
+                          variant='outline'
+                          size='sm'
+                          onClick={() => {
+                            table.resetColumnFilters()
+                            table.setGlobalFilter('')
+                          }}
+                        >
+                          Reset filters
+                        </Button>
+                      ) : undefined
+                    }
+                  />
                 </TableCell>
               </TableRow>
             )}

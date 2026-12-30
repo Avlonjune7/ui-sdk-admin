@@ -83,13 +83,11 @@ describe('UsersMultiDeleteDialog', () => {
           <button type='button' onClick={() => setOpen(true)}>
             Reopen
           </button>
-          {open ? (
-            <UsersMultiDeleteDialog
-              open={open}
-              onOpenChange={setOpen}
-              table={table}
-            />
-          ) : null}
+          <UsersMultiDeleteDialog
+            open={open}
+            onOpenChange={setOpen}
+            table={table}
+          />
         </>
       )
     }

@@ -16,6 +16,7 @@ type BaseNavItem = {
   title: string
   badge?: string
   icon?: React.ElementType
+  roles?: readonly string[]
 }
 
 type NavLink = BaseNavItem & {
@@ -32,6 +33,7 @@ type NavItem = NavCollapsible | NavLink
 
 type NavGroup = {
   title: string
+  roles?: readonly string[]
   items: NavItem[]
 }
 

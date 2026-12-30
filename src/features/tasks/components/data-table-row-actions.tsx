@@ -36,7 +36,7 @@ export function DataTableRowActions<TData extends RowData>({
         render={
           <Button
             variant='ghost'
-            className='flex h-8 w-8 rounded-full p-0 data-open:bg-muted'
+            className='flex h-8 w-8 p-0 data-open:bg-muted'
           />
         }
       >

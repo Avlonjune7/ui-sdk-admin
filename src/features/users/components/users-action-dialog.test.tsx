@@ -177,9 +177,6 @@ describe('UsersActionDialog', () => {
         email: MOCK_USER.email,
         role: MOCK_USER.role,
         phoneNumber: MOCK_USER.phoneNumber,
-        password: 'S3cur3P@ssw0rd',
-        confirmPassword: 'S3cur3P@ssw0rd',
-        isEdit: false,
       })
     })
   })
@@ -226,9 +223,6 @@ describe('UsersActionDialog', () => {
         email: MOCK_USER.email,
         phoneNumber: MOCK_USER.phoneNumber,
         role: MOCK_USER.role,
-        password: '',
-        confirmPassword: '',
-        isEdit: true,
       })
     })
 
@@ -291,9 +285,6 @@ describe('UsersActionDialog', () => {
         email: MOCK_USER.email,
         phoneNumber: MOCK_USER.phoneNumber,
         role: MOCK_USER.role,
-        password: EDIT_SUCCESS_PASSWORD,
-        confirmPassword: EDIT_SUCCESS_PASSWORD,
-        isEdit: true,
       })
     })
   })

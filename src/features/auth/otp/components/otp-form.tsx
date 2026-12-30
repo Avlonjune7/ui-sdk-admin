@@ -42,9 +42,9 @@ export function OtpForm({ className, ...props }: OtpFormProps) {
   // eslint-disable-next-line react-hooks/incompatible-library
   const otp = form.watch('otp')
 
-  function onSubmit(data: z.infer<typeof formSchema>) {
+  function onSubmit() {
     setIsLoading(true)
-    showSubmittedData(data)
+    showSubmittedData({ verified: true })
 
     setTimeout(() => {
       setIsLoading(false)

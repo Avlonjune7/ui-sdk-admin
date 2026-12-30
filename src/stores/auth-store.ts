@@ -3,7 +3,7 @@ import { getCookie, setCookie, removeCookie } from '@/lib/cookies'
 
 const ACCESS_TOKEN = 'thisisjustarandomstring'
 
-interface AuthUser {
+export interface AuthUser {
   accountNo: string
   email: string
   role: string[]
@@ -51,3 +51,17 @@ export const useAuthStore = create<AuthState>()((set) => {
     },
   }
 })
+
+export function hasRole(
+  user: AuthUser | null | undefined,
+  roles?: readonly string[]
+): boolean {
+  if (!roles || roles.length === 0) return true
+  if (!user || !Array.isArray(user.role)) return false
+  return roles.some((role) => user.role.includes(role))
+}
+
+export function useHasRole(roles?: readonly string[]): boolean {
+  const user = useAuthStore((state) => state.auth.user)
+  return hasRole(user, roles)
+}

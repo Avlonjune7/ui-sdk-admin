@@ -11,7 +11,6 @@ import {
   XIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { useIsMobile } from '@/hooks/use-mobile'
 import { Button } from '@/components/ui/button'
 
 const toast = ToastPrimitive.toast
@@ -168,22 +167,16 @@ function ToastIcon({ type }: { type: string | undefined }) {
 
 function Toaster({
   children,
-  side,
-  align,
+  side = 'bottom',
+  align = 'end',
   ...props
 }: Omit<React.ComponentProps<typeof ToastPrimitive.ToastRegion>, 'children'> & {
   children?: React.ReactNode
 }) {
-  const isMobile = useIsMobile()
-
   return (
     <>
       {children}
-      <ToastRegion
-        side={side ?? (isMobile ? 'top' : 'bottom')}
-        align={align ?? (isMobile ? 'center' : 'end')}
-        {...props}
-      >
+      <ToastRegion side={side} align={align} {...props}>
         {(toastItem) => (
           <Toast>
             <ToastContent>

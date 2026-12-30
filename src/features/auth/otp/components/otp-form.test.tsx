@@ -47,7 +47,7 @@ describe('OtpForm', () => {
     await userEvent.click(verifyButton)
 
     expect(showSubmittedData).toHaveBeenCalledOnce()
-    expect(showSubmittedData).toHaveBeenCalledWith({ otp: '123456' })
+    expect(showSubmittedData).toHaveBeenCalledWith({ verified: true })
 
     await vi.advanceTimersByTimeAsync(1000)
     expect(navigate).toHaveBeenCalledWith({ to: '/' })

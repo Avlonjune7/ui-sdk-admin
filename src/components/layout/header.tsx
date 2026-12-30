@@ -9,26 +9,30 @@ type HeaderProps = React.HTMLAttributes<HTMLElement> & {
 }
 
 export function Header({ className, fixed, children, ...props }: HeaderProps) {
-  const [offset, setOffset] = useState(0)
+  const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
-    const onScroll = () => {
-      setOffset(document.body.scrollTop || document.documentElement.scrollTop)
+    if (!fixed) return
+
+    const syncScrolled = () => {
+      const next =
+        (document.body.scrollTop || document.documentElement.scrollTop) > 10
+      setScrolled((prev) => (prev === next ? prev : next))
     }
 
-    // Add scroll listener to the body
-    document.addEventListener('scroll', onScroll, { passive: true })
+    syncScrolled()
+    document.addEventListener('scroll', syncScrolled, { passive: true })
+    return () => document.removeEventListener('scroll', syncScrolled)
+  }, [fixed])
 
-    // Clean up the event listener on unmount
-    return () => document.removeEventListener('scroll', onScroll)
-  }, [])
+  const isElevated = Boolean(fixed && scrolled)
 
   return (
     <header
       className={cn(
         'z-50 h-16',
         fixed && 'header-fixed peer/header sticky top-0 w-[inherit]',
-        offset > 10 && fixed ? 'shadow-xs' : 'shadow-none',
+        isElevated ? 'shadow-xs' : 'shadow-none',
         className
       )}
       {...props}
@@ -36,8 +40,7 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
       <div
         className={cn(
           'relative flex h-full items-center gap-3 p-4 max-[23rem]:gap-1.5 max-[23rem]:px-3 sm:gap-4',
-          offset > 10 &&
-            fixed &&
+          isElevated &&
             'after:absolute after:inset-0 after:-z-10 after:bg-background/20 after:backdrop-blur-lg'
         )}
       >

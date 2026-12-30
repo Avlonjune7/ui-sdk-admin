@@ -1,4 +1,4 @@
-import { useState, type JSX } from 'react'
+import { type JSX } from 'react'
 import { useLocation, useNavigate, Link } from '@tanstack/react-router'
 import { cn } from '@/lib/utils'
 import { buttonVariants } from '@/components/ui/button'
@@ -23,26 +23,33 @@ type SidebarNavProps = React.HTMLAttributes<HTMLElement> & {
 export function SidebarNav({ className, items, ...props }: SidebarNavProps) {
   const { pathname } = useLocation()
   const navigate = useNavigate()
-  const [val, setVal] = useState(pathname ?? '/settings')
-
-  const handleSelect = (e: string) => {
-    setVal(e)
-    navigate({ to: e })
-  }
+  const currentHref = pathname ?? items[0]?.href ?? '/settings'
+  const selectedItem = items.find((item) => item.href === currentHref)
 
   return (
     <>
       <div className='p-1 md:hidden'>
         <Select
           items={items.map((item) => ({ label: item.title, value: item.href }))}
-          placeholder='Theme'
-          value={val}
+          placeholder='Select section'
+          value={currentHref}
           onValueChange={(v) => {
-            if (v) handleSelect(v)
+            if (v) navigate({ to: v })
           }}
         >
           <SelectTrigger className='h-12 sm:w-48' aria-label='Settings section'>
-            <SelectValue />
+            <SelectValue>
+              {(state) => (
+                <>
+                  {selectedItem ? (
+                    <span className='scale-110' aria-hidden='true'>
+                      {selectedItem.icon}
+                    </span>
+                  ) : null}
+                  <span>{state.label}</span>
+                </>
+              )}
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>

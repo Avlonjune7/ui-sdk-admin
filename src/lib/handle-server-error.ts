@@ -1,4 +1,8 @@
-import { AxiosError } from 'axios'
+import {
+  ApiError,
+  extractApiErrorMessage,
+  getErrorStatus,
+} from '@/lib/api-client'
 import { toast } from '@/components/ui/toast'
 
 export function handleServerError(error: unknown) {
@@ -9,20 +13,19 @@ export function handleServerError(error: unknown) {
 
   let errMsg = 'Something went wrong!'
 
-  if (
+  if (getErrorStatus(error) === 204) {
+    errMsg = 'No content.'
+  } else if (error instanceof ApiError) {
+    errMsg = extractApiErrorMessage(error.data, error.message || errMsg)
+  } else if (
     error &&
     typeof error === 'object' &&
-    'status' in error &&
-    Number(error.status) === 204
+    'response' in error &&
+    error.response &&
+    typeof error.response === 'object' &&
+    'data' in error.response
   ) {
-    errMsg = 'No content.'
-  }
-
-  if (error instanceof AxiosError) {
-    const title = error.response?.data?.title
-    if (typeof title === 'string' && title.length > 0) {
-      errMsg = title
-    }
+    errMsg = extractApiErrorMessage(error.response.data, errMsg)
   }
 
   toast.error(errMsg)

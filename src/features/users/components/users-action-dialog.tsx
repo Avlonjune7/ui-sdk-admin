@@ -129,7 +129,14 @@ export function UsersActionDialog({
 
   const onSubmit = (values: UserForm) => {
     form.reset()
-    showSubmittedData(values)
+    showSubmittedData({
+      firstName: values.firstName,
+      lastName: values.lastName,
+      username: values.username,
+      email: values.email,
+      phoneNumber: values.phoneNumber,
+      role: values.role,
+    })
     onOpenChange(false)
   }
 

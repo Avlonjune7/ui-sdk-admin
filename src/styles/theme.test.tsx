@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { render } from 'vitest-browser-react'
+import { page } from 'vitest/browser'
 import { Badge } from '@/components/ui/badge'
 import { Calendar } from '@/components/ui/calendar'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Toaster, toast } from '@/components/ui/toast'
 import { callTypes } from '@/features/users/data/data'
 import './index.css'
 
@@ -68,4 +71,52 @@ describe('Rendered theme', () => {
       expect(start.backgroundColor).not.toBe(middle.backgroundColor)
     }
   )
+
+  it('renders disabled tabs at 50% opacity with non-pointer cursor', async () => {
+    const screen = await render(
+      <Tabs defaultValue='overview'>
+        <TabsList aria-label='Dashboard sections'>
+          <TabsTrigger value='overview'>Overview</TabsTrigger>
+          <TabsTrigger value='reports' disabled>
+            Reports
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
+    )
+
+    const disabledTab = screen.getByRole('tab', { name: 'Reports' }).element()
+    const styles = getComputedStyle(disabledTab)
+    expect(styles.opacity).toBe('0.5')
+    expect(styles.cursor).not.toBe('pointer')
+  })
+
+  it('places mobile toasts at bottom-end by default while honoring explicit overrides', async () => {
+    await page.viewport(390, 844)
+    let id: string | undefined
+    try {
+      const screen = await render(<Toaster />)
+      id = toast('Preferences updated')
+      await expect
+        .element(screen.getByText('Preferences updated'))
+        .toBeVisible()
+
+      const region = screen.container.querySelector(
+        '[data-slot="toast-region"]'
+      )!
+      expect(region.getAttribute('data-side')).toBe('bottom')
+      expect(region.getAttribute('data-align')).toBe('end')
+      expect(getComputedStyle(region).bottom).toBe('0px')
+
+      await screen.rerender(<Toaster side='top' align='center' />)
+      const topRegion = screen.container.querySelector(
+        '[data-slot="toast-region"]'
+      )!
+      expect(topRegion.getAttribute('data-side')).toBe('top')
+      expect(topRegion.getAttribute('data-align')).toBe('center')
+      expect(getComputedStyle(topRegion).top).toBe('0px')
+    } finally {
+      if (id) toast.dismiss(id)
+      await page.viewport(1280, 900)
+    }
+  })
 })

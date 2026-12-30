@@ -2,7 +2,7 @@
 
 基于 [satnaing/shadcn-admin v2.3.0](https://github.com/satnaing/shadcn-admin) 的 React 管理后台模板。沿用原版的导航、紧凑布局、业务示例和双向排版，使用 **UI SDK** 交互原语与 Vercel Geist 风格的明暗主题。
 
-模板包含 Dashboard、Tasks、Users、Apps、Chats、设置、错误页和认证示例。两套登录页分别位于 `/sign-in` 和 `/sign-in-2`。登录、注册、找回密码和验证码使用本地模拟流程，接入业务时需要对接自己的认证服务。
+模板包含 Dashboard、Tasks、Users、Apps、Chats、设置、错误页和认证示例。两套登录页分别位于 `/sign-in` 和 `/sign-in-2`。登录、注册、找回密码和验证码使用本地模拟流程（密码与验证码提交提示默认脱敏不回显），接入业务时需要对接自己的认证服务。
 
 ## 本地运行
 
@@ -26,13 +26,14 @@ pnpm test:browser:install
 pnpm check
 ```
 
-`pnpm check` 依次运行 TypeScript、ESLint、Knip、Vitest 的 Chromium 测试和 Vite 生产构建。全部通过时命令退出码为 `0`，构建产物位于 `dist/`。单独运行浏览器测试用 `pnpm test`，单独构建用 `pnpm build`。
+`pnpm check` 全核并发运行 TypeScript、ESLint、Knip、Vitest 的 Chromium 测试和 Vite 生产构建。全部通过时命令退出码为 `0`，构建产物位于 `dist/`。单独运行浏览器测试用 `pnpm test`，单独构建用 `pnpm build`。
 
 ## 技术栈与定制
 
 - React 19、Vite 8、TypeScript 6 和 Tailwind CSS v4 构成前端基线。
 - `@ui-sdk/core` 与 `@ui-sdk/react` 提供交互原语、原生 Top Layer 弹层和 Agent 接口。浏览器测试开启 UI SDK 严格校验，并通过 `createAgent` 验证控件名称和操作。
-- 路由、表格和数据使用 TanStack Router、Table、Query、Zustand 与 Axios。表单使用 React Hook Form 与 Zod。图表与图标使用 Recharts 和 Lucide。
+- 路由、表格和状态使用 TanStack Router、Table、Query 与 Zustand，HTTP 请求层采用零依赖原生 `fetch` 封装（[api-client.ts](./src/lib/api-client.ts)）。表单使用 React Hook Form 与 Zod，图表与图标使用 Recharts 和 Lucide。
+- 本地联调与生产鉴权开关见 [.env.example](./.env.example)：开发服默认将 `/api` 代理至 `VITE_API_PROXY_TARGET`（默认 `http://127.0.0.1:8080`）；设置 `VITE_AUTH_REQUIRED=true` 可一键开启 `/_authenticated` 路由登录守卫。
 - 换色从 [主题变量](./src/styles/theme.css) 开始。字体、圆角、状态色和 RTL 约定见 [DESIGN.md](./DESIGN.md)，源码入口与开发约束见 [AGENTS.md](./AGENTS.md)。
 
 ## 致谢与许可

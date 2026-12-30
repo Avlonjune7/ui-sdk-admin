@@ -3,6 +3,7 @@
 import * as React from 'react'
 import * as SheetPrimitive from '@ui-sdk/react/dialog'
 import { XIcon } from 'lucide-react'
+import { resolveFinalFocus } from '@/lib/resolve-final-focus'
 import { cn } from '@/lib/utils'
 
 function Sheet({
@@ -53,20 +54,7 @@ function SheetContent({
   side?: 'top' | 'right' | 'bottom' | 'left'
   onCloseAutoFocus?: (event: Event) => void
 }) {
-  const resolvedFinalFocus =
-    finalFocus ??
-    (onCloseAutoFocus
-      ? () => {
-          const event = new Event('closeautofocus', { cancelable: true })
-          onCloseAutoFocus(event)
-          if (event.defaultPrevented) {
-            return document.activeElement instanceof HTMLElement
-              ? document.activeElement
-              : null
-          }
-          return undefined
-        }
-      : undefined)
+  const resolvedFinalFocus = resolveFinalFocus(finalFocus, onCloseAutoFocus)
 
   return (
     <>
@@ -77,13 +65,13 @@ function SheetContent({
         className={cn(
           'fixed z-50 flex flex-col gap-4 bg-popover text-popover-foreground shadow-floating transition ease-in-out outline-none data-open:animate-in data-open:duration-500 data-closed:animate-out data-closed:duration-300 data-closed:fill-mode-forwards',
           side === 'right' &&
-            'inset-y-0 inset-e-0 h-full w-3/4 rounded-s-xl border-s sm:max-w-sm data-open:slide-in-from-end data-closed:slide-out-to-end',
+            'inset-y-0 inset-e-0 h-full w-3/4 rounded-s-2xl border-s sm:max-w-sm data-open:slide-in-from-end data-closed:slide-out-to-end',
           side === 'left' &&
-            'inset-y-0 inset-s-0 h-full w-3/4 rounded-e-xl border-e sm:max-w-sm data-open:slide-in-from-start data-closed:slide-out-to-start',
+            'inset-y-0 inset-s-0 h-full w-3/4 rounded-e-2xl border-e sm:max-w-sm data-open:slide-in-from-start data-closed:slide-out-to-start',
           side === 'top' &&
-            'inset-x-0 top-0 h-auto rounded-b-xl border-b data-open:slide-in-from-top data-closed:slide-out-to-top',
+            'inset-x-0 top-0 h-auto rounded-b-2xl border-b data-open:slide-in-from-top data-closed:slide-out-to-top',
           side === 'bottom' &&
-            'inset-x-0 bottom-0 h-auto rounded-t-xl border-t data-open:slide-in-from-bottom data-closed:slide-out-to-bottom',
+            'inset-x-0 bottom-0 h-auto rounded-t-2xl border-t data-open:slide-in-from-bottom data-closed:slide-out-to-bottom',
           className
         )}
         {...props}

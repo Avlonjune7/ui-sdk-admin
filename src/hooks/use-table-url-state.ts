@@ -3,6 +3,7 @@ import type {
   ColumnFiltersState,
   OnChangeFn,
   PaginationState,
+  SortingState,
 } from '@tanstack/react-table'
 
 type SearchRecord = Record<string, unknown>
@@ -28,6 +29,11 @@ type UseTableUrlStateParams = {
     enabled?: boolean
     key?: string
     trim?: boolean
+  }
+  sorting?: {
+    sortByKey?: string
+    sortOrderKey?: string
+    defaultSort?: { id: string; desc?: boolean }
   }
   columnFilters?: Array<
     | {
@@ -101,6 +107,9 @@ type UseTableUrlStateReturn = {
   // Pagination
   pagination: PaginationState
   onPaginationChange: OnChangeFn<PaginationState>
+  // Sorting
+  sorting: SortingState
+  onSortingChange: OnChangeFn<SortingState>
   // Helpers
   ensurePageInRange: (
     pageCount: number,
@@ -116,6 +125,7 @@ export function useTableUrlState(
     navigate,
     pagination: paginationCfg,
     globalFilter: globalFilterCfg,
+    sorting: sortingCfg,
     columnFilters: columnFiltersCfg = [],
   } = params
 
@@ -123,6 +133,10 @@ export function useTableUrlState(
   const pageSizeKey = paginationCfg?.pageSizeKey ?? ('pageSize' as string)
   const defaultPage = paginationCfg?.defaultPage ?? 1
   const defaultPageSize = paginationCfg?.defaultPageSize ?? 10
+
+  const sortByKey = sortingCfg?.sortByKey ?? ('sortBy' as string)
+  const sortOrderKey = sortingCfg?.sortOrderKey ?? ('sortOrder' as string)
+  const defaultSort = sortingCfg?.defaultSort
 
   const globalFilterKey = globalFilterCfg?.key ?? ('filter' as string)
   const globalFilterEnabled = globalFilterCfg?.enabled ?? true
@@ -273,6 +287,47 @@ export function useTableUrlState(
     }
   }
 
+  const urlSorting: SortingState = useMemo(() => {
+    const rawSortBy = (search as SearchRecord)[sortByKey]
+    const rawSortOrder = (search as SearchRecord)[sortOrderKey]
+    if (typeof rawSortBy === 'string' && rawSortBy.trim() !== '') {
+      return [{ id: rawSortBy.trim(), desc: rawSortOrder === 'desc' }]
+    }
+    if (defaultSort) {
+      return [{ id: defaultSort.id, desc: Boolean(defaultSort.desc) }]
+    }
+    return []
+  }, [search, sortByKey, sortOrderKey, defaultSort])
+
+  const toSortingUrlKey = (state: SortingState) =>
+    state[0] ? `${state[0].id}:${state[0].desc ? 'desc' : 'asc'}` : ''
+
+  const [sorting, setSorting] = useUrlBackedState(urlSorting, toSortingUrlKey)
+
+  const onSortingChange: OnChangeFn<SortingState> = (updater) => {
+    const next = typeof updater === 'function' ? updater(sorting) : updater
+    setSorting(next)
+    if (toSortingUrlKey(next) === toSortingUrlKey(sorting)) return
+
+    const first = next[0]
+    const matchesDefault =
+      (!first && !defaultSort) ||
+      (Boolean(first) &&
+        Boolean(defaultSort) &&
+        first.id === defaultSort?.id &&
+        first.desc === Boolean(defaultSort?.desc))
+
+    navigate({
+      search: (prev) => ({
+        ...(prev as SearchRecord),
+        [pageKey]: undefined,
+        [sortByKey]: matchesDefault || !first ? undefined : first.id,
+        [sortOrderKey]:
+          matchesDefault || !first ? undefined : first.desc ? 'desc' : 'asc',
+      }),
+    })
+  }
+
   return {
     globalFilter: globalFilterEnabled ? globalFilter : undefined,
     onGlobalFilterChange,
@@ -280,6 +335,8 @@ export function useTableUrlState(
     onColumnFiltersChange,
     pagination,
     onPaginationChange,
+    sorting,
+    onSortingChange,
     ensurePageInRange,
   }
 }

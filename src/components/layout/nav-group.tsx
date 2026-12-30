@@ -1,6 +1,7 @@
 import { type ReactNode, useState } from 'react'
 import { Link, useLocation } from '@tanstack/react-router'
 import { ChevronRight } from 'lucide-react'
+import { hasRole, useAuthStore } from '@/stores/auth-store'
 import {
   Collapsible,
   CollapsibleContent,
@@ -27,6 +28,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '../ui/dropdown-menu'
+import { filterNavItemsByRole } from './nav-utils'
 import {
   type NavCollapsible,
   type NavItem,
@@ -34,16 +36,22 @@ import {
   type NavGroup as NavGroupProps,
 } from './types'
 
-export function NavGroup({ title, items }: NavGroupProps) {
+export function NavGroup({ title, roles, items }: NavGroupProps) {
   const { state, isMobile } = useSidebar()
+  const user = useAuthStore((s) => s.auth.user)
   const href = useLocation({
     select: (location) => location.pathname + location.searchStr,
   })
+
+  if (!hasRole(user, roles)) return null
+  const visibleItems = filterNavItemsByRole(items, user)
+  if (visibleItems.length === 0) return null
+
   return (
     <SidebarGroup>
       <SidebarGroupLabel>{title}</SidebarGroupLabel>
       <SidebarMenu>
-        {items.map((item) => {
+        {visibleItems.map((item) => {
           const key = `${item.title}-${item.url}`
 
           if (!item.items)

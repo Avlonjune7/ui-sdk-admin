@@ -658,4 +658,40 @@ describe('useTableUrlState', () => {
       expect(lastNavigateOpts(navigate)?.replace).toBeFalsy()
     })
   })
+
+  describe('sorting URL synchronization', () => {
+    it('reads sortBy and sortOrder from search and writes changes back while resetting page', async () => {
+      const navigate = vi.fn() as Mock<NavigateFn>
+      const initialSearch = { page: 3, sortBy: 'username', sortOrder: 'desc' }
+      const { result, act } = await renderHook(() =>
+        useTableUrlState({
+          search: initialSearch,
+          navigate,
+        })
+      )
+
+      expect(result.current.sorting).toEqual([{ id: 'username', desc: true }])
+
+      await act(() => {
+        result.current.onSortingChange([{ id: 'email', desc: false }])
+      })
+
+      expect(result.current.sorting).toEqual([{ id: 'email', desc: false }])
+      expect(applyLastSearchFn(navigate, initialSearch)).toMatchObject({
+        page: undefined,
+        sortBy: 'email',
+        sortOrder: 'asc',
+      })
+
+      await act(() => {
+        result.current.onSortingChange([])
+      })
+
+      expect(applyLastSearchFn(navigate, initialSearch)).toMatchObject({
+        page: undefined,
+        sortBy: undefined,
+        sortOrder: undefined,
+      })
+    })
+  })
 })

@@ -3,6 +3,7 @@ import { LayoutDashboard, Settings, Users } from 'lucide-react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { page } from 'vitest/browser'
+import { useAuthStore } from '@/stores/auth-store'
 import { SidebarProvider } from '@/components/ui/sidebar'
 import { NavGroup } from './nav-group'
 
@@ -58,6 +59,7 @@ function renderNav(url: string, { collapsed = false } = {}) {
 }
 
 afterEach(async () => {
+  useAuthStore.getState().auth.reset()
   await page.viewport(1440, 900)
 })
 
@@ -126,4 +128,47 @@ describe('NavGroup active item', () => {
         .toHaveAttribute('data-active', 'true')
     }
   )
+
+  it('hides role-restricted items and groups when the user lacks the role', async () => {
+    mockLocation.current = new URL('/', 'http://app.test')
+    const screen = await render(
+      <SidebarProvider defaultOpen>
+        <NavGroup
+          title='Admin'
+          items={[
+            { title: 'Dashboard', url: '/' },
+            { title: 'Audit Log', url: '/audit', roles: ['superadmin'] },
+          ]}
+        />
+      </SidebarProvider>
+    )
+
+    await expect
+      .element(screen.getByRole('link', { name: 'Dashboard' }))
+      .toBeVisible()
+    expect(screen.container.textContent).not.toContain('Audit Log')
+
+    useAuthStore.getState().auth.setUser({
+      accountNo: 'ACC-1',
+      email: 'root@example.com',
+      role: ['superadmin'],
+      exp: 1_900_000_000,
+    })
+
+    await screen.rerender(
+      <SidebarProvider defaultOpen>
+        <NavGroup
+          title='Admin'
+          items={[
+            { title: 'Dashboard', url: '/' },
+            { title: 'Audit Log', url: '/audit', roles: ['superadmin'] },
+          ]}
+        />
+      </SidebarProvider>
+    )
+
+    await expect
+      .element(screen.getByRole('link', { name: 'Audit Log' }))
+      .toBeVisible()
+  })
 })
