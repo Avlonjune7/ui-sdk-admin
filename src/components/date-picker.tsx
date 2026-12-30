@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { format, parseISO } from 'date-fns'
-import { todayDate } from '@ui-sdk/react/date'
 import { Calendar as CalendarIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -15,12 +14,16 @@ type DatePickerProps = Omit<React.ComponentProps<typeof Button>, 'onSelect'> & {
   selected: Date | undefined
   onSelect: (date: Date | undefined) => void
   placeholder?: string
+  min?: string
+  max?: string
 }
 
 export function DatePicker({
   selected,
   onSelect,
   placeholder = 'Pick a date',
+  min = '1900-01-01',
+  max,
   className,
   ...props
 }: DatePickerProps) {
@@ -57,8 +60,8 @@ export function DatePicker({
           monthFormat='short'
           value={isoSelected}
           defaultMonth={defaultMonth}
-          min='1900-01-01'
-          max={todayDate()}
+          min={min}
+          max={max}
           onValueChange={(value) => {
             onSelect(typeof value === 'string' ? parseISO(value) : undefined)
             setOpen(false)

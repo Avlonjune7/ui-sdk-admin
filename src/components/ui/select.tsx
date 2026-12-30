@@ -7,13 +7,25 @@ import { cn } from '@/lib/utils'
 
 const Select = SelectPrimitive.Select
 
+function SelectFieldLabel({
+  className,
+  ...props
+}: React.ComponentProps<typeof SelectPrimitive.SelectLabel>) {
+  return (
+    <SelectPrimitive.SelectLabel
+      className={cn('text-sm leading-none font-medium select-none', className)}
+      {...props}
+    />
+  )
+}
+
 function SelectGroup({
   className,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.SelectGroup>) {
   return (
     <SelectPrimitive.SelectGroup
-      className={cn('scroll-my-1 p-1', className)}
+      className={cn('scroll-my-1', className)}
       {...props}
     />
   )
@@ -76,7 +88,7 @@ function SelectContent({
       alignItemWithTrigger={alignItemWithTrigger}
       data-align-trigger={alignItemWithTrigger}
       className={cn(
-        'relative z-50 max-h-(--available-height) min-w-[max(8rem,var(--anchor-width))] origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg border bg-popover text-popover-foreground shadow-floating outline-none data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
+        'relative z-50 max-h-(--available-height) min-w-[max(8rem,var(--anchor-width))] origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg border bg-popover p-1 text-popover-foreground shadow-floating outline-none data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
         className
       )}
       {...props}
@@ -84,7 +96,7 @@ function SelectContent({
   )
 }
 
-function SelectLabel({
+function SelectGroupLabel({
   className,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.SelectGroupLabel>) {
@@ -95,6 +107,8 @@ function SelectLabel({
     />
   )
 }
+
+const SelectLabel = SelectGroupLabel
 
 function SelectItem({
   className,
@@ -136,7 +150,9 @@ function SelectSeparator({
 export {
   Select,
   SelectContent,
+  SelectFieldLabel,
   SelectGroup,
+  SelectGroupLabel,
   SelectItem,
   SelectLabel,
   SelectSeparator,

@@ -14,15 +14,22 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
   useEffect(() => {
     if (!fixed) return
 
-    const syncScrolled = () => {
-      const next =
-        (document.body.scrollTop || document.documentElement.scrollTop) > 10
+    const syncScrolled = (event?: Event) => {
+      const target = event?.target
+      const targetTop = target instanceof HTMLElement ? target.scrollTop : 0
+      const docTop =
+        document.body.scrollTop || document.documentElement.scrollTop
+      const next = Math.max(targetTop, docTop) > 10
       setScrolled((prev) => (prev === next ? prev : next))
     }
 
     syncScrolled()
-    document.addEventListener('scroll', syncScrolled, { passive: true })
-    return () => document.removeEventListener('scroll', syncScrolled)
+    document.addEventListener('scroll', syncScrolled, {
+      capture: true,
+      passive: true,
+    })
+    return () =>
+      document.removeEventListener('scroll', syncScrolled, { capture: true })
   }, [fixed])
 
   const isElevated = Boolean(fixed && scrolled)

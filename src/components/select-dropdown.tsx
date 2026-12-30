@@ -1,6 +1,6 @@
 import { Loader } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { FormControl } from '@/components/ui/form'
+import { FormControl, useHasFormFieldContext } from '@/components/ui/form'
 import {
   Select,
   SelectContent,
@@ -18,7 +18,7 @@ type SelectDropdownProps = {
   items: { label: string; value: string }[] | undefined
   disabled?: boolean
   className?: string
-  isControlled?: boolean
+  'aria-label'?: string
 }
 
 export function SelectDropdown({
@@ -29,7 +29,19 @@ export function SelectDropdown({
   placeholder,
   disabled,
   className = '',
+  'aria-label': ariaLabel,
 }: SelectDropdownProps) {
+  const insideFormField = useHasFormFieldContext()
+  const trigger = (
+    <SelectTrigger
+      disabled={disabled}
+      aria-label={ariaLabel}
+      className={cn(className)}
+    >
+      <SelectValue />
+    </SelectTrigger>
+  )
+
   return (
     <Select
       items={items}
@@ -41,11 +53,7 @@ export function SelectDropdown({
         }
       }}
     >
-      <FormControl>
-        <SelectTrigger disabled={disabled} className={cn(className)}>
-          <SelectValue />
-        </SelectTrigger>
-      </FormControl>
+      {insideFormField ? <FormControl>{trigger}</FormControl> : trigger}
       <SelectContent>
         <SelectGroup>
           {isPending ? (

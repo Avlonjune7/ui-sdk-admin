@@ -23,7 +23,10 @@ type SidebarNavProps = React.HTMLAttributes<HTMLElement> & {
 export function SidebarNav({ className, items, ...props }: SidebarNavProps) {
   const { pathname } = useLocation()
   const navigate = useNavigate()
-  const currentHref = pathname ?? items[0]?.href ?? '/settings'
+  const normalizedPathname = pathname
+    ? pathname.replace(/\/+$/, '') || '/'
+    : undefined
+  const currentHref = normalizedPathname ?? items[0]?.href ?? '/settings'
   const selectedItem = items.find((item) => item.href === currentHref)
 
   return (
@@ -83,7 +86,7 @@ export function SidebarNav({ className, items, ...props }: SidebarNavProps) {
               to={item.href}
               className={cn(
                 buttonVariants({ variant: 'ghost' }),
-                pathname === item.href
+                currentHref === item.href
                   ? 'bg-muted hover:bg-accent'
                   : 'hover:bg-accent hover:underline',
                 'justify-start'

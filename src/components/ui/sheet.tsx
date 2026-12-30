@@ -43,18 +43,22 @@ function SheetContent({
   className,
   children,
   side = 'right',
+  showCloseButton = true,
   finalFocus,
   onCloseAutoFocus,
   ...props
-}: Omit<
-  React.ComponentProps<typeof SheetPrimitive.DialogContent>,
-  'children'
-> & {
-  children?: React.ReactNode
+}: React.ComponentProps<typeof SheetPrimitive.DialogContent> & {
   side?: 'top' | 'right' | 'bottom' | 'left'
+  showCloseButton?: boolean
   onCloseAutoFocus?: (event: Event) => void
 }) {
   const resolvedFinalFocus = resolveFinalFocus(finalFocus, onCloseAutoFocus)
+  const closeButton = showCloseButton ? (
+    <SheetPrimitive.DialogClose className='absolute inset-e-4 top-4 rounded-full opacity-70 ring-offset-popover transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none'>
+      <XIcon className='size-4' />
+      <span className='sr-only'>Close</span>
+    </SheetPrimitive.DialogClose>
+  ) : null
 
   return (
     <>
@@ -76,11 +80,19 @@ function SheetContent({
         )}
         {...props}
       >
-        {children}
-        <SheetPrimitive.DialogClose className='absolute inset-e-4 top-4 rounded-full opacity-70 ring-offset-popover transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none data-open:bg-secondary'>
-          <XIcon className='size-4' />
-          <span className='sr-only'>Close</span>
-        </SheetPrimitive.DialogClose>
+        {typeof children === 'function' ? (
+          (state) => (
+            <>
+              {children(state)}
+              {closeButton}
+            </>
+          )
+        ) : (
+          <>
+            {children}
+            {closeButton}
+          </>
+        )}
       </SheetPrimitive.DialogContent>
     </>
   )

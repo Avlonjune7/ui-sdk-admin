@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
+import { EmptyState } from '@/components/empty-state'
 import { Header } from '@/components/layout/header'
 import { HeaderActions } from '@/components/layout/header-actions'
 import { Main } from '@/components/layout/main'
@@ -28,44 +29,47 @@ const appText = new Map<AppType, string>([
 ])
 
 export function Apps() {
-  const {
-    filter = '',
-    type = 'all',
-    sort: initSort = 'asc',
-  } = route.useSearch()
+  const { filter = '', type = 'all', sort = 'asc' } = route.useSearch()
   const navigate = route.useNavigate()
 
-  const [sort, setSort] = useState(initSort)
-  const [appType, setAppType] = useState(type)
   const [searchTerm, setSearchTerm] = useState(filter)
+  const [prevFilter, setPrevFilter] = useState(filter)
 
-  const filteredApps = apps
+  if (filter !== prevFilter) {
+    setPrevFilter(filter)
+    setSearchTerm(filter)
+  }
+
+  const filteredApps = [...apps]
     .sort((a, b) =>
       sort === 'asc'
         ? a.name.localeCompare(b.name)
         : b.name.localeCompare(a.name)
     )
     .filter((app) =>
-      appType === 'connected'
+      type === 'connected'
         ? app.connected
-        : appType === 'notConnected'
+        : type === 'notConnected'
           ? !app.connected
           : true
     )
-    .filter((app) => app.name.toLowerCase().includes(searchTerm.toLowerCase()))
+    .filter((app) =>
+      app.name.toLowerCase().includes(searchTerm.trim().toLowerCase())
+    )
 
   const handleSearch = (e: ChangeEvent<HTMLInputElement>) => {
-    setSearchTerm(e.target.value)
+    const nextValue = e.target.value
+    setSearchTerm(nextValue)
     navigate({
+      replace: true,
       search: (prev) => ({
         ...prev,
-        filter: e.target.value || undefined,
+        filter: nextValue || undefined,
       }),
     })
   }
 
   const handleTypeChange = (value: AppType) => {
-    setAppType(value)
     navigate({
       search: (prev) => ({
         ...prev,
@@ -74,19 +78,32 @@ export function Apps() {
     })
   }
 
-  const handleSortChange = (sort: 'asc' | 'desc') => {
-    setSort(sort)
-    navigate({ search: (prev) => ({ ...prev, sort }) })
+  const handleSortChange = (nextSort: 'asc' | 'desc') => {
+    navigate({
+      search: (prev) => ({
+        ...prev,
+        sort: nextSort === 'asc' ? undefined : nextSort,
+      }),
+    })
+  }
+
+  const handleResetFilters = () => {
+    setSearchTerm('')
+    navigate({
+      search: (prev) => ({
+        ...prev,
+        filter: undefined,
+        type: undefined,
+      }),
+    })
   }
 
   return (
     <>
-      {/* ===== Top Heading ===== */}
       <Header>
         <HeaderActions />
       </Header>
 
-      {/* ===== Content ===== */}
       <Main fixed>
         <div>
           <h1 className='text-2xl font-semibold tracking-tight'>
@@ -106,13 +123,13 @@ export function Apps() {
               onChange={handleSearch}
             />
             <Select
-              value={appType}
+              value={type}
               onValueChange={(v) => {
                 if (v) handleTypeChange(v as AppType)
               }}
             >
               <SelectTrigger className='w-36' aria-label='Filter by app type'>
-                <SelectValue>{() => appText.get(appType)}</SelectValue>
+                <SelectValue>{() => appText.get(type)}</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 <SelectGroup>
@@ -152,37 +169,55 @@ export function Apps() {
           </Select>
         </div>
         <Separator />
-        <ul className='faded-bottom no-scrollbar grid gap-4 overflow-auto pt-4 pb-16 md:grid-cols-2 lg:grid-cols-3'>
-          {filteredApps.map((app) => (
-            <li
-              key={app.name}
-              className='rounded-xl border bg-card p-4 text-card-foreground hover:border-control'
-            >
-              <div className='mb-8 flex items-center justify-between'>
-                <div
-                  className={`flex size-10 items-center justify-center rounded-lg bg-muted p-2`}
-                >
-                  {app.logo}
+        {filteredApps.length === 0 ? (
+          <EmptyState
+            title='No apps found.'
+            description='No integrations match the current search or connection filter.'
+            className='my-auto py-16'
+            action={
+              <Button variant='outline' size='sm' onClick={handleResetFilters}>
+                Reset filters
+              </Button>
+            }
+          />
+        ) : (
+          <ul className='faded-bottom no-scrollbar grid gap-4 overflow-auto pt-4 pb-16 md:grid-cols-2 lg:grid-cols-3'>
+            {filteredApps.map((app) => (
+              <li
+                key={app.name}
+                className='rounded-xl border bg-card p-4 text-card-foreground hover:border-control'
+              >
+                <div className='mb-8 flex items-center justify-between'>
+                  <div className='flex size-10 items-center justify-center rounded-lg bg-muted p-2'>
+                    {app.logo}
+                  </div>
+                  <Button
+                    variant='outline'
+                    size='sm'
+                    aria-label={
+                      app.connected
+                        ? `Connected: ${app.name}`
+                        : `Connect ${app.name}`
+                    }
+                    className={
+                      app.connected
+                        ? 'border-transparent bg-success-soft text-success-strong hover:border-success hover:bg-success-soft hover:text-success-strong'
+                        : undefined
+                    }
+                  >
+                    {app.connected ? 'Connected' : 'Connect'}
+                  </Button>
                 </div>
-                <Button
-                  variant='outline'
-                  size='sm'
-                  className={
-                    app.connected
-                      ? 'border-transparent bg-success-soft text-success-strong hover:border-success hover:bg-success-soft hover:text-success-strong'
-                      : undefined
-                  }
-                >
-                  {app.connected ? 'Connected' : 'Connect'}
-                </Button>
-              </div>
-              <div>
-                <h2 className='mb-1 font-semibold'>{app.name}</h2>
-                <p className='line-clamp-2 text-muted-foreground'>{app.desc}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
+                <div>
+                  <h2 className='mb-1 font-semibold'>{app.name}</h2>
+                  <p className='line-clamp-2 text-muted-foreground'>
+                    {app.desc}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
       </Main>
     </>
   )

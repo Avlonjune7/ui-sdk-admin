@@ -84,7 +84,9 @@ describe('ThemeSwitch', () => {
     ).length
 
     await userEvent.click(screen.getByRole('button', { name: /toggle theme/i }))
-    await userEvent.click(screen.getByRole('menuitem', { name: /^light$/i }))
+    await userEvent.click(
+      screen.getByRole('menuitemradio', { name: /^light$/i })
+    )
 
     await vi.waitFor(() => expect(getCookie(THEME_STORAGE_KEY)).toBe('light'))
 
@@ -110,7 +112,9 @@ describe('ThemeSwitch', () => {
     ).length
 
     await userEvent.click(screen.getByRole('button', { name: /toggle theme/i }))
-    await userEvent.click(screen.getByRole('menuitem', { name: /^system$/i }))
+    await userEvent.click(
+      screen.getByRole('menuitemradio', { name: /^system$/i })
+    )
 
     await vi.waitFor(() => expect(getCookie(THEME_STORAGE_KEY)).toBe('system'))
 

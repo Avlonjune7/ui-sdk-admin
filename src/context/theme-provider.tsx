@@ -4,13 +4,19 @@ import { getCookie, setCookie, removeCookie } from '@/lib/cookies'
 type Theme = 'dark' | 'light' | 'system'
 type ResolvedTheme = Exclude<Theme, 'system'>
 
-const DEFAULT_THEME = 'system'
+const DEFAULT_THEME: Theme = 'system'
 const THEME_COOKIE_NAME = 'vite-ui-theme'
-const THEME_COOKIE_MAX_AGE = 60 * 60 * 24 * 365 // 1 year
+const THEME_COOKIE_MAX_AGE = 60 * 60 * 24 * 365
 const DARK_SCHEME_QUERY = '(prefers-color-scheme: dark)'
 
 function getSystemTheme(): ResolvedTheme {
   return window.matchMedia(DARK_SCHEME_QUERY).matches ? 'dark' : 'light'
+}
+
+function parseSavedTheme(saved: string | undefined, fallback: Theme): Theme {
+  if (!saved) return fallback
+  if (saved === 'dark' || saved === 'light' || saved === 'system') return saved
+  return 'light'
 }
 
 type ThemeProviderProps = {
@@ -27,15 +33,7 @@ type ThemeProviderState = {
   resetTheme: () => void
 }
 
-const initialState: ThemeProviderState = {
-  defaultTheme: DEFAULT_THEME,
-  resolvedTheme: 'light',
-  theme: DEFAULT_THEME,
-  setTheme: () => null,
-  resetTheme: () => null,
-}
-
-const ThemeContext = createContext<ThemeProviderState>(initialState)
+const ThemeContext = createContext<ThemeProviderState | null>(null)
 
 export function ThemeProvider({
   children,
@@ -43,13 +41,14 @@ export function ThemeProvider({
   storageKey = THEME_COOKIE_NAME,
   ...props
 }: ThemeProviderProps) {
-  const [theme, _setTheme] = useState<Theme>(
-    () => (getCookie(storageKey) as Theme) || defaultTheme
+  const [theme, _setTheme] = useState<Theme>(() =>
+    parseSavedTheme(getCookie(storageKey), defaultTheme)
   )
 
   const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(getSystemTheme)
 
-  const resolvedTheme: ResolvedTheme = theme === 'system' ? systemTheme : theme
+  const resolvedTheme: ResolvedTheme =
+    theme === 'system' ? systemTheme : theme === 'dark' ? 'dark' : 'light'
 
   useEffect(() => {
     const mediaQuery = window.matchMedia(DARK_SCHEME_QUERY)
@@ -75,17 +74,17 @@ export function ThemeProvider({
     }
   }, [resolvedTheme])
 
-  const setTheme = (theme: Theme) => {
-    setCookie(storageKey, theme, THEME_COOKIE_MAX_AGE)
-    _setTheme(theme)
+  const setTheme = (nextTheme: Theme) => {
+    setCookie(storageKey, nextTheme, THEME_COOKIE_MAX_AGE)
+    _setTheme(nextTheme)
   }
 
   const resetTheme = () => {
     removeCookie(storageKey)
-    _setTheme(DEFAULT_THEME)
+    _setTheme(defaultTheme)
   }
 
-  const contextValue = {
+  const contextValue: ThemeProviderState = {
     defaultTheme,
     resolvedTheme,
     resetTheme,

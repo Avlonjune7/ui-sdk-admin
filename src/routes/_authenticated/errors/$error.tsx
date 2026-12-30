@@ -30,7 +30,7 @@ function RouteComponent() {
       <Header fixed className='border-b'>
         <HeaderActions />
       </Header>
-      <Main fluid className='flex-1 p-0 [&>div]:h-full'>
+      <Main fluid className='flex flex-1 p-0'>
         <ErrorComponent />
       </Main>
     </>

@@ -29,7 +29,10 @@ const formSchema = z.object({
       message: 'Please upload a file.',
     })
     .refine(
-      (files) => ['text/csv'].includes(files?.[0]?.type),
+      (files) =>
+        ['text/csv', 'application/csv', 'application/vnd.ms-excel'].includes(
+          files?.[0]?.type
+        ) || Boolean(files?.[0]?.name.toLowerCase().endsWith('.csv')),
       'Please upload csv format.'
     ),
 })
@@ -93,7 +96,7 @@ export function TasksImportDialog({
                   <FormControl>
                     <Input
                       type='file'
-                      accept='text/csv'
+                      accept='.csv,text/csv'
                       {...fileRef}
                       className='h-8 py-0'
                     />

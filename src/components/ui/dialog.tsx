@@ -46,15 +46,17 @@ function DialogContent({
   finalFocus,
   onCloseAutoFocus,
   ...props
-}: Omit<
-  React.ComponentProps<typeof DialogPrimitive.DialogContent>,
-  'children'
-> & {
-  children?: React.ReactNode
+}: React.ComponentProps<typeof DialogPrimitive.DialogContent> & {
   showCloseButton?: boolean
   onCloseAutoFocus?: (event: Event) => void
 }) {
   const resolvedFinalFocus = resolveFinalFocus(finalFocus, onCloseAutoFocus)
+  const closeButton = showCloseButton ? (
+    <DialogPrimitive.DialogClose className="absolute inset-e-4 top-4 rounded-full opacity-70 ring-offset-popover transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4">
+      <XIcon />
+      <span className='sr-only'>Close</span>
+    </DialogPrimitive.DialogClose>
+  ) : null
 
   return (
     <>
@@ -67,12 +69,18 @@ function DialogContent({
         )}
         {...props}
       >
-        {children}
-        {showCloseButton && (
-          <DialogPrimitive.DialogClose className="absolute inset-e-4 top-4 rounded-full opacity-70 ring-offset-popover transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none data-open:bg-accent data-open:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4">
-            <XIcon />
-            <span className='sr-only'>Close</span>
-          </DialogPrimitive.DialogClose>
+        {typeof children === 'function' ? (
+          (state) => (
+            <>
+              {children(state)}
+              {closeButton}
+            </>
+          )
+        ) : (
+          <>
+            {children}
+            {closeButton}
+          </>
         )}
       </DialogPrimitive.DialogContent>
     </>

@@ -57,10 +57,10 @@ function DropdownMenuItem({
 }) {
   return (
     <MenuPrimitive.MenuItem
-      data-inset={inset}
+      data-inset={inset ? '' : undefined}
       data-variant={variant}
       className={cn(
-        "relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-highlighted:bg-accent data-highlighted:text-accent-foreground data-inset:ps-8 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive-soft data-[variant=destructive]:focus:text-destructive-strong data-[variant=destructive]:data-highlighted:bg-destructive-soft data-[variant=destructive]:data-highlighted:text-destructive-strong data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 data-[variant=destructive]:[&_svg]:text-destructive-strong [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground",
+        "relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-highlighted:bg-accent data-highlighted:text-accent-foreground data-[inset]:ps-8 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive-soft data-[variant=destructive]:focus:text-destructive-strong data-[variant=destructive]:data-highlighted:bg-destructive-soft data-[variant=destructive]:data-highlighted:text-destructive-strong data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 data-[variant=destructive]:[&_svg]:text-destructive-strong [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground",
         className
       )}
       {...props}
@@ -90,7 +90,7 @@ function DropdownMenuCheckboxItem({
     <MenuPrimitive.MenuCheckboxItem
       value={value ?? id}
       closeOnSelect={closeOnSelect}
-      data-inset={inset}
+      data-inset={inset ? '' : undefined}
       className={cn(
         "relative flex cursor-default items-center gap-2 rounded-sm py-1.5 ps-8 pe-2 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
@@ -153,9 +153,9 @@ function DropdownMenuLabel({
 }) {
   return (
     <MenuPrimitive.MenuGroupLabel
-      data-inset={inset}
+      data-inset={inset ? '' : undefined}
       className={cn(
-        'px-2 py-1.5 text-sm font-medium data-inset:ps-8',
+        'px-2 py-1.5 text-sm font-medium data-[inset]:ps-8',
         className
       )}
       {...props}
@@ -211,9 +211,9 @@ function DropdownMenuSubTrigger({
 }) {
   return (
     <MenuPrimitive.MenuSubTrigger
-      data-inset={inset}
+      data-inset={inset ? '' : undefined}
       className={cn(
-        'flex cursor-default items-center rounded-sm px-2 py-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-highlighted:bg-accent data-highlighted:text-accent-foreground data-inset:ps-8 data-open:bg-accent data-open:text-accent-foreground',
+        'flex cursor-default items-center rounded-sm px-2 py-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-highlighted:bg-accent data-highlighted:text-accent-foreground data-[inset]:ps-8 data-open:bg-accent data-open:text-accent-foreground',
         className
       )}
       {...props}

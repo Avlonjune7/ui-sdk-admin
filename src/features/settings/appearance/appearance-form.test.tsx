@@ -217,15 +217,11 @@ describe('AppearanceForm', () => {
     await vi.waitFor(() => expect(htmlClasses().contains('dark')).toBe(true))
 
     await userEvent.click(screen.getByRole('button', { name: 'Toggle theme' }))
-    const systemItem = screen.getByRole('menuitem', { name: 'System' })
+    const systemItem = screen.getByRole('menuitemradio', { name: 'System' })
+    const darkItem = screen.getByRole('menuitemradio', { name: 'Dark' })
     await expect.element(systemItem).toBeVisible()
-    expect(systemItem.element().querySelector('svg')).not.toHaveClass('hidden')
-    expect(
-      screen
-        .getByRole('menuitem', { name: 'Dark' })
-        .element()
-        .querySelector('svg')
-    ).toHaveClass('hidden')
+    await expect.element(systemItem).toHaveAttribute('aria-checked', 'true')
+    await expect.element(darkItem).toHaveAttribute('aria-checked', 'false')
   })
 
   it('syncs checked theme radio when header ThemeSwitch changes theme externally', async () => {
@@ -238,7 +234,7 @@ describe('AppearanceForm', () => {
       .toBeChecked()
 
     await userEvent.click(screen.getByRole('button', { name: 'Toggle theme' }))
-    await userEvent.click(screen.getByRole('menuitem', { name: 'Dark' }))
+    await userEvent.click(screen.getByRole('menuitemradio', { name: 'Dark' }))
 
     await expect
       .element(screen.getByRole('radio', { name: 'Dark' }))

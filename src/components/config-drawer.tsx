@@ -162,11 +162,7 @@ function RadioGroupItem({
           aria-hidden='true'
         />
       </div>
-      <div
-        className='mt-1 text-xs'
-        id={`${item.value}-description`}
-        aria-live='polite'
-      >
+      <div className='mt-1 text-xs' id={`${item.value}-description`}>
         {item.label}
       </div>
     </Radio>

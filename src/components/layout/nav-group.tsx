@@ -100,6 +100,13 @@ function SidebarMenuCollapsible({
   const { setOpenMobile } = useSidebar()
   const isActive = checkIsActive(href, item)
   const [open, setOpen] = useState(isActive)
+  const [prevActive, setPrevActive] = useState(isActive)
+
+  if (isActive !== prevActive) {
+    setPrevActive(isActive)
+    if (isActive) setOpen(true)
+  }
+
   return (
     <Collapsible
       render={<SidebarMenuItem />}

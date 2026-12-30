@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process'
 import { performance } from 'node:perf_hooks'
 
 const tasks = [
+  { name: 'format', command: 'pnpm exec prettier --check .' },
   { name: 'typecheck', command: 'pnpm exec tsc -b --pretty false' },
   { name: 'lint', command: 'pnpm exec eslint .' },
   { name: 'knip', command: 'pnpm exec knip' },

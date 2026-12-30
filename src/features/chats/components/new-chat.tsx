@@ -2,6 +2,8 @@ import { useRef, useState } from 'react'
 import { Check, X } from 'lucide-react'
 import { flushSync } from 'react-dom'
 import { showSubmittedData } from '@/lib/show-submitted-data'
+import { getDisplayNameInitials } from '@/lib/utils'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -15,6 +17,7 @@ import {
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
@@ -27,6 +30,7 @@ type NewChatProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
 }
+
 export function NewChat({ users, onOpenChange, open }: NewChatProps) {
   const [selectedUsers, setSelectedUsers] = useState<User[]>([])
   const removeButtonRefs = useRef(new Map<string, HTMLButtonElement>())
@@ -55,7 +59,6 @@ export function NewChat({ users, onOpenChange, open }: NewChatProps) {
 
   const handleOpenChange = (newOpen: boolean) => {
     onOpenChange(newOpen)
-    // Reset selected users when dialog closes
     if (!newOpen) {
       setSelectedUsers([])
     }
@@ -66,6 +69,9 @@ export function NewChat({ users, onOpenChange, open }: NewChatProps) {
       <DialogContent className='sm:max-w-150'>
         <DialogHeader>
           <DialogTitle>New message</DialogTitle>
+          <DialogDescription className='sr-only'>
+            Select one or more people to start a conversation.
+          </DialogDescription>
         </DialogHeader>
         <div className='flex flex-col gap-4'>
           <div className='flex flex-wrap items-baseline-last gap-2'>
@@ -100,15 +106,18 @@ export function NewChat({ users, onOpenChange, open }: NewChatProps) {
                 {users.map((user) => (
                   <CommandItem
                     key={user.id}
+                    value={user.id}
+                    label={`${user.fullName} ${user.username}`}
                     onSelect={() => handleSelectUser(user)}
                     className='flex items-center justify-between gap-2 hover:bg-accent hover:text-accent-foreground'
                   >
                     <div className='flex items-center gap-2'>
-                      <img
-                        src={user.profile || '/placeholder.svg'}
-                        alt={user.fullName}
-                        className='h-8 w-8 rounded-full'
-                      />
+                      <Avatar className='size-8' aria-hidden='true'>
+                        <AvatarImage src={user.profile} alt='' />
+                        <AvatarFallback>
+                          {getDisplayNameInitials(user.fullName)}
+                        </AvatarFallback>
+                      </Avatar>
                       <div className='flex flex-col'>
                         <span className='text-sm font-medium'>
                           {user.fullName}
@@ -119,7 +128,7 @@ export function NewChat({ users, onOpenChange, open }: NewChatProps) {
                       </div>
                     </div>
 
-                    {selectedUsers.find((u) => u.id === user.id) && (
+                    {selectedUsers.some((u) => u.id === user.id) && (
                       <Check className='h-4 w-4' />
                     )}
                   </CommandItem>
@@ -128,7 +137,7 @@ export function NewChat({ users, onOpenChange, open }: NewChatProps) {
             </CommandList>
           </Command>
           <Button
-            variant={'default'}
+            variant='default'
             onClick={() => showSubmittedData(selectedUsers)}
             disabled={selectedUsers.length === 0}
           >

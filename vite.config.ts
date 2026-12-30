@@ -15,11 +15,13 @@ export default defineConfig(({ mode }) => {
       tanstackRouter({
         target: 'react',
         autoCodeSplitting: true,
+        routeFileIgnorePattern: '\\.test\\.(ts|tsx)$',
       }),
       react(),
       tailwindcss(),
     ],
     resolve: {
+      dedupe: ['react', 'react-dom'],
       alias: {
         '@': path.resolve(__dirname, './src'),
       },
@@ -47,7 +49,7 @@ export default defineConfig(({ mode }) => {
         instances: [{ browser: 'chromium' }],
       },
       coverage: {
-        // include: ['src/**/*.{js,jsx,ts,tsx}'], // Uncomment to expand the report to all src/**/* so untested modules appear as 0% coverage.
+        include: ['src/**/*.{js,jsx,ts,tsx}'],
         exclude: [
           'src/components/ui/**',
           'src/assets/**',

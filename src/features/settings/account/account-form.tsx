@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
+import { todayDate } from '@ui-sdk/react/date'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { showSubmittedData } from '@/lib/show-submitted-data'
 import { Button } from '@/components/ui/button'
@@ -94,7 +95,11 @@ export function AccountForm() {
             <FormItem className='flex flex-col'>
               <FormLabel>Date of birth</FormLabel>
               <FormControl>
-                <DatePicker selected={field.value} onSelect={field.onChange} />
+                <DatePicker
+                  selected={field.value}
+                  onSelect={field.onChange}
+                  max={todayDate()}
+                />
               </FormControl>
               <FormDescription>
                 Your date of birth is used to calculate your age.

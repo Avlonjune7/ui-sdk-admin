@@ -54,7 +54,7 @@ export function DataTableFacetedFilter<TData extends RowData, TValue>({
             <Badge variant='secondary' className='px-1.5 font-normal lg:hidden'>
               {selectedValues.size}
             </Badge>
-            <div className='hidden space-x-1 lg:flex'>
+            <div className='hidden gap-1 lg:flex'>
               {selectedValues.size > 2 ? (
                 <Badge variant='secondary' className='px-1.5 font-normal'>
                   {selectedValues.size} selected
@@ -87,6 +87,8 @@ export function DataTableFacetedFilter<TData extends RowData, TValue>({
                 return (
                   <CommandItem
                     key={option.value}
+                    value={option.value}
+                    label={option.label}
                     onSelect={() => {
                       if (isSelected) {
                         selectedValues.delete(option.value)
@@ -113,9 +115,9 @@ export function DataTableFacetedFilter<TData extends RowData, TValue>({
                       <option.icon className='size-4 text-muted-foreground' />
                     )}
                     <span>{option.label}</span>
-                    {facets?.get(option.value) && (
+                    {Boolean(facets?.get(option.value)) && (
                       <span className='ms-auto flex h-4 w-4 items-center justify-center text-xs tabular-nums'>
-                        {facets.get(option.value)}
+                        {facets?.get(option.value)}
                       </span>
                     )}
                   </CommandItem>

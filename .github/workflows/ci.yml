@@ -36,8 +36,5 @@ jobs:
       - name: Install browsers
         run: pnpm test:browser:install
 
-      - name: Run unified verification (typecheck, lint, knip, browser tests, build)
+      - name: Run unified verification (format, typecheck, lint, knip, browser tests, build)
         run: pnpm check
-
-      - name: Check formatting
-        run: pnpm format:check

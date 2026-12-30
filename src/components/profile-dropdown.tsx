@@ -1,4 +1,6 @@
 import { Link } from '@tanstack/react-router'
+import { useAuthStore } from '@/stores/auth-store'
+import { getDisplayNameInitials } from '@/lib/utils'
 import useDialogState from '@/hooks/use-dialog-state'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
@@ -12,31 +14,42 @@ import {
   DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { sidebarData } from '@/components/layout/data/sidebar-data'
 import { SignOutDialog } from '@/components/sign-out-dialog'
 
 export function ProfileDropdown() {
   const [open, setOpen] = useDialogState()
+  const authUser = useAuthStore((s) => s.auth.user)
+  const displayName = authUser?.email.split('@')[0] || sidebarData.user.name
+  const displayEmail = authUser?.email || sidebarData.user.email
+  const initials = getDisplayNameInitials(displayName)
 
   return (
     <>
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger
           render={
-            <Button variant='ghost' className='relative h-8 w-8 rounded-full' />
+            <Button
+              variant='ghost'
+              aria-label='Open user menu'
+              className='relative h-8 w-8 rounded-full'
+            />
           }
         >
           <Avatar className='h-8 w-8'>
-            <AvatarImage src='/avatars/01.png' alt='@shadcn' />
-            <AvatarFallback>SN</AvatarFallback>
+            <AvatarImage src='/avatars/01.png' alt={displayName} />
+            <AvatarFallback>{initials}</AvatarFallback>
           </Avatar>
         </DropdownMenuTrigger>
         <DropdownMenuContent className='w-56' align='end' keepMounted>
           <DropdownMenuGroup>
             <DropdownMenuLabel className='font-normal'>
               <div className='flex flex-col gap-1.5'>
-                <p className='text-sm leading-none font-medium'>satnaing</p>
+                <p className='text-sm leading-none font-medium'>
+                  {displayName}
+                </p>
                 <p className='text-xs leading-none text-muted-foreground'>
-                  satnaingdev@gmail.com
+                  {displayEmail}
                 </p>
               </div>
             </DropdownMenuLabel>
@@ -47,11 +60,11 @@ export function ProfileDropdown() {
               Profile
               <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
             </DropdownMenuItem>
-            <DropdownMenuItem render={<Link to='/settings' />}>
-              Billing
+            <DropdownMenuItem render={<Link to='/settings/account' />}>
+              Account
               <DropdownMenuShortcut>⌘B</DropdownMenuShortcut>
             </DropdownMenuItem>
-            <DropdownMenuItem render={<Link to='/settings' />}>
+            <DropdownMenuItem render={<Link to='/settings/appearance' />}>
               Settings
               <DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
             </DropdownMenuItem>

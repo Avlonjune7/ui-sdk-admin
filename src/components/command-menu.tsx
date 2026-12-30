@@ -44,35 +44,37 @@ export function CommandMenu() {
 
             return (
               <CommandGroup key={group.title} heading={group.title}>
-                {visibleItems.map((navItem, i) => {
+                {visibleItems.map((navItem) => {
                   if (navItem.url)
                     return (
                       <CommandItem
-                        key={`${navItem.url}-${i}`}
+                        key={navItem.url}
                         value={navItem.title}
                         onSelect={() => {
                           runCommand(() => navigate({ to: navItem.url }))
                         }}
                       >
                         <div className='flex size-4 items-center justify-center'>
-                          <ArrowRight className='size-2 text-muted-foreground/80' />
+                          <ArrowRight className='size-2 text-muted-foreground/80 rtl:rotate-180' />
                         </div>
                         {navItem.title}
                       </CommandItem>
                     )
 
-                  return navItem.items?.map((subItem, i) => (
+                  return navItem.items?.map((subItem) => (
                     <CommandItem
-                      key={`${navItem.title}-${subItem.url}-${i}`}
+                      key={`${navItem.title}-${subItem.url}`}
                       value={`${navItem.title}-${subItem.url}`}
                       onSelect={() => {
                         runCommand(() => navigate({ to: subItem.url }))
                       }}
                     >
                       <div className='flex size-4 items-center justify-center'>
-                        <ArrowRight className='size-2 text-muted-foreground/80' />
+                        <ArrowRight className='size-2 text-muted-foreground/80 rtl:rotate-180' />
                       </div>
-                      {navItem.title} <ChevronRight /> {subItem.title}
+                      {navItem.title}{' '}
+                      <ChevronRight className='rtl:rotate-180' />{' '}
+                      {subItem.title}
                     </CommandItem>
                   ))
                 })}

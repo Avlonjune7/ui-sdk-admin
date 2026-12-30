@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { cn } from '@/lib/utils'
 import {
   Popover,
@@ -22,19 +22,29 @@ export function LongText({
   className = '',
   contentClassName = '',
 }: LongTextProps) {
-  const ref = useRef<HTMLDivElement>(null)
+  const [node, setNode] = useState<HTMLDivElement | null>(null)
   const [isOverflown, setIsOverflown] = useState(false)
 
-  const refCallback = (node: HTMLDivElement | null) => {
-    ref.current = node
-    if (node && checkOverflow(node)) {
-      queueMicrotask(() => setIsOverflown(true))
+  useLayoutEffect(() => {
+    if (!node) return
+
+    const update = () => {
+      if (node.getClientRects().length === 0) return
+      const next = checkOverflow(node)
+      setIsOverflown((prev) => (prev === next ? prev : next))
     }
-  }
+
+    update()
+
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(update)
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [node, children])
 
   if (!isOverflown)
     return (
-      <div ref={refCallback} className={cn('truncate', className)}>
+      <div ref={setNode} className={cn('truncate', className)}>
         {children}
       </div>
     )
@@ -45,7 +55,14 @@ export function LongText({
         <Tooltip>
           <TooltipTrigger
             render={
-              <div ref={refCallback} className={cn('truncate', className)} />
+              <div
+                ref={setNode}
+                tabIndex={0}
+                className={cn(
+                  'truncate rounded-xs outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  className
+                )}
+              />
             }
           >
             {children}
@@ -59,7 +76,13 @@ export function LongText({
         <Popover>
           <PopoverTrigger
             render={
-              <div ref={refCallback} className={cn('truncate', className)} />
+              <div
+                tabIndex={0}
+                className={cn(
+                  'truncate rounded-xs outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  className
+                )}
+              />
             }
           >
             {children}
