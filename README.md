@@ -1,0 +1,40 @@
+# UI SDK Admin
+
+基于 [satnaing/shadcn-admin v2.3.0](https://github.com/satnaing/shadcn-admin) 的 React 管理后台模板。沿用原版的导航、紧凑布局、业务示例和双向排版，使用 **UI SDK** 交互原语与 Vercel Geist 风格的明暗主题。
+
+模板包含 Dashboard、Tasks、Users、Apps、Chats、设置、错误页和认证示例。两套登录页分别位于 `/sign-in` 和 `/sign-in-2`。登录、注册、找回密码和验证码使用本地模拟流程，接入业务时需要对接自己的认证服务。
+
+## 本地运行
+
+本项目在 Node.js 26 和 pnpm 11.25.0 下验证。包管理器版本见 [package.json](./package.json)。
+
+```bash
+pnpm install
+pnpm dev
+```
+
+在终端显示的本地地址打开应用。顶栏可以切换明暗主题、跟随系统，或打开外观抽屉调整侧栏、布局和文字方向。
+
+在 **Settings → Appearance** 选择 Geist Sans、Manrope 或 System，点击 **Update preferences** 保存。默认使用 Geist Sans，原有的 `inter` 偏好自动回退到它。可变字体随应用打包，由浏览器按需加载。中文使用系统回退字体，代码块使用 Geist Mono。
+
+## 验证和构建
+
+首次运行浏览器测试时先安装 Playwright Chromium。
+
+```bash
+pnpm test:browser:install
+pnpm check
+```
+
+`pnpm check` 依次运行 TypeScript、ESLint、Knip、Vitest 的 Chromium 测试和 Vite 生产构建。全部通过时命令退出码为 `0`，构建产物位于 `dist/`。单独运行浏览器测试用 `pnpm test`，单独构建用 `pnpm build`。
+
+## 技术栈与定制
+
+- React 19、Vite 8、TypeScript 6 和 Tailwind CSS v4 构成前端基线。
+- `@ui-sdk/core` 与 `@ui-sdk/react` 提供交互原语、原生 Top Layer 弹层和 Agent 接口。浏览器测试开启 UI SDK 严格校验，并通过 `createAgent` 验证控件名称和操作。
+- 路由、表格和数据使用 TanStack Router、Table、Query、Zustand 与 Axios。表单使用 React Hook Form 与 Zod。图表与图标使用 Recharts 和 Lucide。
+- 换色从 [主题变量](./src/styles/theme.css) 开始。字体、圆角、状态色和 RTL 约定见 [DESIGN.md](./DESIGN.md)，源码入口与开发约束见 [AGENTS.md](./AGENTS.md)。
+
+## 致谢与许可
+
+原版界面设计与业务示例源自 [@satnaing/shadcn-admin](https://github.com/satnaing/shadcn-admin)，遵循 [MIT License](./LICENSE)。

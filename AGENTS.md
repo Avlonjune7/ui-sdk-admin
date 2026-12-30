@@ -1,0 +1,46 @@
+# AGENTS.md
+
+面向后续开发与维护会话的工程入口与不变量说明。视觉与主题约定见 [DESIGN.md](./DESIGN.md)，使用说明见 [README.md](./README.md)。
+
+## 关键源码入口
+
+- **应用挂载与全局 Query 错误拦截**：[src/main.tsx](./src/main.tsx)
+- **根路由与全局 `<Toaster />`**：[src/routes/__root.tsx](./src/routes/__root.tsx)
+- **全局样式与 `@layer ui-sdk` 置顶声明**：[src/styles/index.css](./src/styles/index.css)
+- **主题色板 SSOT**：[src/styles/theme.css](./src/styles/theme.css)
+- **UI SDK 基础组件层**：`src/components/ui/*`（全部基于 `@ui-sdk/react/*` 子路径构建）
+- **全局状态与偏好 Context**：`src/context/*`（`theme-provider.tsx`、`direction-provider.tsx`、`layout-provider.tsx`、`font-provider.tsx`、`search-provider.tsx`）
+- **核心共享业务组件**：
+  - 外观/布局/方向抽屉：[src/components/config-drawer.tsx](./src/components/config-drawer.tsx)
+  - 全局命令面板：[src/components/command-menu.tsx](./src/components/command-menu.tsx)
+  - 日期选择器（`Date` ↔ ISO `"YYYY-MM-DD"` 桥接）：[src/components/date-picker.tsx](./src/components/date-picker.tsx)
+  - 表单下拉封装：[src/components/select-dropdown.tsx](./src/components/select-dropdown.tsx)
+  - 数据表格套件：`src/components/data-table/*`
+- **业务页面模块**：`src/features/{dashboard,tasks,users,apps,chats,settings,auth,errors}/*`
+- **浏览器测试严格模式初始化**：[src/test-utils/setup.ts](./src/test-utils/setup.ts)
+
+## UI SDK 核心不变量（严禁破坏）
+
+1. **禁止回退旧原语包**：严禁引入 `radix-ui`、`@radix-ui/*`、`cmdk`、`input-otp`、`react-day-picker`、`sonner`。新增或查阅组件 API 时，**必须先读** `node_modules/@ui-sdk/react/docs/llms.txt` 与对应的 `node_modules/@ui-sdk/react/docs/components/<name>.md`。
+2. **子路径导入**：所有 UI SDK 组件必须从独立子路径导入（如 `@ui-sdk/react/dialog`、`@ui-sdk/react/select`），严禁从包根或 `@ui-sdk/core/internal/*` 导入。
+3. **样式层置顶**：[src/styles/index.css](./src/styles/index.css) 第一行必须保持 `@import '@ui-sdk/core/layer.css';`（位于 `@import 'tailwindcss';` 之前），确保 Tailwind 工具类优先级始终高于 `ui-sdk` 运行时层。
+4. **`render` 替代 `asChild`**：自定义触发器或元素替换统一使用 `render={<Button />}`（无 `asChild`、无 `nativeButton` prop）；非原语封装组件使用 `@ui-sdk/react/primitive` 的 `renderElement` 与 `mergeProps`（参见 [src/components/ui/form.tsx](./src/components/ui/form.tsx) 与 [src/components/ui/sidebar.tsx](./src/components/ui/sidebar.tsx)）。
+5. **无 Provider 与原地 Top Layer 渲染**：
+   - 不使用 `TooltipProvider` 或 `DirectionProvider` 原语包裹（方向直接同步于 `<html dir="ltr|rtl">`）。
+   - 弹窗、菜单、Popover、Select、Tooltip 均在 DOM 原地渲染并通过原生 `[popover]` / `<dialog>` 进入 Top Layer，父容器切勿编写会误伤 `[popover]` 的宽泛子选择器（如未排除 `[popover]` 的 `*:w-full` 或 `querySelectorAll('button')`）。
+6. **状态属性与无障碍命名**：
+   - 使用 `data-open`、`data-closed`、`data-checked`、`data-unchecked`、`data-highlighted`、`data-[selected]`、`data-[indeterminate]`，不使用 Radix 的 `data-[state=*]`（仅 `Sidebar` 自定义布局保留 `data-state="expanded|collapsed"`）。
+   - 所有交互控件必须有明确可访问名称（`FormLabel` / `DialogTitle` / `aria-label`）；测试环境默认开启 `globalThis.__UI_SDK_STRICT__ = true`，任何可访问性或组合违规均直接阻断测试。
+
+## 启动、构建与单一总验收命令
+
+- 开发服：`pnpm dev`
+- 生产构建：`pnpm build`
+- 仅跑真实浏览器测试：`pnpm test`
+- **单一总验收入口（提交/交付前必跑）**：
+
+```bash
+pnpm check
+```
+
+`pnpm check` 依次执行 `tsc -b`、`eslint .`、`knip`、`vitest run --browser.headless` 与 `vite build`，必须全部退出码为 `0`。
