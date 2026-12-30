@@ -6,7 +6,7 @@
 
 - **唯一色值与阴影来源**：明暗主题表面色、语义色（`link`、`ring`、`control`、`selection`）、四组状态色（`success`、`warning`、`inactive`、`destructive` 及其 `-soft` / `-strong` 变体）与浮层阴影（`--shadow-floating`）统一定义在 [src/styles/theme.css](./src/styles/theme.css)，文档不重复抄录具体色号。
 - **语义化引用与对比度护栏**：组件一律通过 `bg-card`、`bg-background`、`text-muted-foreground`、`bg-success-soft text-success-strong` 等语义类消费主题变量，禁止散写裸色值。状态标签保留文字说明，明暗模式渲染后文字与底色对比度须 `>= 4.5:1`（由 [src/styles/theme.test.tsx](./src/styles/theme.test.tsx) 实测守护）。
-- **预览与浏览器主题色**：外观设置卡片通过 `data-theme-preview="light|dark"` 在当前主题下局部渲染目标色板；[src/context/theme-provider.tsx](./src/context/theme-provider.tsx) 将生效主题的 `--background` 自动同步至 `<meta name="theme-color">`，首屏默认值维护在 [index.html](./index.html)。
+- **预览与首屏零闪烁主题同步**：外观设置卡片通过 `data-theme-preview="light|dark"` 在当前主题下自包含渲染全量派生语义色板（同时隔离 `dark:` 变体作用域）；[index.html](./index.html) 内联首屏同步脚本在绘制前应用 Cookie / 系统明暗类、`dir` 与 `<meta name="theme-color">`，运行期由 [src/context/theme-provider.tsx](./src/context/theme-provider.tsx) 持续同步。
 - **全局层序与状态变体**：[src/styles/index.css](./src/styles/index.css) 首行保持 `@import '@ui-sdk/core/layer.css';`，统一维护 UI SDK `data-*` 状态变体、文字选区、禁用态默认光标保护、移动端输入框 `16px` 防缩放保护及折叠高度过渡。
 
 ## 字体与信息密度
@@ -33,7 +33,7 @@
 
 ## 交互与双向布局约定
 
-- **模态与焦点恢复**：短表单/导入/邀请用 `Dialog`，多字段编辑与外观抽屉用 `Sheet`，破坏性确认用 `ConfirmDialog`（基于 `AlertDialog`）。三者共用 [src/lib/resolve-final-focus.ts](./src/lib/resolve-final-focus.ts) 衔接 UI SDK 原生焦点恢复链，覆盖触发器、受控打开与表格行菜单触发场景。
+- **模态、动画收尾与 Agent 门禁**：短表单/导入/邀请用 `Dialog`，多字段编辑与外观抽屉用 `Sheet`，破坏性确认用 `ConfirmDialog`（基于 `AlertDialog`，加载态锁定关闭并为确认钮挂载 `data-agent-confirm` 人工确认门禁）。行编辑/删除弹窗通过 `onOpenChangeComplete` 在退场动画结束后清理行数据，避免固定延时竞态；三者共用 [src/lib/resolve-final-focus.ts](./src/lib/resolve-final-focus.ts) 衔接 UI SDK 原生焦点恢复链。
 - **通知与回显脱敏**：全局 [src/components/ui/toast.tsx](./src/components/ui/toast.tsx) 在桌面与移动端均默认置于底部末端（`side="bottom"`、`align="end"`），支持显式传参覆盖；演示表单提交反馈不回显密码、确认密码或一次性验证码明文。
 - **空状态、面包屑与中后台扩展原语**：表格与列表无匹配结果统一使用 [src/components/empty-state.tsx](./src/components/empty-state.tsx)（筛选态下提供一键重置入口，异步加载态使用 `Skeleton` 占位）；层级导航使用 [src/components/ui/breadcrumb.tsx](./src/components/ui/breadcrumb.tsx)；异步检索/多选标签、数值步进、拖拽上传与权限树统一使用 `src/components/ui/{combobox,number-input,file-input,tree}.tsx`。
 - **全量 RTL 双向排版**：边距、定位、边框与圆角统一使用逻辑属性（`ms/me`、`ps/pe`、`inset-s/e`、`border-s/e`、`rounded-s/e`、`text-start/end`），侧向浮层优先采用 `side="start|end"`，方向性箭头添加 `rtl:rotate-180`。

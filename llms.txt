@@ -12,6 +12,6 @@
 
 - [Theme Tokens](./src/styles/theme.css): Light/dark surfaces, semantic status pairs, and border radius variables.
 - [API Client](./src/lib/api-client.ts): Zero-dependency native `fetch` wrapper with Bearer token injection, `AbortSignal` support, and RFC 7807 / Go JSON error extraction.
-- [Auth & RBAC](./src/stores/auth-store.ts): Auth session store, `hasRole` / `useHasRole` helpers, route guard (`src/routes/_authenticated/route.tsx`), and `<Can>` boundary (`src/components/can.tsx`).
+- [Auth & RBAC](./src/stores/auth-store.ts): Persisted auth session store, safe internal redirect parser (`src/lib/redirect.ts`), `hasRole` / `useHasRole` helpers, route guard (`src/routes/_authenticated/route.tsx`), and `<Can>` boundary (`src/components/can.tsx`).
 - [Table URL Sync](./src/hooks/use-table-url-state.ts): Two-way URL synchronization for pagination, global/column filters, and sorting.
-- [UI SDK Primitives](./src/components/ui/button.tsx): Headless `@ui-sdk/react/*` subpath wrappers (`Dialog`, `Sheet`, `AlertDialog`, `Select`, `Combobox`, `NumberInput`, `FileInput`, `Tree`, `Breadcrumb`, `Tabs`, `Calendar`, `Toast`, `Sidebar`).
+- [UI SDK Primitives](./src/components/ui/button.tsx): Headless `@ui-sdk/react/*` subpath wrappers (`Dialog`, `Sheet`, `AlertDialog`, `Select`, `Combobox`, `PasswordInput`, `Toolbar`, `Label`, `NumberInput`, `FileInput`, `Tree`, `Breadcrumb`, `Tabs`, `Calendar`, `Toast`, `Sidebar`, `useShortcut`).

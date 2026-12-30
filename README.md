@@ -6,7 +6,7 @@
 
 ## 本地运行
 
-本项目在 Node.js 26 和 pnpm 11.25.0 下验证。包管理器版本见 [package.json](./package.json)。
+本项目在 Node.js >= 24（本机 Node.js 26、CI Node.js 24 LTS）和 pnpm 11.25.0 下验证。包管理器版本见 [package.json](./package.json)。
 
 ```bash
 pnpm install
@@ -26,7 +26,7 @@ pnpm test:browser:install
 pnpm check
 ```
 
-`pnpm check` 全核并发运行 TypeScript、ESLint、Knip、Vitest 的 Chromium 测试和 Vite 生产构建。全部通过时命令退出码为 `0`，构建产物位于 `dist/`。单独运行浏览器测试用 `pnpm test`，单独构建用 `pnpm build`。
+`pnpm check` 全核并发运行 Prettier 格式校验、TypeScript、ESLint、Knip、Vitest 的 Chromium 测试和 Vite 生产构建。全部通过时命令退出码为 `0`，构建产物位于 `dist/`。单独运行浏览器测试用 `pnpm test`，查看全仓覆盖率用 `pnpm test:coverage`，单独构建用 `pnpm build`。
 
 ## 技术栈与定制
 
