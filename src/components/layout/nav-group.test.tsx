@@ -160,7 +160,7 @@ describe('NavGroup active item', () => {
       accountNo: 'ACC-1',
       email: 'root@example.com',
       role: ['superadmin'],
-      exp: 1_900_000_000,
+      exp: Date.now() + 60_000,
     })
     useAuthStore.getState().auth.setAccessToken('session')
 

@@ -7,7 +7,7 @@ import {
   LogOut,
   Sparkles,
 } from 'lucide-react'
-import { useAuthStore } from '@/stores/auth-store'
+import { useSessionUser } from '@/stores/auth-store'
 import { getDisplayNameInitials } from '@/lib/utils'
 import useDialogState from '@/hooks/use-dialog-state'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -37,7 +37,7 @@ export function NavUser({ user }: NavUserProps) {
   const { isMobile, setOpenMobile } = useSidebar()
   const closeMobileSidebar = () => setOpenMobile(false)
   const [open, setOpen] = useDialogState()
-  const authUser = useAuthStore((s) => s.auth.user)
+  const authUser = useSessionUser()
   const displayName = authUser?.email.split('@')[0] || user.name
   const displayEmail = authUser?.email || user.email
   const avatar = (

@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { useAuthStore } from '@/stores/auth-store'
+import { useSessionUser } from '@/stores/auth-store'
 import { getDisplayNameInitials } from '@/lib/utils'
 import useDialogState from '@/hooks/use-dialog-state'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
@@ -19,7 +19,7 @@ import { SignOutDialog } from '@/components/sign-out-dialog'
 
 export function ProfileDropdown() {
   const [open, setOpen] = useDialogState()
-  const authUser = useAuthStore((s) => s.auth.user)
+  const authUser = useSessionUser()
   const displayName = authUser?.email.split('@')[0] || sidebarData.user.name
   const displayEmail = authUser?.email || sidebarData.user.email
   const initials = getDisplayNameInitials(displayName)

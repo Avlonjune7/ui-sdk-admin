@@ -32,7 +32,7 @@ describe('/_authenticated route guard', () => {
       accountNo: 'ACC-STALE',
       email: 'stale@example.com',
       role: ['admin'],
-      exp: 1_900_000_000,
+      exp: Date.now() + 60_000,
     })
 
     let thrown: unknown

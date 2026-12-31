@@ -8,6 +8,7 @@ export interface AuthUser {
   accountNo: string
   email: string
   role: string[]
+  /** Epoch expiration timestamp in milliseconds. */
   exp: number
 }
 
@@ -35,6 +36,10 @@ function readPersistedToken(): string {
   return ''
 }
 
+function isExpired(exp: number, now = Date.now()): boolean {
+  return !Number.isFinite(exp) || exp <= now
+}
+
 function isValidAuthUser(value: unknown): value is AuthUser {
   if (!value || typeof value !== 'object') return false
   const candidate = value as Record<string, unknown>
@@ -43,27 +48,36 @@ function isValidAuthUser(value: unknown): value is AuthUser {
     typeof candidate.email === 'string' &&
     Array.isArray(candidate.role) &&
     candidate.role.every((item) => typeof item === 'string') &&
-    typeof candidate.exp === 'number'
+    typeof candidate.exp === 'number' &&
+    Number.isFinite(candidate.exp)
   )
 }
 
-function readPersistedUser(): AuthUser | null {
+function readPersistedUser(): { user: AuthUser | null; expired: boolean } {
   const cookieState = getCookie(AUTH_USER_COOKIE)
-  if (!cookieState) return null
+  if (!cookieState) return { user: null, expired: false }
   try {
     const parsed: unknown = JSON.parse(cookieState)
-    if (isValidAuthUser(parsed)) return parsed
+    if (isValidAuthUser(parsed)) {
+      if (!isExpired(parsed.exp)) return { user: parsed, expired: false }
+      removeCookie(AUTH_USER_COOKIE)
+      return { user: null, expired: true }
+    }
   } catch {
     // Ignore malformed user cookie and clear below.
   }
   removeCookie(AUTH_USER_COOKIE)
-  return null
+  return { user: null, expired: false }
 }
 
 export function createAuthStore() {
   return create<AuthState>()((set) => {
-    const initToken = readPersistedToken()
-    const initUser = readPersistedUser()
+    const { user: initUser, expired } = readPersistedUser()
+    let initToken = readPersistedToken()
+    if (expired && initToken) {
+      removeCookie(ACCESS_TOKEN)
+      initToken = ''
+    }
     return {
       auth: {
         user: initUser,
@@ -112,9 +126,13 @@ export function hasRole(
   return roles.some((role) => user.role.includes(role))
 }
 
-// A stale user cookie alone must not grant roles after the token is cleared.
+// A stale or expired user cookie must not grant roles or show a signed-in identity.
 export function useSessionUser(): AuthUser | null {
-  return useAuthStore(({ auth }) => (auth.accessToken ? auth.user : null))
+  return useAuthStore(({ auth }) =>
+    auth.accessToken && auth.user && !isExpired(auth.user.exp)
+      ? auth.user
+      : null
+  )
 }
 
 export function useHasRole(roles?: readonly string[]): boolean {

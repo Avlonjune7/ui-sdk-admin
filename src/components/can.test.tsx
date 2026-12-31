@@ -30,7 +30,7 @@ describe('RBAC helpers and Can boundary', () => {
       accountNo: 'ACC-9',
       email: 'admin@example.com',
       role: ['admin'],
-      exp: 1_900_000_000,
+      exp: Date.now() + 60_000,
     })
 
     await expect.element(screen.getByText('Read only')).toBeVisible()
@@ -41,6 +41,20 @@ describe('RBAC helpers and Can boundary', () => {
       .element(screen.getByRole('button', { name: 'Delete user' }))
       .toBeVisible()
 
+    useAuthStore.getState().auth.setUser({
+      accountNo: 'ACC-9',
+      email: 'admin@example.com',
+      role: ['admin'],
+      exp: Date.now() - 1_000,
+    })
+    await expect.element(screen.getByText('Read only')).toBeVisible()
+
+    useAuthStore.getState().auth.setUser({
+      accountNo: 'ACC-9',
+      email: 'admin@example.com',
+      role: ['admin'],
+      exp: Date.now() + 60_000,
+    })
     useAuthStore.getState().auth.resetAccessToken()
     await expect.element(screen.getByText('Read only')).toBeVisible()
   })
