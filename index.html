@@ -53,18 +53,29 @@
     <script>
       ;(function () {
         try {
+          var parts = document.cookie.split(';')
           var read = function (name) {
             var prefix = name + '='
-            var parts = document.cookie ? document.cookie.split(';') : []
             for (var i = 0; i < parts.length; i++) {
               var trimmed = parts[i].trim()
               if (trimmed.indexOf(prefix) === 0) {
-                return decodeURIComponent(trimmed.slice(prefix.length))
+                var raw = trimmed.slice(prefix.length)
+                try {
+                  return decodeURIComponent(raw)
+                } catch {
+                  return raw
+                }
               }
             }
             return ''
           }
           var root = document.documentElement
+          var font = read('font')
+          root.classList.add(
+            font === 'manrope' || font === 'system'
+              ? 'font-' + font
+              : 'font-geist'
+          )
           var dir = read('dir')
           if (dir === 'rtl' || dir === 'ltr') root.setAttribute('dir', dir)
           var saved = read('vite-ui-theme')

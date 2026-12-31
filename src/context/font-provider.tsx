@@ -23,9 +23,10 @@ export function FontProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const root = document.documentElement
-    const { className } = fontOptions[font]
-    root.classList.add(className)
-    return () => root.classList.remove(className)
+    for (const name of fonts) {
+      root.classList.toggle(fontOptions[name].className, name === font)
+    }
+    return () => root.classList.remove(fontOptions[font].className)
   }, [font])
 
   const setFont = (font: Font) => {

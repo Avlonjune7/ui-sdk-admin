@@ -6,7 +6,7 @@
 
 - **唯一色值与阴影来源**：明暗主题表面色、语义色（`link`、`ring`、`control`、`selection`）、状态色（`success`、`warning`、`destructive` 及其 `-soft` / `-strong` 变体，另有 `inactive` 背景搭配 `muted-foreground` 文字）与浮层阴影（`--shadow-floating`）统一定义在 [src/styles/theme.css](./src/styles/theme.css)，文档不重复抄录具体色号。
 - **语义化引用与对比度护栏**：组件一律通过 `bg-card`、`bg-background`、`text-muted-foreground`、`bg-success-soft text-success-strong` 等语义类消费主题变量，禁止散写裸色值。状态标签保留文字说明，明暗模式渲染后文字与底色对比度须 `>= 4.5:1`（由 [src/styles/theme.test.tsx](./src/styles/theme.test.tsx) 实测守护）。
-- **预览与首屏零闪烁主题同步**：外观设置卡片通过 `data-theme-preview="light|dark"` 在当前主题下自包含渲染全量派生语义色板（同时隔离 `dark:` 变体作用域）；[index.html](./index.html) 内联首屏同步脚本在绘制前应用 Cookie / 系统明暗类、`dir` 与 `<meta name="theme-color">`，运行期由 [src/context/theme-provider.tsx](./src/context/theme-provider.tsx) 持续同步。
+- **预览与首屏零闪烁主题同步**：外观设置卡片通过 `data-theme-preview="light|dark"` 在当前主题下自包含渲染全量派生语义色板（同时隔离 `dark:` 变体作用域）；[index.html](./index.html) 内联首屏同步脚本在绘制前应用明暗主题、字体偏好、`dir` 与 `<meta name="theme-color">`。运行期由 [ThemeProvider](./src/context/theme-provider.tsx) 和 [FontProvider](./src/context/font-provider.tsx) 分别同步主题与字体。
 - **全局层序与状态变体**：[src/styles/index.css](./src/styles/index.css) 首行保持 `@import '@ui-sdk/core/layer.css';`，统一维护 UI SDK `data-*` 状态变体、文字选区、禁用态默认光标保护、移动端输入框 `16px` 防缩放保护及折叠高度过渡。
 
 ## 字体与信息密度

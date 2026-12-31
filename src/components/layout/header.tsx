@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { Separator } from '@/components/ui/separator'
 import { SidebarTrigger } from '@/components/ui/sidebar'
@@ -8,34 +8,42 @@ type HeaderProps = React.HTMLAttributes<HTMLElement> & {
   ref?: React.Ref<HTMLElement>
 }
 
-export function Header({ className, fixed, children, ...props }: HeaderProps) {
+export function Header({
+  className,
+  fixed,
+  children,
+  ref,
+  ...props
+}: HeaderProps) {
+  const headerRef = useRef<HTMLElement>(null)
+  useImperativeHandle(ref, () => headerRef.current!, [])
   const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
     if (!fixed) return
 
-    const syncScrolled = (event?: Event) => {
-      const target = event?.target
-      const targetTop = target instanceof HTMLElement ? target.scrollTop : 0
-      const docTop =
-        document.body.scrollTop || document.documentElement.scrollTop
-      const next = Math.max(targetTop, docTop) > 10
-      setScrolled((prev) => (prev === next ? prev : next))
+    // Only scrolls on the sticky header's ancestors can move it.
+    const ancestors: HTMLElement[] = []
+    for (let el = headerRef.current?.parentElement; el; el = el.parentElement) {
+      ancestors.push(el)
     }
+    const syncScrolled = () =>
+      setScrolled(ancestors.some((el) => el.scrollTop > 10))
 
     syncScrolled()
-    document.addEventListener('scroll', syncScrolled, {
-      capture: true,
-      passive: true,
-    })
-    return () =>
-      document.removeEventListener('scroll', syncScrolled, { capture: true })
+    document.addEventListener('scroll', syncScrolled)
+    for (const el of ancestors) el.addEventListener('scroll', syncScrolled)
+    return () => {
+      document.removeEventListener('scroll', syncScrolled)
+      for (const el of ancestors) el.removeEventListener('scroll', syncScrolled)
+    }
   }, [fixed])
 
   const isElevated = Boolean(fixed && scrolled)
 
   return (
     <header
+      ref={headerRef}
       className={cn(
         'z-50 h-16',
         fixed && 'header-fixed peer/header sticky top-0 w-[inherit]',

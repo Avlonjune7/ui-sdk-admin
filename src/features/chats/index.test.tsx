@@ -84,6 +84,28 @@ describe('Chats page semantics', () => {
     expect(document.querySelectorAll('h1')).toHaveLength(1)
   })
 
+  it('keeps the draft when switching chats and sends only to the active conversation', async () => {
+    const screen = await render(<Chats />)
+    const alex = screen.getByRole('button', { name: /Alex John/ })
+    const taylor = screen.getByRole('button', { name: /Taylor Grande/ })
+    const input = screen.getByRole('textbox', { name: 'Chat Text Box' })
+    const history = screen.getByRole('region', { name: 'Conversation history' })
+
+    await userEvent.click(alex)
+    await userEvent.fill(input, '  hello Taylor  ')
+    await userEvent.click(taylor)
+    await expect.element(input).toHaveValue('  hello Taylor  ')
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Send message', exact: true })
+    )
+    await expect.element(input).toHaveValue('')
+    expect(history.element().textContent).toContain('hello Taylor')
+    expect(taylor.element().textContent).toMatch(/You: hello Taylor$/)
+
+    await userEvent.click(alex)
+    expect(history.element().textContent).not.toContain('hello Taylor')
+  })
+
   it('does not submit the composer form on Enter or Send', async () => {
     const screen = await render(<Chats />)
     await userEvent.click(screen.getByRole('button', { name: /Alex John/ }))

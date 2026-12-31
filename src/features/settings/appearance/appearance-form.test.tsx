@@ -101,6 +101,7 @@ describe('AppearanceForm', () => {
     'resolves the saved font %s to %s without rewriting the cookie',
     async (saved, expected) => {
       mockSystemTheme('light')
+      htmlClasses().add('font-manrope', 'font-bold')
       setCookie(FONT_COOKIE, saved)
       const screen = await renderAppearanceForm()
 
@@ -108,6 +109,8 @@ describe('AppearanceForm', () => {
         .element(screen.getByRole('combobox', { name: 'Font' }))
         .toHaveTextContent(fontOptions[expected].label)
       expect(htmlClasses().contains(`font-${expected}`)).toBe(true)
+      expect(htmlClasses().contains('font-manrope')).toBe(false)
+      expect(htmlClasses().contains('font-bold')).toBe(true)
       expect(getCookie(FONT_COOKIE)).toBe(saved)
     }
   )

@@ -5,12 +5,8 @@ import {
   ArrowLeft,
   MoreVertical,
   Edit,
-  Paperclip,
   Phone,
-  ImagePlus,
-  Plus,
   Search as SearchIcon,
-  Send,
   Video,
   MessagesSquare,
 } from 'lucide-react'
@@ -24,6 +20,7 @@ import { EmptyState } from '@/components/empty-state'
 import { Header } from '@/components/layout/header'
 import { HeaderActions } from '@/components/layout/header-actions'
 import { Main } from '@/components/layout/main'
+import { ChatComposer } from './components/chat-composer'
 import { NewChat } from './components/new-chat'
 import { type ChatUser, type Convo } from './data/chat-types'
 import { conversations as initialConversations } from './data/convo.json'
@@ -35,7 +32,6 @@ export function Chats() {
     null
   )
   const [mobileOpen, setMobileOpen] = useState(false)
-  const [draftMessage, setDraftMessage] = useState('')
   const [createConversationDialogOpened, setCreateConversationDialog] =
     useState(false)
   const backButtonRef = useRef<HTMLButtonElement>(null)
@@ -79,14 +75,12 @@ export function Chats() {
 
   const users = chatList.map(({ messages, ...user }) => user)
 
-  const handleSendMessage = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    const trimmed = draftMessage.trim()
-    if (!trimmed || !selectedUser) return
+  const handleSendMessage = (message: string) => {
+    if (!selectedUser) return
 
     const nextConvo: Convo = {
       sender: 'You',
-      message: trimmed,
+      message,
       timestamp: new Date().toISOString(),
     }
     setChatList((prev) =>
@@ -96,7 +90,6 @@ export function Chats() {
           : user
       )
     )
-    setDraftMessage('')
   }
 
   return (
@@ -324,70 +317,7 @@ export function Chats() {
                     </div>
                   </div>
                 </div>
-                <form
-                  className='flex w-full flex-none gap-2'
-                  onSubmit={handleSendMessage}
-                >
-                  <div className='flex flex-1 items-center gap-2 rounded-md border border-input bg-card px-2 py-1 focus-within:ring-2 focus-within:ring-ring focus-within:outline-hidden lg:gap-4'>
-                    <div className='flex items-center gap-1'>
-                      <Button
-                        size='icon'
-                        type='button'
-                        variant='ghost'
-                        className='h-8 rounded-md'
-                      >
-                        <Plus size={20} className='stroke-muted-foreground' />
-                        <span className='sr-only'>Add attachment</span>
-                      </Button>
-                      <Button
-                        size='icon'
-                        type='button'
-                        variant='ghost'
-                        className='hidden h-8 rounded-md lg:inline-flex'
-                      >
-                        <ImagePlus
-                          size={20}
-                          className='stroke-muted-foreground'
-                        />
-                        <span className='sr-only'>Attach image</span>
-                      </Button>
-                      <Button
-                        size='icon'
-                        type='button'
-                        variant='ghost'
-                        className='hidden h-8 rounded-md lg:inline-flex'
-                      >
-                        <Paperclip
-                          size={20}
-                          className='stroke-muted-foreground'
-                        />
-                        <span className='sr-only'>Attach file</span>
-                      </Button>
-                    </div>
-                    <label className='flex-1'>
-                      <span className='sr-only'>Chat Text Box</span>
-                      <Input
-                        type='text'
-                        placeholder='Type your messages...'
-                        value={draftMessage}
-                        onChange={(e) => setDraftMessage(e.target.value)}
-                        className='h-8 w-full border-0 bg-transparent px-0 shadow-none focus-visible:ring-0'
-                      />
-                    </label>
-                    <Button
-                      type='submit'
-                      variant='ghost'
-                      size='icon'
-                      className='hidden sm:inline-flex'
-                    >
-                      <Send size={20} className='rtl:-scale-x-100' />
-                      <span className='sr-only'>Send message</span>
-                    </Button>
-                  </div>
-                  <Button type='submit' className='h-full sm:hidden'>
-                    <Send size={18} className='rtl:-scale-x-100' /> Send
-                  </Button>
-                </form>
+                <ChatComposer onSend={handleSendMessage} />
               </div>
             </div>
           ) : (

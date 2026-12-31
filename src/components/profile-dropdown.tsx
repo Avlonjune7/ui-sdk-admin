@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { useAuthStore } from '@/stores/auth-store'
 import { getDisplayNameInitials } from '@/lib/utils'
 import useDialogState from '@/hooks/use-dialog-state'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -37,7 +37,6 @@ export function ProfileDropdown() {
           }
         >
           <Avatar className='h-8 w-8'>
-            <AvatarImage src='/avatars/01.png' alt={displayName} />
             <AvatarFallback>{initials}</AvatarFallback>
           </Avatar>
         </DropdownMenuTrigger>

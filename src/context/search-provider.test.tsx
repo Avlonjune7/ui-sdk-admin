@@ -29,31 +29,14 @@ async function renderWithSearchProvider() {
   return await render(<SearchProvider>{null}</SearchProvider>)
 }
 
-/**
- * Open the palette by shortcut, retrying while the keydown listener may not be mounted yet.
- * Waits between attempts so a successful toggle is not immediately undone by a second chord.
- */
 async function openCommandPalette(
   screen: RenderResult,
   modifier: ShortcutModifier = 'Control'
 ) {
-  await vi.waitFor(
-    async () => {
-      const isCommandPaletteOpen =
-        document.querySelector(
-          `[placeholder="${COMMAND_MENU_PLACEHOLDER}"]`
-        ) !== null
-
-      if (!isCommandPaletteOpen) {
-        await userEvent.keyboard(`{${modifier}>}k{/${modifier}}`)
-      }
-
-      await expect
-        .element(screen.getByPlaceholder(COMMAND_MENU_PLACEHOLDER))
-        .toBeInTheDocument()
-    },
-    { interval: 50, timeout: 5000 }
-  )
+  await userEvent.keyboard(`{${modifier}>}k{/${modifier}}`)
+  await expect
+    .element(screen.getByPlaceholder(COMMAND_MENU_PLACEHOLDER))
+    .toHaveFocus()
 }
 
 describe('SearchProvider and CommandMenu', () => {
@@ -100,10 +83,10 @@ describe('SearchProvider and CommandMenu', () => {
         .not.toBeInTheDocument()
 
       await openCommandPalette(screen, modifier)
-
+      await userEvent.keyboard('t')
       await expect
         .element(screen.getByPlaceholder(COMMAND_MENU_PLACEHOLDER))
-        .toBeInTheDocument()
+        .toHaveValue('t')
     }
   )
 

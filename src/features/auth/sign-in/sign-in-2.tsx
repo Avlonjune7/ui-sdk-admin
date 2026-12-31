@@ -1,11 +1,13 @@
 import { Link, useSearch } from '@tanstack/react-router'
 import { Logo } from '@/assets/logo'
 import { cn } from '@/lib/utils'
-import dashboardDark from './assets/dashboard-dark.png'
-import dashboardLight from './assets/dashboard-light.png'
+import { useTheme } from '@/context/theme-provider'
+import dashboardDark from './assets/dashboard-dark.webp'
+import dashboardLight from './assets/dashboard-light.webp'
 import { UserAuthForm } from './components/user-auth-form'
 
 export function SignIn2() {
+  const { resolvedTheme } = useTheme()
   const { redirect } = useSearch({ from: '/(auth)/sign-in-2' })
 
   return (
@@ -60,17 +62,9 @@ export function SignIn2() {
         )}
       >
         <img
-          src={dashboardLight}
-          className='dark:hidden'
-          width={1024}
-          height={1151}
-          alt='UI SDK Admin'
-        />
-        <img
-          src={dashboardDark}
-          className='hidden dark:block'
-          width={1024}
-          height={1138}
+          src={resolvedTheme === 'dark' ? dashboardDark : dashboardLight}
+          decoding='async'
+          loading='lazy'
           alt='UI SDK Admin'
         />
       </div>
