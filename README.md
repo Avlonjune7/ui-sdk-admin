@@ -1,5 +1,7 @@
 # UI SDK Admin
 
+[在线预览](https://ui-sdk-admin.wjjvbn.workers.dev/)
+
 基于 [satnaing/shadcn-admin v2.3.0](https://github.com/satnaing/shadcn-admin) 的 React 管理后台模板。沿用原版的导航、紧凑布局、业务示例和双向排版，使用 **UI SDK** 交互原语与 Vercel Geist 风格的明暗主题。
 
 模板包含确定性多周期 Dashboard（双序列趋势、渠道占比、SLA 配额报表与 CSV 导出）、Tasks（支持 `Table ⇄ Kanban` URL 同步双视图与 `/tasks/$taskId` 主从详情页）、Users、Apps、Chats、顶栏通知中心、设置（含 `Billing & Usage` 与 `API Keys` 权限树管理）、错误页和认证示例。两套登录页分别位于 `/sign-in` 和 `/sign-in-2`。
