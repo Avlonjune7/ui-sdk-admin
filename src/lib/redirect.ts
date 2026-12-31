@@ -13,37 +13,32 @@ function parseSearchValue(raw: string): unknown {
   }
 }
 
-export function sanitizeRedirect(raw?: string | null): string {
-  if (!raw) return '/'
+function resolveRedirect(raw?: string | null): URL | undefined {
+  if (typeof raw !== 'string') return
   const trimmed = raw.trim()
-  if (!trimmed) return '/'
+  const origin =
+    typeof window !== 'undefined' ? window.location.origin : undefined
+  const internal = /^\/(?![\\/])/.test(trimmed)
+  if (!internal && !(origin && /^https?:\/\//i.test(trimmed))) return
 
-  // Allow strictly internal single-slash relative URLs (reject `//evil.com` and `/\evil.com`).
-  if (
-    trimmed.startsWith('/') &&
-    !trimmed.startsWith('//') &&
-    !trimmed.startsWith('/\\')
-  ) {
-    return trimmed
+  const base = origin ?? 'http://internal.local'
+  try {
+    const url = new URL(trimmed, base)
+    // Resolving dot segments can turn an internal path into a double-slash path.
+    if (url.origin === base && !url.pathname.startsWith('//')) return url
+  } catch {
+    return
   }
+}
 
-  if (typeof window !== 'undefined' && /^https?:\/\//i.test(trimmed)) {
-    try {
-      const parsed = new URL(trimmed)
-      if (parsed.origin === window.location.origin) {
-        return `${parsed.pathname || '/'}${parsed.search}${parsed.hash}`
-      }
-    } catch {
-      return '/'
-    }
-  }
-
-  return '/'
+export function sanitizeRedirect(raw?: string | null): string {
+  const url = resolveRedirect(raw)
+  return url ? `${url.pathname}${url.search}${url.hash}` : '/'
 }
 
 export function parseRedirectTarget(raw?: string | null): RedirectTarget {
-  const safe = sanitizeRedirect(raw)
-  const url = new URL(safe, 'http://internal.local')
+  const url = resolveRedirect(raw)
+  if (!url) return { to: '/' }
   const to = url.pathname || '/'
 
   const searchEntries = Array.from(url.searchParams.keys())

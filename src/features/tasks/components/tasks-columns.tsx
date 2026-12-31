@@ -59,6 +59,7 @@ export const tasksColumns: ColumnDef<DataTableFeatures, Task>[] = [
                 <Link
                   to='/tasks/$taskId'
                   params={{ taskId: task.id }}
+                  search
                   className='font-medium hover:underline'
                 />
               }

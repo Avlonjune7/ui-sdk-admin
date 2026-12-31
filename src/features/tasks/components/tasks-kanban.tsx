@@ -1,5 +1,5 @@
 import { format } from 'date-fns'
-import { getRouteApi, Link } from '@tanstack/react-router'
+import { Link } from '@tanstack/react-router'
 import { MoreHorizontal, Plus, RotateCcw } from 'lucide-react'
 import { getDisplayNameInitials } from '@/lib/utils'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
@@ -25,17 +25,16 @@ import { EmptyState } from '@/components/empty-state'
 import { labels, priorities, statuses } from '../data/data'
 import { type Task } from '../data/schema'
 import { useTasksStore } from '../data/tasks-store'
+import { useTasksUrlState } from '../task-search'
 import { useTasks } from './tasks-provider'
 
-const route = getRouteApi('/_authenticated/tasks/')
-
 export function TasksKanban({ data }: { data: Task[] }) {
-  const search = route.useSearch()
-  const navigate = route.useNavigate()
+  const { search, globalFilter, onGlobalFilterChange, resetFilters } =
+    useTasksUrlState()
   const updateTask = useTasksStore((s) => s.updateTask)
   const { setOpen, setCurrentRow, setDefaultStatus } = useTasks()
 
-  const filterText = (search.filter ?? '').trim().toLowerCase()
+  const filterText = (globalFilter ?? '').trim().toLowerCase()
   const activePriorities = search.priority ?? []
   const activeStatuses = search.status ?? []
   const isFiltered =
@@ -79,18 +78,8 @@ export function TasksKanban({ data }: { data: Task[] }) {
         <Input
           aria-label='Filter board tasks'
           placeholder='Filter by title or ID...'
-          value={search.filter ?? ''}
-          onChange={(event) => {
-            const raw = event.target.value
-            const trimmed = raw.trim()
-            void navigate({
-              search: (prev) => ({
-                ...prev,
-                filter: trimmed ? raw : undefined,
-                page: undefined,
-              }),
-            })
-          }}
+          value={globalFilter ?? ''}
+          onChange={(event) => onGlobalFilterChange?.(event.target.value)}
           className='h-8 w-44 lg:w-64'
         />
         {isFiltered && (
@@ -99,13 +88,7 @@ export function TasksKanban({ data }: { data: Task[] }) {
             variant='ghost'
             size='sm'
             className='h-8 px-2.5'
-            onClick={() => {
-              void navigate({
-                search: (prev) => ({
-                  view: prev.view,
-                }),
-              })
-            }}
+            onClick={resetFilters}
           >
             <RotateCcw className='size-3.5' aria-hidden='true' />
             Reset
@@ -125,13 +108,7 @@ export function TasksKanban({ data }: { data: Task[] }) {
                 type='button'
                 variant='outline'
                 size='sm'
-                onClick={() => {
-                  void navigate({
-                    search: (prev) => ({
-                      view: prev.view,
-                    }),
-                  })
-                }}
+                onClick={resetFilters}
               >
                 Reset filters
               </Button>
@@ -201,6 +178,7 @@ export function TasksKanban({ data }: { data: Task[] }) {
                                 <Link
                                   to='/tasks/$taskId'
                                   params={{ taskId: task.id }}
+                                  search
                                   className='text-xs font-medium text-muted-foreground hover:text-foreground hover:underline'
                                 />
                               }
@@ -245,6 +223,7 @@ export function TasksKanban({ data }: { data: Task[] }) {
                                   <Link
                                     to='/tasks/$taskId'
                                     params={{ taskId: task.id }}
+                                    search
                                   />
                                 }
                               >
@@ -298,6 +277,7 @@ export function TasksKanban({ data }: { data: Task[] }) {
                         <Link
                           to='/tasks/$taskId'
                           params={{ taskId: task.id }}
+                          search
                           className='line-clamp-2 text-sm leading-snug font-medium hover:underline'
                         >
                           {task.title}

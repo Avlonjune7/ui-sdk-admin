@@ -122,8 +122,16 @@ describe('AccountForm', () => {
 
     await userEvent.fill(screen.getByRole('textbox', { name: 'Name' }), 'Sat')
     await userEvent.click(screen.getByRole('button', { name: 'Date of birth' }))
+    await userEvent.selectOptions(
+      screen.getByRole('combobox', { name: /year/i }),
+      '2000'
+    )
+    await userEvent.selectOptions(
+      screen.getByRole('combobox', { name: /month/i }),
+      'Feb'
+    )
     await userEvent.click(
-      screen.getByRole('grid').getByRole('gridcell').first()
+      screen.getByRole('gridcell', { name: /February 29, 2000/ })
     )
     await userEvent.click(
       screen.getByRole('button', { name: 'Show languages' })
@@ -142,7 +150,7 @@ describe('AccountForm', () => {
     expect(showSubmittedData).toHaveBeenCalledOnce()
     expect(showSubmittedData).toHaveBeenCalledWith({
       name: 'Sat',
-      dob: expect.any(Date),
+      dob: '2000-02-29',
       language: 'fr',
     })
   })

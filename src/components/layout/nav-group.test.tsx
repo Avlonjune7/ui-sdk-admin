@@ -162,12 +162,24 @@ describe('NavGroup active item', () => {
       role: ['superadmin'],
       exp: 1_900_000_000,
     })
+    useAuthStore.getState().auth.setAccessToken('session')
 
     await expect
       .element(screen.getByRole('link', { name: 'Reports' }))
       .toBeVisible()
     await expect
       .element(screen.getByRole('link', { name: 'Audit Log' }))
+      .toBeVisible()
+
+    useAuthStore.getState().auth.resetAccessToken()
+    await expect
+      .element(screen.getByRole('link', { name: 'Reports' }))
+      .not.toBeInTheDocument()
+    await expect
+      .element(screen.getByRole('link', { name: 'Audit Log' }))
+      .not.toBeInTheDocument()
+    await expect
+      .element(screen.getByRole('link', { name: 'Dashboard' }))
       .toBeVisible()
   })
 })

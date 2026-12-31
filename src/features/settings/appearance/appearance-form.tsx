@@ -50,9 +50,14 @@ export function AppearanceForm() {
     },
   })
 
+  const { resetField } = form
   useEffect(() => {
-    form.reset({ theme, font })
-  }, [theme, font, form])
+    resetField('theme', { defaultValue: theme })
+  }, [theme, resetField])
+
+  useEffect(() => {
+    resetField('font', { defaultValue: font })
+  }, [font, resetField])
 
   function onSubmit(data: AppearanceFormValues) {
     if (data.font !== font) setFont(data.font)

@@ -2,25 +2,33 @@
 
 面向后续开发与维护会话的工程入口与不变量说明。视觉与主题约定见 [DESIGN.md](./DESIGN.md)，使用说明见 [README.md](./README.md)。
 
+## 项目定位与评审边界
+
+本仓库是供下游项目复制的 **React 管理后台前端黄金骨架**。交付目标是可复用的工程基线、统一的 UI SDK 交互和可信的示例写法。
+
+- **先判断影响**。删掉演示业务后，缺陷是否仍存在？下游照着示例实现，是否会复制具体错误？任一成立，或违反明确的需求与文档契约，才列为缺陷。给出触发条件、可观察结果和证据，按实际影响定级。
+- **重点检查**公共组件与 Hooks、主题与响应式布局、RTL、键盘和焦点、弹窗生命周期、表单重置、稳定行 ID 与 URL 状态、请求凭证与回跳、路由及角色展示、构建和回归测试。沿真实数据流验证结果，涉及交互时优先使用 Chromium，避免仅凭 Toast 或 mock 调用判定功能生效。
+- **允许演示简化**。`src/features/` 可以使用固定快照、内存状态、模拟提交和占位动作。未明确委托时，不把缺少后端、跨刷新持久化、真实计费与密钥生命周期、完整 CRUD 或第三方集成列为缺陷或补建任务。演示中的凭证误发、错选行、草稿串用、无障碍或人工确认门禁失效仍须处理。
+
 ## 关键源码入口
 
 - **应用挂载与全局 Query 错误拦截**：[src/main.tsx](./src/main.tsx)
-- **原生 `fetch` 请求客户端与错误归一化**：[src/lib/api-client.ts](./src/lib/api-client.ts)、[src/lib/handle-server-error.ts](./src/lib/handle-server-error.ts)（自动注入 Bearer Token、透传 `AbortSignal`、兼容 RFC 7807 与 Go JSON 错误体）
-- **认证状态、安全回跳、路由守卫与最小 RBAC**：[src/stores/auth-store.ts](./src/stores/auth-store.ts)（Cookie 会话与角色持久化及损坏自愈）、[src/lib/redirect.ts](./src/lib/redirect.ts)（站内单斜杠/同源回跳白名单及 Query/Hash 结构化解析）、[src/routes/_authenticated/route.tsx](./src/routes/_authenticated/route.tsx)（`VITE_AUTH_REQUIRED=true` 启用未登录重定向）、[src/components/can.tsx](./src/components/can.tsx)（按钮级 `<Can roles={...}>` 权限边界，侧栏与 `⌘K` 命令面板自动按 `roles` 过滤）
+- **原生 `fetch` 请求客户端与错误归一化**：[src/lib/api-client.ts](./src/lib/api-client.ts)、[src/lib/handle-server-error.ts](./src/lib/handle-server-error.ts)（仅 API 同源请求自动继承会话 Bearer Token，`token: null` 移除 Authorization，透传 `AbortSignal`，兼容 RFC 7807 与 Go JSON 错误体）
+- **认证状态、安全回跳、路由守卫与最小 RBAC**：[src/stores/auth-store.ts](./src/stores/auth-store.ts)（Cookie 会话与角色持久化及损坏自愈）、[src/lib/redirect.ts](./src/lib/redirect.ts)（站内单斜杠/同源回跳白名单及 Query/Hash 结构化解析）、[src/routes/_authenticated/route.tsx](./src/routes/_authenticated/route.tsx)（`VITE_AUTH_REQUIRED=true` 启用未登录重定向）、[src/components/can.tsx](./src/components/can.tsx)（`<Can roles={...}>`、侧栏与 `⌘K` 命令面板共用角色判断，受限项需要 Token 和匹配的用户角色）
 - **根路由与全局 `<Toaster />`**：[src/routes/__root.tsx](./src/routes/__root.tsx)
 - **全局样式与 `@layer ui-sdk` 置顶声明**：[src/styles/index.css](./src/styles/index.css)
 - **主题色板 SSOT**：[src/styles/theme.css](./src/styles/theme.css)
-- **UI SDK 基础组件层**：`src/components/ui/*` 与 [src/components/password-input.tsx](./src/components/password-input.tsx)（全部基于 `@ui-sdk/react/*` 子路径构建，含 `Label`、`PasswordInput`、`Combobox`、`NumberInput`、`FileInput`、`Tree`、`Breadcrumb`、`SegmentedControl`、`Progress`、`Meter`、`Timeline`、`Stepper`、`HoverCard`、`Toolbar`、`useShortcut` 等原语及基于 Recharts 的 [src/components/ui/chart.tsx](./src/components/ui/chart.tsx) 语义容器）
+- **UI SDK 基础组件层**：`src/components/ui/*` 与 [src/components/password-input.tsx](./src/components/password-input.tsx)（交互原语从 `@ui-sdk/react/*` 子路径导入，含 `Label`、`PasswordInput`、`Combobox`、`NumberInput`、`FileInput`、`Tree`、`Breadcrumb`、`SegmentedControl`、`Progress`、`Meter`、`Timeline`、`Stepper`、`HoverCard`、`Toolbar`、`useShortcut` 等原语及基于 Recharts 的 [src/components/ui/chart.tsx](./src/components/ui/chart.tsx) 语义容器）
 - **全局状态与偏好 Context**：`src/context/*`（`theme-provider.tsx`、`direction-provider.tsx`、`layout-provider.tsx`、`font-provider.tsx`、`search-provider.tsx`）
 - **核心共享业务组件**：
-  - 顶栏与通用操作片段：[src/components/layout/header.tsx](./src/components/layout/header.tsx)、[src/components/layout/header-actions.tsx](./src/components/layout/header-actions.tsx)（多页面共用的无包裹层搜索/主题/通知中心/配置/账户操作组）、[src/components/notification-bell.tsx](./src/components/notification-bell.tsx)（未读计数、分类筛选与已读管理 Popover）
+  - 顶栏与通用操作片段：[src/components/layout/header.tsx](./src/components/layout/header.tsx)、[src/components/layout/header-actions.tsx](./src/components/layout/header-actions.tsx)（多页面共用的无包裹层搜索/主题/通知中心/配置/账户操作组）、[src/components/notification-bell.tsx](./src/components/notification-bell.tsx)（未读计数、全部/未读筛选与已读管理 Popover）
   - 模态框关闭回焦适配：[src/lib/resolve-final-focus.ts](./src/lib/resolve-final-focus.ts)（`Dialog`、`Sheet`、`AlertDialog` 共用 `finalFocus` / `onCloseAutoFocus` 桥接）
   - 外观/布局/方向抽屉：[src/components/config-drawer.tsx](./src/components/config-drawer.tsx)
   - 全局命令面板：[src/components/command-menu.tsx](./src/components/command-menu.tsx)
   - 日期与日期范围选择器（`Date` ↔ ISO `"YYYY-MM-DD"` 桥接，按业务场域传 `min` / `max` 及快捷预设区间）：[src/components/date-picker.tsx](./src/components/date-picker.tsx)、[src/components/date-range-picker.tsx](./src/components/date-range-picker.tsx)
   - 破坏性操作确认框（`AlertDialog` + `data-agent-confirm` 人工确认门禁）：[src/components/confirm-dialog.tsx](./src/components/confirm-dialog.tsx)
   - 表单下拉封装（自适应 `<FormField>` 内外上下文）：[src/components/select-dropdown.tsx](./src/components/select-dropdown.tsx)
-  - 数据表格套件与 URL 状态同步：`src/components/data-table/*`（悬浮批量操作栏基于 `@ui-sdk/react/toolbar` 单 Tab 停靠构建）、[src/hooks/use-table-url-state.ts](./src/hooks/use-table-url-state.ts)（分页、筛选、排序全量 URL 同步）、[src/components/empty-state.tsx](./src/components/empty-state.tsx)（空状态与一键重置筛选）
+  - 数据表格套件与 URL 状态同步：`src/components/data-table/*`（悬浮批量操作栏基于 `@ui-sdk/react/toolbar` 单 Tab 停靠构建）、[src/hooks/use-table-url-state.ts](./src/hooks/use-table-url-state.ts)（分页、筛选、排序同步，Tasks 列表与详情共用 [查询参数定义](./src/features/tasks/task-search.ts)）、[src/components/empty-state.tsx](./src/components/empty-state.tsx)（空状态与一键重置筛选）
 - **业务页面模块**：`src/features/{dashboard,tasks,users,apps,chats,settings,auth,errors}/*`（含确定性周期联动 Dashboard 与 CSV 导出、`Tasks` 的 `Table ⇄ Kanban` URL 同步双视图与 `/tasks/$taskId` 主从详情页、`Settings` 下的 `Billing & Usage` 与 `API Keys` 权限密钥管理）
 - **浏览器测试严格模式初始化**：[src/test-utils/setup.ts](./src/test-utils/setup.ts)
 

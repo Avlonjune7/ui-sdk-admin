@@ -3,6 +3,7 @@ import { clearCookies } from '@/test-utils/cookies'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { DirectionProvider } from '@/context/direction-provider'
+import { FontProvider } from '@/context/font-provider'
 import { LayoutProvider } from '@/context/layout-provider'
 import { ThemeProvider } from '@/context/theme-provider'
 import { SidebarProvider } from '@/components/ui/sidebar'
@@ -23,7 +24,9 @@ describe('UI SDK Agent Bridge', () => {
         <ThemeProvider>
           <LayoutProvider>
             <SidebarProvider defaultOpen>
-              <ConfigDrawer />
+              <FontProvider>
+                <ConfigDrawer />
+              </FontProvider>
             </SidebarProvider>
           </LayoutProvider>
         </ThemeProvider>

@@ -34,28 +34,30 @@ export function Chats() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [createConversationDialogOpened, setCreateConversationDialog] =
     useState(false)
+  const searchRef = useRef<HTMLInputElement>(null)
   const backButtonRef = useRef<HTMLButtonElement>(null)
   const listButtonsRef = useRef(new Map<ChatUser['id'], HTMLButtonElement>())
-  const openedIdRef = useRef<ChatUser['id'] | null>(null)
 
   const selectedUser =
     selectedUserId !== null
       ? (chatList.find((user) => user.id === selectedUserId) ?? null)
       : null
-  const mobileSelectedUser = mobileOpen ? selectedUser : null
+  const mobileConversationOpen = mobileOpen && !!selectedUser
 
   // On mobile the conversation replaces the list, so focus follows it both ways.
   useEffect(() => {
-    if (mobileSelectedUser) {
+    if (mobileConversationOpen) {
       const backButton = backButtonRef.current
       // Shown only on mobile; getClientRects is empty while it's display: none.
       if (backButton && backButton.getClientRects().length > 0) {
         backButton.focus()
       }
-    } else if (openedIdRef.current !== null) {
-      listButtonsRef.current.get(openedIdRef.current)?.focus()
+    } else if (selectedUserId !== null) {
+      const target =
+        listButtonsRef.current.get(selectedUserId) ?? searchRef.current
+      target?.focus()
     }
-  }, [mobileSelectedUser])
+  }, [mobileConversationOpen, selectedUserId])
 
   const filteredChatList = chatList.filter(({ fullName }) =>
     fullName.toLowerCase().includes(search.trim().toLowerCase())
@@ -103,7 +105,7 @@ export function Chats() {
           <div
             className={cn(
               'flex w-full flex-col gap-2 sm:w-56 lg:w-72 2xl:w-80',
-              mobileSelectedUser && 'hidden sm:flex'
+              mobileConversationOpen && 'hidden sm:flex'
             )}
           >
             <div className='sticky top-0 z-10 -mx-4 bg-background px-4 pb-3 shadow-xs sm:static sm:z-auto sm:mx-0 sm:p-0 sm:shadow-none'>
@@ -138,6 +140,7 @@ export function Chats() {
                 />
                 <span className='sr-only'>Search</span>
                 <Input
+                  ref={searchRef}
                   type='text'
                   className='h-full w-full flex-1 border-0 bg-transparent px-0 text-sm shadow-none focus-visible:ring-0'
                   placeholder='Search chat...'
@@ -152,6 +155,20 @@ export function Chats() {
                 <EmptyState
                   title='No chats found.'
                   description='Try a different name.'
+                  action={
+                    search.trim() && (
+                      <Button
+                        size='sm'
+                        variant='outline'
+                        onClick={() => {
+                          setSearch('')
+                          searchRef.current?.focus()
+                        }}
+                      >
+                        Clear search
+                      </Button>
+                    )
+                  }
                 />
               ) : (
                 filteredChatList.map((chatUsr) => {
@@ -179,7 +196,6 @@ export function Chats() {
                           selectedUser?.id === id && 'sm:bg-muted'
                         )}
                         onClick={() => {
-                          openedIdRef.current = id
                           setSelectedUserId(id)
                           setMobileOpen(true)
                         }}
@@ -213,7 +229,7 @@ export function Chats() {
             <div
               className={cn(
                 'absolute inset-0 start-full z-50 hidden w-full flex-1 flex-col border bg-card sm:static sm:z-auto sm:flex sm:rounded-xl',
-                mobileSelectedUser && 'inset-s-0 flex'
+                mobileConversationOpen && 'inset-s-0 flex'
               )}
             >
               <div className='mb-1 flex flex-none justify-between border-b bg-card p-4 sm:rounded-t-xl'>

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { format } from 'date-fns'
-import { Link, useNavigate } from '@tanstack/react-router'
+import { getRouteApi, Link, useNavigate } from '@tanstack/react-router'
 import {
   ArrowLeft,
   Calendar as CalendarIcon,
@@ -77,9 +77,18 @@ const WORKFLOW_STEPS = [
   { value: 'done', title: 'Done' },
 ] as const
 
-export function TaskDetail({ taskId }: { taskId: string }) {
+const route = getRouteApi('/_authenticated/tasks/$taskId')
+
+export function TaskDetail() {
+  const { taskId } = route.useParams()
+  return <TaskDetailContent key={taskId} taskId={taskId} />
+}
+
+function TaskDetailContent({ taskId }: { taskId: string }) {
   const navigate = useNavigate()
-  const task = useTasksStore((s) => s.tasks.find((item) => item.id === taskId))
+  const currentTask = useTasksStore((s) =>
+    s.tasks.find((item) => item.id === taskId)
+  )
   const subtasksMap = useTasksStore((s) => s.subtasks)
   const activitiesMap = useTasksStore((s) => s.activities)
   const updateTask = useTasksStore((s) => s.updateTask)
@@ -88,7 +97,8 @@ export function TaskDetail({ taskId }: { taskId: string }) {
   const addActivityNote = useTasksStore((s) => s.addActivityNote)
 
   const [editOpen, setEditOpen] = useState(false)
-  const [deleteOpen, setDeleteOpen] = useState(false)
+  const [deleteTarget, setDeleteTarget] = useState<typeof currentTask>()
+  const task = currentTask ?? deleteTarget
   const [noteDraft, setNoteDraft] = useState('')
 
   if (!task) {
@@ -102,7 +112,7 @@ export function TaskDetail({ taskId }: { taskId: string }) {
             title={`Task ${taskId} not found`}
             description='This task may have been deleted or the URL identifier is invalid.'
             action={
-              <Button variant='outline' render={<Link to='/tasks' />}>
+              <Button variant='outline' render={<Link to='/tasks' search />}>
                 <ArrowLeft className='size-4 rtl:rotate-180' />
                 Back to Tasks
               </Button>
@@ -142,7 +152,7 @@ export function TaskDetail({ taskId }: { taskId: string }) {
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>
-                <BreadcrumbLink render={<Link to='/tasks' />}>
+                <BreadcrumbLink render={<Link to='/tasks' search />}>
                   Tasks
                 </BreadcrumbLink>
               </BreadcrumbItem>
@@ -167,7 +177,7 @@ export function TaskDetail({ taskId }: { taskId: string }) {
               type='button'
               variant='destructive'
               size='sm'
-              onClick={() => setDeleteOpen(true)}
+              onClick={() => setDeleteTarget(task)}
             >
               <Trash2 className='size-3.5' aria-hidden='true' />
               Delete task
@@ -429,7 +439,6 @@ export function TaskDetail({ taskId }: { taskId: string }) {
       </Main>
 
       <TasksMutateDrawer
-        key={`detail-edit-${task.id}-${task.status}-${task.priority}`}
         open={editOpen}
         onOpenChange={setEditOpen}
         currentRow={task}
@@ -441,13 +450,15 @@ export function TaskDetail({ taskId }: { taskId: string }) {
       <ConfirmDialog
         destructive
         agentConfirm={`Deletes task ${task.id} permanently`}
-        open={deleteOpen}
-        onOpenChange={setDeleteOpen}
+        open={Boolean(currentTask && deleteTarget)}
+        onOpenChange={(open) => setDeleteTarget(open ? task : undefined)}
         handleConfirm={() => {
           deleteTask(task.id)
-          setDeleteOpen(false)
           toast.success(`Deleted ${task.id}`)
-          void navigate({ to: '/tasks' })
+        }}
+        onOpenChangeComplete={(open) => {
+          if (open || currentTask) return
+          void navigate({ to: '/tasks', search: true, replace: true })
         }}
         className='max-w-md'
         title={`Delete ${task.id}?`}

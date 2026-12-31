@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { format } from 'date-fns'
 import { useForm } from 'react-hook-form'
 import { todayDate } from '@ui-sdk/react/date'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -65,7 +66,7 @@ export function AccountForm() {
   })
 
   function onSubmit(data: AccountFormValues) {
-    showSubmittedData(data)
+    showSubmittedData({ ...data, dob: format(data.dob, 'yyyy-MM-dd') })
   }
 
   return (

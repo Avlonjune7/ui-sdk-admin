@@ -1,12 +1,10 @@
 import { useEffect, useState } from 'react'
-import { getRouteApi } from '@tanstack/react-router'
 import {
   type ColumnVisibilityState,
   flexRender,
   useTable,
 } from '@tanstack/react-table'
 import { cn } from '@/lib/utils'
-import { useTableUrlState } from '@/hooks/use-table-url-state'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
@@ -25,10 +23,9 @@ import {
 import { EmptyState } from '@/components/empty-state'
 import { priorities, statuses } from '../data/data'
 import { type Task } from '../data/schema'
+import { useTasksUrlState } from '../task-search'
 import { DataTableBulkActions } from './data-table-bulk-actions'
 import { tasksColumns as columns } from './tasks-columns'
-
-const route = getRouteApi('/_authenticated/tasks/')
 
 type DataTableProps = {
   data: Task[]
@@ -41,7 +38,6 @@ export function TasksTable({ data, isLoading = false }: DataTableProps) {
   const [columnVisibility, setColumnVisibility] =
     useState<ColumnVisibilityState>({})
 
-  // Synced with URL states (updated to match route search schema defaults)
   const {
     globalFilter,
     onGlobalFilterChange,
@@ -51,21 +47,14 @@ export function TasksTable({ data, isLoading = false }: DataTableProps) {
     onPaginationChange,
     sorting,
     onSortingChange,
+    resetFilters,
     ensurePageInRange,
-  } = useTableUrlState({
-    search: route.useSearch(),
-    navigate: route.useNavigate(),
-    pagination: { defaultPage: 1, defaultPageSize: 10 },
-    globalFilter: { enabled: true, key: 'filter' },
-    columnFilters: [
-      { columnId: 'status', searchKey: 'status', type: 'array' },
-      { columnId: 'priority', searchKey: 'priority', type: 'array' },
-    ],
-  })
+  } = useTasksUrlState()
 
   const table = useTable({
     features: dataTableFeatures,
     data,
+    getRowId: (task) => task.id,
     columns,
     state: {
       sorting,
@@ -98,8 +87,8 @@ export function TasksTable({ data, isLoading = false }: DataTableProps) {
 
   const pageCount = table.getPageCount()
   useEffect(() => {
-    ensurePageInRange(pageCount)
-  }, [pageCount, ensurePageInRange])
+    if (!isLoading) ensurePageInRange(pageCount)
+  }, [isLoading, pageCount, ensurePageInRange])
 
   return (
     <div
@@ -110,6 +99,7 @@ export function TasksTable({ data, isLoading = false }: DataTableProps) {
     >
       <DataTableToolbar
         table={table}
+        onResetFilters={resetFilters}
         searchPlaceholder='Filter by title or ID...'
         filters={[
           {
@@ -198,10 +188,7 @@ export function TasksTable({ data, isLoading = false }: DataTableProps) {
                         <Button
                           variant='outline'
                           size='sm'
-                          onClick={() => {
-                            table.resetColumnFilters()
-                            table.setGlobalFilter('')
-                          }}
+                          onClick={resetFilters}
                         >
                           Reset filters
                         </Button>

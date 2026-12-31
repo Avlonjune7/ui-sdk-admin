@@ -63,6 +63,7 @@ function SidebarProvider({
   className,
   style,
   children,
+  ref,
   ...props
 }: React.ComponentProps<'div'> & {
   defaultOpen?: boolean
@@ -71,12 +72,19 @@ function SidebarProvider({
 }) {
   const isMobile = useIsMobile()
   const [openMobile, setOpenMobile] = React.useState(false)
+  const wrapperRef = React.useRef<HTMLDivElement>(null)
+  React.useImperativeHandle(ref, () => wrapperRef.current!, [])
+  const previousFocus = React.useRef<Element | null>(null)
 
   const [_open, _setOpen] = React.useState(defaultOpen)
   const open = openProp ?? _open
   const setOpen = React.useCallback(
     (value: boolean | ((value: boolean) => boolean)) => {
       const openState = typeof value === 'function' ? value(open) : value
+      const focused = document.activeElement
+      previousFocus.current = wrapperRef.current?.contains(focused)
+        ? focused
+        : null
       if (setOpenProp) {
         setOpenProp(openState)
       } else {
@@ -87,6 +95,16 @@ function SidebarProvider({
     },
     [setOpenProp, open]
   )
+
+  React.useLayoutEffect(() => {
+    // Full layout swaps the sidebar and header triggers, even on a shortcut.
+    const focused = previousFocus.current
+    previousFocus.current = null
+    if (!focused || (focused.isConnected && !focused.closest('[inert]'))) return
+    wrapperRef.current
+      ?.querySelector<HTMLElement>('[data-sidebar="trigger"]:not([inert] *)')
+      ?.focus({ preventScroll: true })
+  }, [open])
 
   const toggleSidebar = React.useCallback(() => {
     return isMobile ? setOpenMobile((open) => !open) : setOpen((open) => !open)
@@ -112,6 +130,7 @@ function SidebarProvider({
   return (
     <SidebarContext.Provider value={contextValue}>
       <div
+        ref={wrapperRef}
         data-slot='sidebar-wrapper'
         style={
           {
@@ -137,14 +156,17 @@ function Sidebar({
   variant = 'sidebar',
   collapsible = 'offcanvas',
   className,
+  rail,
   children,
   ...props
 }: React.ComponentProps<'div'> & {
   side?: 'left' | 'right'
   variant?: 'sidebar' | 'floating' | 'inset'
   collapsible?: 'offcanvas' | 'icon' | 'none'
+  rail?: React.ReactNode
 }) {
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
+  const offscreen = state === 'collapsed' && collapsible === 'offcanvas'
 
   if (collapsible === 'none') {
     return (
@@ -222,12 +244,15 @@ function Sidebar({
         {...props}
       >
         <div
+          inert={offscreen}
+          data-agent-hidden={offscreen || undefined}
           data-sidebar='sidebar'
           data-slot='sidebar-inner'
           className='flex h-full w-full flex-col bg-sidebar group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:border-sidebar-border group-data-[variant=floating]:shadow-floating'
         >
           {children}
         </div>
+        {rail}
       </div>
     </div>
   )

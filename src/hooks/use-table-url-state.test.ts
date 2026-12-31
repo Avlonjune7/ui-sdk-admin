@@ -281,6 +281,57 @@ describe('useTableUrlState', () => {
     })
   })
 
+  it('resets only configured filters and the page in one history entry', async () => {
+    const navigate = vi.fn() as Mock<NavigateFn>
+    const search = {
+      p: 3,
+      q: 'bug',
+      states: ['todo'],
+      sortBy: 'title',
+      pageSize: 20,
+    }
+    const { result, act } = await renderHook(() =>
+      useTableUrlState({
+        search,
+        navigate,
+        pagination: { pageKey: 'p' },
+        globalFilter: { key: 'q' },
+        columnFilters: [
+          { columnId: 'status', searchKey: 'states', type: 'array' },
+        ],
+      })
+    )
+
+    await act(() => result.current.resetFilters())
+    expect(result.current.globalFilter).toBe('')
+    expect(result.current.columnFilters).toEqual([])
+    expect(navigate).toHaveBeenCalledTimes(1)
+    expect(applyLastSearchFn(navigate, search)).toEqual({
+      p: undefined,
+      q: undefined,
+      states: undefined,
+      sortBy: 'title',
+      pageSize: 20,
+    })
+  })
+
+  it('never writes page zero or repeatedly corrects an empty page', async () => {
+    const navigate = vi.fn() as Mock<NavigateFn>
+    const { result, act, rerender } = await renderHook(
+      (search: Record<string, unknown> = {}) =>
+        useTableUrlState({ search, navigate }),
+      { initialProps: { page: 9 } as Record<string, unknown> }
+    )
+    await act(() => result.current.ensurePageInRange(0, { resetTo: 'last' }))
+    expect(lastNavigateOpts(navigate)?.replace).toBe(true)
+    expect(applyLastSearchFn(navigate, { page: 9 })).toMatchObject({
+      page: undefined,
+    })
+    await rerender({})
+    await act(() => result.current.ensurePageInRange(0))
+    expect(navigate).toHaveBeenCalledTimes(1)
+  })
+
   it('ensurePageInRange navigates with replace when current page exceeds pageCount', async () => {
     const navigate = vi.fn() as Mock<NavigateFn>
     const { result, act } = await renderHook(() =>

@@ -7,6 +7,7 @@ import {
   Outlet,
   RouterProvider,
 } from '@tanstack/react-router'
+import '@/styles/index.css'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { userEvent } from 'vitest/browser'
@@ -14,6 +15,7 @@ import { Toaster } from '@/components/ui/toast'
 import { useTasksStore } from './data/tasks-store'
 import { TaskDetail } from './detail/task-detail'
 import { Tasks } from './index'
+import { taskSearchSchema } from './task-search'
 
 vi.mock('@/components/layout/header', () => ({
   Header: ({ children }: { children: React.ReactNode }) => (
@@ -46,31 +48,14 @@ function buildTasksRouter(initialEntry: string) {
   const tasksIndexRoute = createRoute({
     getParentRoute: () => authRoute,
     path: '/tasks/',
-    validateSearch: (search: Record<string, unknown>) => ({
-      view:
-        search.view === 'board' || search.view === 'table'
-          ? search.view
-          : undefined,
-      filter: typeof search.filter === 'string' ? search.filter : undefined,
-      page: typeof search.page === 'number' ? search.page : undefined,
-      pageSize:
-        typeof search.pageSize === 'number' ? search.pageSize : undefined,
-      status: Array.isArray(search.status)
-        ? (search.status as string[])
-        : undefined,
-      priority: Array.isArray(search.priority)
-        ? (search.priority as string[])
-        : undefined,
-    }),
+    validateSearch: taskSearchSchema,
     component: Tasks,
   })
   const taskDetailRoute = createRoute({
     getParentRoute: () => authRoute,
     path: '/tasks/$taskId',
-    component: function DetailWrapper() {
-      const { taskId } = taskDetailRoute.useParams()
-      return <TaskDetail taskId={taskId} />
-    },
+    validateSearch: taskSearchSchema,
+    component: TaskDetail,
   })
 
   const routeTree = rootRoute.addChildren([
@@ -116,8 +101,105 @@ describe('Tasks Kanban & Detail views', () => {
     ).toBe('done')
   })
 
-  it('renders TaskDetail Breadcrumb, advances workflow Stepper, appends Timeline note, and enforces data-agent-confirm on delete', async () => {
+  it('returns focus after cancelling a column draft and starts the next dialog clean', async () => {
+    const router = buildTasksRouter('/tasks?view=board&filter=TASK-1001')
+    const screen = await render(<RouterProvider router={router} />)
+    const add = screen.getByRole('button', { name: 'Add task to Todo' })
+    const status = screen.getByRole('combobox', { name: 'Status' })
+    const title = screen.getByRole('textbox', { name: 'Title' })
+    await userEvent.click(add)
+    await expect.element(status).toHaveTextContent('Todo')
+    await userEvent.fill(title, 'Unsaved column draft')
+    await userEvent.keyboard('{Escape}')
+    await expect.element(add).toHaveFocus()
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Create', exact: true })
+    )
+    await expect.element(status).toHaveTextContent('Select dropdown')
+    await expect.element(title).toHaveValue('')
+  })
+
+  it('uses one history entry while typing on the board and resets only filters and page', async () => {
+    const router = buildTasksRouter(
+      '/tasks?view=board&page=2&pageSize=20&sortBy=title&sortOrder=asc&status=%5B%22todo%22%5D'
+    )
+    const screen = await render(<RouterProvider router={router} />)
+    const input = screen.getByRole('textbox', { name: 'Filter board tasks' })
+    const initialLength = router.history.length
+    await userEvent.fill(input, 'TASK')
+    await userEvent.fill(input, '  TASK-99999 ')
+    await expect.element(input).toHaveValue('  TASK-99999 ')
+    expect(router.history.length).toBe(initialLength + 1)
+    const view = {
+      view: 'board',
+      pageSize: 20,
+      sortBy: 'title',
+      sortOrder: 'asc',
+    }
+    expect(router.state.location.search).toEqual({
+      ...view,
+      status: ['todo'],
+      filter: 'TASK-99999',
+    })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Reset filters' }))
+    expect(router.state.location.search).toEqual(view)
+    await expect.element(input).toHaveValue('')
+    router.history.back()
+    await expect.element(input).toHaveValue('TASK-99999')
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Reset', exact: true })
+    )
+    expect(router.state.location.search).toEqual(view)
+    await userEvent.click(screen.getByRole('radio', { name: 'Table' }))
+    expect(router.state.location.search).toEqual({
+      pageSize: 20,
+      sortBy: 'title',
+      sortOrder: 'asc',
+    })
+    await expect
+      .element(screen.getByRole('combobox', { name: 'Rows per page' }))
+      .toHaveTextContent('20')
+  })
+
+  it.each([
+    '/tasks?page=2&pageSize=20&sortBy=title&sortOrder=desc',
+    '/tasks?view=board&filter=TASK-1001&priority=%5B%22high%22%5D',
+  ])(
+    'keeps list state on detail and breadcrumb links from %s',
+    async (entry) => {
+      const router = buildTasksRouter(entry)
+      const screen = await render(<RouterProvider router={router} />)
+      const link = screen.getByRole('link', { name: /^TASK-\d+$/ }).first()
+      await expect.element(link).toBeVisible()
+      const search = router.state.location.search
+      await userEvent.click(link)
+      const breadcrumb = screen.getByRole('link', { name: 'Tasks' })
+      await expect.element(breadcrumb).toBeVisible()
+      expect(router.state.location.search).toEqual(search)
+      await userEvent.click(breadcrumb)
+      await expect.element(link).toBeVisible()
+      expect(router.state.location.search).toEqual(search)
+    }
+  )
+
+  it('discards an unsaved note when a different task is opened', async () => {
     const router = buildTasksRouter('/tasks/TASK-1001')
+    const screen = await render(<RouterProvider router={router} />)
+    const note = screen.getByRole('textbox', { name: 'Activity update note' })
+    await userEvent.fill(note, 'Draft for 1001')
+    await router.navigate({
+      to: '/tasks/$taskId',
+      params: { taskId: 'TASK-1002' },
+    })
+    await expect.element(screen.getByText('TASK-1002').first()).toBeVisible()
+    await expect.element(note).toHaveValue('')
+  })
+
+  it('renders TaskDetail Breadcrumb, advances workflow Stepper, appends Timeline note, and enforces data-agent-confirm on delete', async () => {
+    const router = buildTasksRouter(
+      '/tasks/TASK-1001?view=board&filter=TASK-1001'
+    )
     const screen = await render(<RouterProvider router={router} />)
 
     await expect
@@ -168,5 +250,12 @@ describe('Tasks Kanban & Detail views', () => {
     expect(
       useTasksStore.getState().tasks.some((t) => t.id === 'TASK-1001')
     ).toBe(false)
+    await expect
+      .element(screen.getByRole('textbox', { name: 'Filter board tasks' }))
+      .toHaveValue('TASK-1001')
+    expect(router.state.location.search).toEqual({
+      view: 'board',
+      filter: 'TASK-1001',
+    })
   })
 })

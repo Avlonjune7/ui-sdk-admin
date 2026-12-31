@@ -8,6 +8,7 @@ import { DataTableViewOptions } from './view-options'
 
 type DataTableToolbarProps<TData extends RowData> = {
   table: ReactTable<DataTableFeatures, TData>
+  onResetFilters?: () => void
   searchPlaceholder?: string
   searchKey?: string
   filters?: {
@@ -26,6 +27,10 @@ const hasText = (value: unknown) =>
 
 export function DataTableToolbar<TData extends RowData>({
   table,
+  onResetFilters = () => {
+    table.resetColumnFilters()
+    table.setGlobalFilter('')
+  },
   searchPlaceholder = 'Filter...',
   searchKey,
   filters = [],
@@ -77,10 +82,7 @@ export function DataTableToolbar<TData extends RowData>({
         {isFiltered && (
           <Button
             variant='ghost'
-            onClick={() => {
-              table.resetColumnFilters()
-              table.setGlobalFilter('')
-            }}
+            onClick={onResetFilters}
             className='h-8 px-2 lg:px-3'
           >
             Reset

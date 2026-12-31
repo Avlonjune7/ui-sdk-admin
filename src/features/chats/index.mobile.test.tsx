@@ -1,19 +1,19 @@
+import { createAgent } from '@ui-sdk/react/agent'
 import '@/styles/index.css'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { page, userEvent } from 'vitest/browser'
 import { Chats } from './index'
 
+const agent = createAgent()
+
 vi.mock('@/components/layout/header', () => ({
   Header: ({ children }: { children: React.ReactNode }) => (
     <header>{children}</header>
   ),
 }))
-vi.mock('@/components/search', () => ({ Search: () => null }))
-vi.mock('@/components/theme-switch', () => ({ ThemeSwitch: () => null }))
-vi.mock('@/components/config-drawer', () => ({ ConfigDrawer: () => null }))
-vi.mock('@/components/profile-dropdown', () => ({
-  ProfileDropdown: () => null,
+vi.mock('@/components/layout/header-actions', () => ({
+  HeaderActions: () => null,
 }))
 
 afterEach(async () => {
@@ -21,6 +21,43 @@ afterEach(async () => {
 })
 
 describe('Chats focus order', () => {
+  it('keeps the mobile composer focused across consecutive messages', async () => {
+    await page.viewport(375, 812)
+    const screen = await render(<Chats />)
+    await screen.getByRole('button', { name: /Alex John/ }).click()
+    const input = screen.getByRole('textbox', { name: 'Chat Text Box' })
+    const history = screen.getByRole('region', { name: 'Conversation history' })
+    await input.click()
+    for (const message of ['first note', 'second note']) {
+      await userEvent.keyboard(message + '{Enter}')
+      await expect.element(input).toHaveValue('')
+      await expect.element(input).toHaveFocus()
+      expect(history.element().textContent).toContain(message)
+    }
+  })
+
+  it('clears an empty search and returns focus to the chat filter', async () => {
+    await page.viewport(375, 812)
+    const screen = await render(<Chats />)
+    const search = screen.getByPlaceholder('Search chat...')
+    await userEvent.fill(search, 'no matching chat')
+    await expect.element(screen.getByText('No chats found.')).toBeVisible()
+    const labels = agent
+      .snapshot()
+      .filter((entry) => !entry.offPage)
+      .map((entry) => entry.label)
+    expect(labels).toEqual(expect.arrayContaining(['Search', 'Clear search']))
+    const result = await agent.act({
+      steps: [{ ref: 'Clear search', action: 'press' }],
+    })
+    expect(result.ok, result.error?.message).toBe(true)
+    await expect.element(search).toHaveValue('')
+    await expect.element(search).toHaveFocus()
+    await expect
+      .element(screen.getByRole('button', { name: /Alex John/ }))
+      .toBeVisible()
+  })
+
   it('on mobile, hides the list and moves focus to Back and back again', async () => {
     await page.viewport(375, 812)
     const screen = await render(<Chats />)

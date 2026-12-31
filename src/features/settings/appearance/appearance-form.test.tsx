@@ -227,7 +227,7 @@ describe('AppearanceForm', () => {
     await expect.element(darkItem).toHaveAttribute('aria-checked', 'false')
   })
 
-  it('syncs checked theme radio when header ThemeSwitch changes theme externally', async () => {
+  it('syncs an external theme change without losing the unsaved font', async () => {
     mockSystemTheme('light')
     setCookie(THEME_COOKIE, 'light')
     const screen = await renderAppearanceForm({ withThemeSwitch: true })
@@ -236,11 +236,23 @@ describe('AppearanceForm', () => {
       .element(screen.getByRole('radio', { name: 'Light' }))
       .toBeChecked()
 
+    const font = screen.getByRole('combobox', { name: 'Font' })
+    await userEvent.click(font)
+    await userEvent.click(
+      screen.getByRole('option', { name: fontOptions.manrope.label })
+    )
     await userEvent.click(screen.getByRole('button', { name: 'Toggle theme' }))
     await userEvent.click(screen.getByRole('menuitemradio', { name: 'Dark' }))
 
     await expect
       .element(screen.getByRole('radio', { name: 'Dark' }))
       .toBeChecked()
+    await expect.element(font).toHaveTextContent(fontOptions.manrope.label)
+    expect(getCookie(FONT_COOKIE)).toBeUndefined()
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Update preferences' })
+    )
+    expect(getCookie(FONT_COOKIE)).toBe('manrope')
+    expect(getCookie(THEME_COOKIE)).toBe('dark')
   })
 })

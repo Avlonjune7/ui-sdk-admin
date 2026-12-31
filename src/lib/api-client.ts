@@ -83,10 +83,10 @@ export function getErrorStatus(error: unknown): number | undefined {
 }
 
 function buildUrl(
+  base: string,
   path: string,
   params?: Record<string, QueryParamValue>
 ): string {
-  const base = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '')
   const normalizedPath = /^https?:\/\//i.test(path)
     ? path
     : `${base}${path.startsWith('/') ? path : `/${path}`}`
@@ -107,7 +107,9 @@ function buildUrl(
 
   const qs = searchParams.toString()
   if (!qs) return normalizedPath
-  return `${normalizedPath}${normalizedPath.includes('?') ? '&' : '?'}${qs}`
+  const [target] = normalizedPath.split('#', 1)
+  const hash = normalizedPath.slice(target.length)
+  return `${target}${target.includes('?') ? '&' : '?'}${qs}${hash}`
 }
 
 function isRawBody(body: unknown): body is BodyInit {
@@ -126,16 +128,23 @@ async function request<T>(
   options: ApiRequestOptions = {}
 ): Promise<T> {
   const { body, headers: initHeaders, params, token, ...rest } = options
+  const base = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '')
+  const url = buildUrl(base, path, params)
   const headers = new Headers(initHeaders)
 
   if (!headers.has('Accept')) {
     headers.set('Accept', 'application/json')
   }
 
-  const resolvedToken =
-    token === undefined ? useAuthStore.getState().auth.accessToken : token
-  if (resolvedToken && !headers.has('Authorization')) {
-    headers.set('Authorization', `Bearer ${resolvedToken}`)
+  if (token === null) {
+    headers.delete('Authorization')
+  } else if (!headers.has('Authorization')) {
+    // Only the configured API origin can inherit the session credential.
+    const apiOrigin = new URL(base, window.location.origin).origin
+    const isApi = new URL(url, document.baseURI).origin === apiOrigin
+    const bearer =
+      token ?? (isApi ? useAuthStore.getState().auth.accessToken : undefined)
+    if (bearer) headers.set('Authorization', `Bearer ${bearer}`)
   }
 
   let serializedBody: BodyInit | undefined
@@ -150,7 +159,7 @@ async function request<T>(
     }
   }
 
-  const response = await fetch(buildUrl(path, params), {
+  const response = await fetch(url, {
     ...rest,
     headers,
     body: serializedBody,

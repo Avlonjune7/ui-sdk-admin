@@ -111,6 +111,7 @@ type UseTableUrlStateReturn = {
   sorting: SortingState
   onSortingChange: OnChangeFn<SortingState>
   // Helpers
+  resetFilters: () => void
   ensurePageInRange: (
     pageCount: number,
     opts?: { resetTo?: 'first' | 'last' }
@@ -270,18 +271,35 @@ export function useTableUrlState(
     })
   }
 
+  // Clear text and facets in one navigation so Back restores the whole filter.
+  const resetFilters = () => {
+    const patch: SearchRecord = { [pageKey]: undefined }
+    if (globalFilterEnabled) {
+      setGlobalFilter('')
+      patch[globalFilterKey] = undefined
+    }
+    setColumnFilters([])
+    for (const { searchKey } of columnFiltersCfg) patch[searchKey] = undefined
+    navigate({ search: (prev) => ({ ...prev, ...patch }) })
+  }
+
   const ensurePageInRange = (
     pageCount: number,
     opts: { resetTo?: 'first' | 'last' } = { resetTo: 'first' }
   ) => {
-    const currentPage = (search as SearchRecord)[pageKey]
-    const pageNum = typeof currentPage === 'number' ? currentPage : defaultPage
-    if (pageCount > 0 && pageNum > pageCount) {
+    const currentPage = search[pageKey]
+    // An empty result has no last page. A negative count means "unknown".
+    if (
+      pageCount >= 0 &&
+      typeof currentPage === 'number' &&
+      currentPage > pageCount
+    ) {
       navigate({
         replace: true,
         search: (prev) => ({
           ...(prev as SearchRecord),
-          [pageKey]: opts.resetTo === 'last' ? pageCount : undefined,
+          [pageKey]:
+            opts.resetTo === 'last' && pageCount > 0 ? pageCount : undefined,
         }),
       })
     }
@@ -337,6 +355,7 @@ export function useTableUrlState(
     onPaginationChange,
     sorting,
     onSortingChange,
+    resetFilters,
     ensurePageInRange,
   }
 }

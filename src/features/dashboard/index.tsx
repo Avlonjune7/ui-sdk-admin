@@ -87,6 +87,8 @@ export function Dashboard() {
               <SegmentedControlItem value='12m'>12M</SegmentedControlItem>
             </SegmentedControl>
             <DateRangePicker
+              anchorDate={new Date(2026, 9, 31)}
+              min='2020-01-01'
               value={dateRange}
               onChange={(nextRange) => {
                 setDateRange(nextRange)

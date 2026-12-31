@@ -401,6 +401,30 @@ describe('TasksTable', () => {
   })
 
   describe('pagination', () => {
+    it('keeps the requested page while loading and removes only the page when results are empty', async () => {
+      router.setSearch({ page: 9, pageSize: 20, filter: 'no match' })
+      const screen = await render(
+        <TasksProvider>
+          <TasksTable data={[]} isLoading />
+        </TasksProvider>
+      )
+      expect(router.getSearch().page).toBe(9)
+
+      await screen.rerender(
+        <TasksProvider>
+          <TasksTable data={TASKS} />
+        </TasksProvider>
+      )
+      await expect.element(page.getByText('No results.')).toBeVisible()
+      expect(router.getSearch()).toEqual({ pageSize: 20, filter: 'no match' })
+      await expect
+        .element(page.getByText(/Page \d+ of 0/).first())
+        .not.toBeInTheDocument()
+      await expect
+        .element(page.getByRole('button', { name: 'Go to next page' }))
+        .not.toBeInTheDocument()
+    })
+
     it('reads the page from the URL and moves between pages', async () => {
       router.setSearch({ page: 2 })
       const { container } = await renderTable(buildTasks(25))
@@ -478,6 +502,33 @@ describe('TasksTable', () => {
   })
 
   describe('row selection', () => {
+    it('keeps selection on the same task across inserts and removals', async () => {
+      const screen = await renderTable()
+      const selected = page.getByRole('checkbox', {
+        name: 'Select row TASK-1002',
+      })
+      await userEvent.click(selected)
+
+      const setRows = (data: Task[]) =>
+        screen.rerender(
+          <TasksProvider>
+            <TasksTable data={data} />
+          </TasksProvider>
+        )
+      await setRows([...buildTasks(1), ...TASKS])
+      await expect.element(selected).toBeChecked()
+      await expect
+        .element(page.getByRole('checkbox', { name: 'Select row TASK-1001' }))
+        .not.toBeChecked()
+      await setRows(TASKS.slice(1))
+      await expect.element(selected).toBeChecked()
+      await setRows(TASKS.slice(2))
+      await expect.element(page.getByRole('toolbar')).not.toBeInTheDocument()
+      await expect
+        .element(page.getByRole('checkbox', { name: 'Select row TASK-1003' }))
+        .not.toBeChecked()
+    })
+
     it('shows the bulk actions for the selected rows', async () => {
       await renderTable()
       const rowCheckboxes = page.getByRole('checkbox', { name: /^Select row / })

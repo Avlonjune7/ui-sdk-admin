@@ -112,7 +112,11 @@ export function hasRole(
   return roles.some((role) => user.role.includes(role))
 }
 
+// A stale user cookie alone must not grant roles after the token is cleared.
+export function useSessionUser(): AuthUser | null {
+  return useAuthStore(({ auth }) => (auth.accessToken ? auth.user : null))
+}
+
 export function useHasRole(roles?: readonly string[]): boolean {
-  const user = useAuthStore((state) => state.auth.user)
-  return hasRole(user, roles)
+  return hasRole(useSessionUser(), roles)
 }

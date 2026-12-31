@@ -29,10 +29,11 @@ type CreateTaskInput = {
 
 type TasksStoreState = {
   tasks: Task[]
+  nextTaskNumber: number
   activities: Record<string, TaskActivity[]>
   subtasks: Record<string, TaskSubtask[]>
   createTask: (input: CreateTaskInput) => Task
-  updateTask: (id: string, patch: Partial<Task>) => void
+  updateTask: (id: string, patch: Partial<Omit<Task, 'id'>>) => void
   deleteTask: (id: string) => void
   toggleSubtask: (taskId: string, subtaskId: string) => void
   addActivityNote: (taskId: string, note: string, author?: string) => void
@@ -97,19 +98,24 @@ function buildDefaultActivities(task: Task): TaskActivity[] {
   ]
 }
 
-export const useTasksStore = create<TasksStoreState>()((set, get) => ({
+const initialData = {
   tasks: initialTasks,
+  nextTaskNumber:
+    Math.max(
+      0,
+      ...initialTasks.map(({ id }) => Number(id.slice('TASK-'.length)))
+    ) + 1,
   activities: {},
   subtasks: {},
+}
+
+export const useTasksStore = create<TasksStoreState>()((set, get) => ({
+  ...initialData,
   createTask: (input) => {
-    const existing = get().tasks
-    const maxNumeric = existing.reduce((max, item) => {
-      const num = Number(item.id.replace(/\D+/g, ''))
-      return Number.isFinite(num) && num > max ? num : max
-    }, 1060)
+    const { nextTaskNumber } = get()
     const now = new Date()
     const created: Task = {
-      id: `TASK-${maxNumeric + 1}`,
+      id: `TASK-${nextTaskNumber}`,
       title: input.title,
       status: input.status,
       label: input.label,
@@ -124,6 +130,7 @@ export const useTasksStore = create<TasksStoreState>()((set, get) => ({
     }
     set((state) => ({
       tasks: [created, ...state.tasks],
+      nextTaskNumber: nextTaskNumber + 1,
     }))
     return created
   },
@@ -131,7 +138,7 @@ export const useTasksStore = create<TasksStoreState>()((set, get) => ({
     set((state) => {
       const prevTask = state.tasks.find((t) => t.id === id)
       const nextTasks = state.tasks.map((task) =>
-        task.id === id ? { ...task, ...patch, updatedAt: new Date() } : task
+        task.id === id ? { ...task, ...patch, id, updatedAt: new Date() } : task
       )
       if (!prevTask || !patch.status || patch.status === prevTask.status) {
         return { tasks: nextTasks }
@@ -158,9 +165,15 @@ export const useTasksStore = create<TasksStoreState>()((set, get) => ({
       }
     }),
   deleteTask: (id) =>
-    set((state) => ({
-      tasks: state.tasks.filter((task) => task.id !== id),
-    })),
+    set((state) => {
+      const { [id]: _activities, ...activities } = state.activities
+      const { [id]: _subtasks, ...subtasks } = state.subtasks
+      return {
+        tasks: state.tasks.filter((task) => task.id !== id),
+        activities,
+        subtasks,
+      }
+    }),
   toggleSubtask: (taskId, subtaskId) =>
     set((state) => {
       const task = state.tasks.find((item) => item.id === taskId)
@@ -193,12 +206,7 @@ export const useTasksStore = create<TasksStoreState>()((set, get) => ({
         activities: { ...state.activities, [taskId]: next },
       }
     }),
-  resetTasks: () =>
-    set({
-      tasks: initialTasks,
-      activities: {},
-      subtasks: {},
-    }),
+  resetTasks: () => set(initialData),
 }))
 
 export function getTaskSubtasks(

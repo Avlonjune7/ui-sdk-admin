@@ -66,6 +66,21 @@ describe('TasksMutateDrawer', () => {
     await expect.element(priorityRadio).toBeChecked()
   })
 
+  it('retains drafts across row refreshes but resets when the task changes', async () => {
+    const edit = (task: Task) => (
+      <TasksMutateDrawer open onOpenChange={vi.fn()} currentRow={task} />
+    )
+    const screen = await render(edit(MOCK_TASK))
+    const title = screen.getByRole('textbox', { name: 'Title' })
+    await userEvent.fill(title, 'Unsaved edits')
+    await screen.rerender(edit({ ...MOCK_TASK }))
+    await expect.element(title).toHaveValue('Unsaved edits')
+    await screen.rerender(
+      edit({ ...MOCK_TASK, id: 'task-2', title: 'Other task' })
+    )
+    await expect.element(title).toHaveValue('Other task')
+  })
+
   it('shows validation messages when submitting an empty form', async () => {
     const { getByRole, getByText } = await render(
       <TasksMutateDrawer open onOpenChange={vi.fn()} />
@@ -135,7 +150,7 @@ describe('TasksMutateDrawer', () => {
     expect(onOpenChange).toHaveBeenCalledWith(false)
   })
 
-  it('resets entered values when the sheet is closed and reopened', async () => {
+  it('resets entered values when the dialog is closed and reopened', async () => {
     function Harness() {
       const [open, setOpen] = useState(true)
       return (
@@ -183,7 +198,56 @@ describe('TasksMutateDrawer', () => {
     await expect.element(priorityRadio).not.toBeChecked()
   })
 
+  it('reopens the same row with the last saved title and label, preserving both during the next save', async () => {
+    const saved = vi.fn()
+    function Harness() {
+      const [task, setTask] = useState<Task>(MOCK_TASK)
+      const [open, setOpen] = useState(true)
+      return (
+        <>
+          <button type='button' onClick={() => setOpen(true)}>
+            Reopen
+          </button>
+          <TasksMutateDrawer
+            currentRow={task}
+            open={open}
+            onOpenChange={setOpen}
+            onSave={(changes) => {
+              setTask({ ...task, ...changes })
+              saved(changes)
+            }}
+          />
+        </>
+      )
+    }
+
+    const screen = await render(<Harness />)
+    const title = screen.getByRole('textbox', { name: 'Title' })
+    const bug = screen.getByRole('radio', { name: 'Bug' })
+    const save = screen.getByRole('button', { name: 'Save changes' })
+    await userEvent.fill(title, '   ')
+    await userEvent.click(save)
+    await expect.element(screen.getByText('Title is required.')).toBeVisible()
+    expect(saved).not.toHaveBeenCalled()
+    await userEvent.fill(title, 'Updated task')
+    await userEvent.click(bug)
+    await userEvent.click(save)
+    await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Reopen' }))
+    await expect.element(title).toHaveValue('Updated task')
+    await expect.element(bug).toBeChecked()
+    await userEvent.click(screen.getByRole('radio', { name: 'High' }))
+    await userEvent.click(save)
+    expect(saved).toHaveBeenLastCalledWith({
+      title: 'Updated task',
+      status: MOCK_TASK.status,
+      label: 'bug',
+      priority: 'high',
+    })
+  })
+
   it('preselects and submits critical priority tasks without losing enum values', async () => {
+    const onSave = vi.fn()
     const criticalTask: Task = {
       id: 'TASK-9001',
       title: 'Production incident',
@@ -196,10 +260,18 @@ describe('TasksMutateDrawer', () => {
         open
         onOpenChange={vi.fn()}
         currentRow={criticalTask}
+        onSave={onSave}
       />
     )
 
     const criticalRadio = getByRole('radio', { name: /^Critical$/i })
     await expect.element(criticalRadio).toBeChecked()
+    await userEvent.click(getByRole('button', { name: 'Save changes' }))
+    expect(onSave).toHaveBeenCalledExactlyOnceWith({
+      title: criticalTask.title,
+      status: criticalTask.status,
+      label: criticalTask.label,
+      priority: criticalTask.priority,
+    })
   })
 })

@@ -95,28 +95,41 @@ const LEAF_SCOPES = new Set([
 ])
 
 export function SettingsApiKeys() {
-  const authUser = useAuthStore((s) => s.auth.user)
-  const requiredRoles = authUser
-    ? (['admin', 'superadmin'] as const)
-    : undefined
+  const { user, accessToken } = useAuthStore((s) => s.auth)
+  const anonymousDemo =
+    !accessToken && !user && import.meta.env.VITE_AUTH_REQUIRED !== 'true'
 
+  // Drop open dialogs and any revealed secret when the account loses access.
+  return (
+    <Can
+      roles={anonymousDemo ? undefined : ['admin', 'superadmin']}
+      fallback={<ApiKeys canManage={false} />}
+    >
+      <ApiKeys key={user?.accountNo ?? 'demo'} canManage />
+    </Can>
+  )
+}
+
+function ApiKeys({ canManage }: { canManage: boolean }) {
   const [keys, setKeys] = useState<ApiKeyRecord[]>(INITIAL_KEYS)
   const [createOpen, setCreateOpen] = useState(false)
   const [keyName, setKeyName] = useState('')
   const [expiration, setExpiration] = useState('90d')
   const [selectedScopes, setSelectedScopes] = useState<string[]>(['tasks:read'])
   const [revealedSecret, setRevealedSecret] = useState<{
+    id: string
     name: string
     token: string
   } | null>(null)
   const [revokeTarget, setRevokeTarget] = useState<ApiKeyRecord | null>(null)
+  const [revokeOpen, setRevokeOpen] = useState(false)
 
   const leafCheckedScopes = selectedScopes.filter((s) => LEAF_SCOPES.has(s))
 
   const handleCreateKey = (event: React.FormEvent) => {
     event.preventDefault()
     const trimmedName = keyName.trim()
-    if (!trimmedName || leafCheckedScopes.length === 0) return
+    if (!canManage || !trimmedName || leafCheckedScopes.length === 0) return
 
     const suffix = String(1000 + keys.length * 137).slice(-4)
     const fullSecret = `sk_live_ui_sdk_${suffix}e8b4d2a1`
@@ -134,7 +147,7 @@ export function SettingsApiKeys() {
     }
 
     setKeys((prev) => [record, ...prev])
-    setRevealedSecret({ name: trimmedName, token: fullSecret })
+    setRevealedSecret({ id: record.id, name: trimmedName, token: fullSecret })
     setCreateOpen(false)
     setKeyName('')
     setSelectedScopes(['tasks:read'])
@@ -200,10 +213,7 @@ export function SettingsApiKeys() {
                 <code className='font-mono text-xs'>/api/*</code> endpoints.
               </CardDescription>
             </div>
-            <Can
-              roles={requiredRoles}
-              fallback={<Badge variant='outline'>Admin role required</Badge>}
-            >
+            {canManage ? (
               <Button
                 type='button'
                 size='sm'
@@ -212,7 +222,9 @@ export function SettingsApiKeys() {
                 <Plus className='size-4' aria-hidden='true' />
                 Create API key
               </Button>
-            </Can>
+            ) : (
+              <Badge variant='outline'>Admin role required</Badge>
+            )}
           </CardHeader>
           <CardContent>
             {keys.length === 0 ? (
@@ -265,18 +277,21 @@ export function SettingsApiKeys() {
                           {item.lastUsed}
                         </TableCell>
                         <TableCell className='text-end'>
-                          <Can roles={requiredRoles}>
+                          {canManage && (
                             <Button
                               type='button'
                               variant='ghost'
                               size='icon'
                               className='size-8 text-destructive hover:text-destructive'
                               aria-label={`Revoke ${item.name}`}
-                              onClick={() => setRevokeTarget(item)}
+                              onClick={() => {
+                                setRevokeTarget(item)
+                                setRevokeOpen(true)
+                              }}
                             >
                               <Trash2 className='size-4' aria-hidden='true' />
                             </Button>
-                          </Can>
+                          )}
                         </TableCell>
                       </TableRow>
                     ))}
@@ -423,14 +438,17 @@ export function SettingsApiKeys() {
           <ConfirmDialog
             destructive
             agentConfirm={`Revokes API key ${revokeTarget.name} immediately`}
-            open={Boolean(revokeTarget)}
-            onOpenChange={(nextOpen) => {
-              if (!nextOpen) setRevokeTarget(null)
+            open={revokeOpen}
+            onOpenChange={setRevokeOpen}
+            onOpenChangeComplete={(nextOpen) => {
+              if (!nextOpen && !revokeOpen) setRevokeTarget(null)
             }}
             handleConfirm={() => {
               setKeys((prev) => prev.filter((k) => k.id !== revokeTarget.id))
+              if (revealedSecret?.id === revokeTarget.id)
+                setRevealedSecret(null)
               toast.success(`Revoked API key "${revokeTarget.name}"`)
-              setRevokeTarget(null)
+              setRevokeOpen(false)
             }}
             className='max-w-md'
             title={`Revoke "${revokeTarget.name}"?`}

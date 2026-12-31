@@ -34,7 +34,8 @@ type NavUserProps = {
 }
 
 export function NavUser({ user }: NavUserProps) {
-  const { isMobile } = useSidebar()
+  const { isMobile, setOpenMobile } = useSidebar()
+  const closeMobileSidebar = () => setOpenMobile(false)
   const [open, setOpen] = useDialogState()
   const authUser = useAuthStore((s) => s.auth.user)
   const displayName = authUser?.email.split('@')[0] || user.name
@@ -87,23 +88,40 @@ export function NavUser({ user }: NavUserProps) {
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuGroup>
-                <DropdownMenuItem render={<Link to='/settings/billing' />}>
+                <DropdownMenuItem
+                  render={
+                    <Link to='/settings/billing' onClick={closeMobileSidebar} />
+                  }
+                >
                   <Sparkles />
                   Upgrade to Pro
                 </DropdownMenuItem>
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuGroup>
-                <DropdownMenuItem render={<Link to='/settings/account' />}>
+                <DropdownMenuItem
+                  render={
+                    <Link to='/settings/account' onClick={closeMobileSidebar} />
+                  }
+                >
                   <BadgeCheck />
                   Account
                 </DropdownMenuItem>
-                <DropdownMenuItem render={<Link to='/settings/billing' />}>
+                <DropdownMenuItem
+                  render={
+                    <Link to='/settings/billing' onClick={closeMobileSidebar} />
+                  }
+                >
                   <CreditCard />
                   Billing
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  render={<Link to='/settings/notifications' />}
+                  render={
+                    <Link
+                      to='/settings/notifications'
+                      onClick={closeMobileSidebar}
+                    />
+                  }
                 >
                   <Bell />
                   Notifications

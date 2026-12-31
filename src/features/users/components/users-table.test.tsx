@@ -532,6 +532,19 @@ describe('UsersTable', () => {
   })
 
   describe('row selection', () => {
+    it('keeps selection on the same user after a row is removed', async () => {
+      const users = buildUsers(4)
+      const screen = await render(<Harness data={users} />)
+      const selected = page.getByRole('checkbox', { name: 'Select row bob2' })
+      await userEvent.click(selected)
+
+      await screen.rerender(<Harness data={users.slice(1)} />)
+      await expect.element(selected).toBeChecked()
+      await expect
+        .element(page.getByRole('checkbox', { name: 'Select row Alice' }))
+        .not.toBeChecked()
+    })
+
     it('shows the bulk actions for the selected rows', async () => {
       await render(<Harness data={buildUsers(5)} />)
       const rowCheckboxes = page.getByRole('checkbox', { name: /^Select row / })

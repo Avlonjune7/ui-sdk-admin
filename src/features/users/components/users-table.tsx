@@ -58,6 +58,7 @@ export function UsersTable({
     onPaginationChange,
     sorting,
     onSortingChange,
+    resetFilters,
     ensurePageInRange,
   } = useTableUrlState({
     search,
@@ -75,6 +76,7 @@ export function UsersTable({
   const table = useTable({
     features: dataTableFeatures,
     data,
+    getRowId: (user) => user.id,
     columns,
     state: {
       sorting,
@@ -96,9 +98,10 @@ export function UsersTable({
 
   const isFiltered = columnFilters.length > 0
 
+  const pageCount = table.getPageCount()
   useEffect(() => {
-    ensurePageInRange(table.getPageCount())
-  }, [table, ensurePageInRange])
+    if (!isLoading) ensurePageInRange(pageCount)
+  }, [isLoading, pageCount, ensurePageInRange])
 
   return (
     <div
@@ -109,6 +112,7 @@ export function UsersTable({
     >
       <DataTableToolbar
         table={table}
+        onResetFilters={resetFilters}
         searchPlaceholder='Filter users...'
         searchKey='username'
         filters={filters}
@@ -190,7 +194,7 @@ export function UsersTable({
                         <Button
                           variant='outline'
                           size='sm'
-                          onClick={() => table.resetColumnFilters()}
+                          onClick={resetFilters}
                         >
                           Reset filters
                         </Button>

@@ -66,8 +66,21 @@ describe('Dashboard', () => {
         .toBeVisible()
 
       await userEvent.click(screen.getByRole('button', { name: 'Export CSV' }))
-      expect(createObjectUrlSpy).toHaveBeenCalled()
-      expect(anchorClickSpy).toHaveBeenCalled()
+      expect(createObjectUrlSpy).toHaveBeenCalledOnce()
+      const [blob] = createObjectUrlSpy.mock.calls[0]
+      if (!(blob instanceof Blob)) throw new Error('Expected a CSV blob')
+      const [header, ...rows] = (await blob.text()).trim().split('\n')
+      expect(header).toBe('Period,Label,CurrentRevenue,PreviousRevenue')
+      expect(rows).toHaveLength(7)
+      expect(rows.every((row) => row.startsWith('7d,'))).toBe(true)
+      expect(
+        rows.reduce((sum, row) => sum + Number(row.split(',')[2]), 0)
+      ).toBe(46280)
+      expect(anchorClickSpy).toHaveBeenCalledOnce()
+      expect(anchorClickSpy.mock.contexts[0]).toHaveProperty(
+        'download',
+        'dashboard-7d.csv'
+      )
       await expect
         .element(screen.getByText('Exported last 7 days CSV'))
         .toBeVisible()

@@ -36,7 +36,6 @@ export function TasksDialogs() {
   return (
     <>
       <TasksMutateDrawer
-        key={`task-create-${defaultStatus ?? 'none'}`}
         open={open === 'create'}
         defaultStatus={defaultStatus}
         onSave={(data) => {

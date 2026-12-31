@@ -1,3 +1,5 @@
+import { Route as SignIn } from '@/routes/(auth)/sign-in'
+import { Route as SignIn2 } from '@/routes/(auth)/sign-in-2'
 import { describe, expect, it } from 'vitest'
 import { parseRedirectTarget, sanitizeRedirect } from './redirect'
 
@@ -21,6 +23,26 @@ describe('sanitizeRedirect', () => {
     expect(sanitizeRedirect(sameOrigin)).toBe('/tasks?status=in%20progress#top')
   })
 
+  it('normalizes paths before preserving query and hash', () => {
+    expect(sanitizeRedirect('/tasks/../users?page=2#table')).toBe(
+      '/users?page=2#table'
+    )
+  })
+
+  it.each([
+    '/tasks/..//users',
+    '/tasks/%2e%2e//users',
+    `${window.location.origin}//`,
+    `${window.location.origin}//tasks/TASK-1001`,
+    'https://',
+  ])(
+    'uses the root fallback when %s cannot resolve to a single-slash path',
+    (raw) => {
+      expect(sanitizeRedirect(raw)).toBe('/')
+      expect(parseRedirectTarget(raw)).toEqual({ to: '/' })
+    }
+  )
+
   it('rejects external origins, protocol-relative URLs, backslash bypasses, and dangerous schemes', () => {
     expect(sanitizeRedirect('https://evil.example/phish')).toBe('/')
     expect(sanitizeRedirect('http://evil.example/login')).toBe('/')
@@ -30,6 +52,22 @@ describe('sanitizeRedirect', () => {
     expect(sanitizeRedirect('data:text/html,<script>alert(1)</script>')).toBe(
       '/'
     )
+  })
+})
+
+describe('sign-in routes', () => {
+  it('drops non-string redirect params before either sign-in page renders', () => {
+    for (const route of [SignIn, SignIn2]) {
+      const schema = route.options.validateSearch
+      if (!schema || !('parse' in schema))
+        throw new Error('Missing sign-in schema')
+      expect(schema.parse({ redirect: ['/one', '/two'] })).toEqual({
+        redirect: undefined,
+      })
+      expect(schema.parse({ redirect: '/users' })).toEqual({
+        redirect: '/users',
+      })
+    }
   })
 })
 

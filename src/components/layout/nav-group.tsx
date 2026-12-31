@@ -1,7 +1,7 @@
 import { type ReactNode, useState } from 'react'
 import { Link, useLocation } from '@tanstack/react-router'
 import { ChevronRight } from 'lucide-react'
-import { useAuthStore } from '@/stores/auth-store'
+import { useSessionUser } from '@/stores/auth-store'
 import {
   Collapsible,
   CollapsibleContent,
@@ -38,7 +38,7 @@ import {
 
 export function NavGroup(group: NavGroupProps) {
   const { state, isMobile } = useSidebar()
-  const user = useAuthStore((s) => s.auth.user)
+  const user = useSessionUser()
   const href = useLocation({
     select: (location) => location.pathname + location.searchStr,
   })

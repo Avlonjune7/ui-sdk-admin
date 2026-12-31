@@ -1,10 +1,14 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { hasRole, useAuthStore } from '@/stores/auth-store'
 import { Can } from './can'
 
 describe('RBAC helpers and Can boundary', () => {
   beforeEach(() => {
+    useAuthStore.getState().auth.reset()
+  })
+
+  afterEach(() => {
     useAuthStore.getState().auth.reset()
   })
 
@@ -29,14 +33,15 @@ describe('RBAC helpers and Can boundary', () => {
       exp: 1_900_000_000,
     })
 
-    await screen.rerender(
-      <Can roles={['admin', 'superadmin']} fallback={<span>Read only</span>}>
-        <button type='button'>Delete user</button>
-      </Can>
-    )
+    await expect.element(screen.getByText('Read only')).toBeVisible()
+
+    useAuthStore.getState().auth.setAccessToken('session')
 
     await expect
       .element(screen.getByRole('button', { name: 'Delete user' }))
       .toBeVisible()
+
+    useAuthStore.getState().auth.resetAccessToken()
+    await expect.element(screen.getByText('Read only')).toBeVisible()
   })
 })

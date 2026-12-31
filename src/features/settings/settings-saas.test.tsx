@@ -1,5 +1,5 @@
 import { createAgent } from '@ui-sdk/react/agent'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { userEvent } from 'vitest/browser'
 import { useAuthStore } from '@/stores/auth-store'
@@ -15,6 +15,11 @@ const agent = createAgent({
 describe('SaaS Settings: Billing & API Keys', () => {
   beforeEach(() => {
     approveConfirm = false
+    vi.stubEnv('VITE_AUTH_REQUIRED', 'false')
+    useAuthStore.getState().auth.reset()
+  })
+
+  afterEach(() => {
     useAuthStore.getState().auth.reset()
   })
 
@@ -66,6 +71,73 @@ describe('SaaS Settings: Billing & API Keys', () => {
     await expect.element(screen.getByText('Enterprise Plan')).toBeVisible()
   })
 
+  it.each([
+    ['true', 'token', null],
+    ['false', 'token', null],
+    ['true', '', null],
+    ['false', '', 'admin'],
+    ['true', 'token', 'user'],
+  ] as const)(
+    'restricts key management with guard=%s, token=%s, role=%s',
+    async (guard, token, role) => {
+      vi.stubEnv('VITE_AUTH_REQUIRED', guard)
+      const { auth } = useAuthStore.getState()
+      if (token) auth.setAccessToken(token)
+      if (role)
+        auth.setUser({
+          accountNo: 'ACC-1',
+          email: 'test@example.com',
+          role: [role],
+          exp: Date.now() + 60000,
+        })
+      const screen = await render(<SettingsApiKeys />)
+      await expect
+        .element(screen.getByText('Admin role required'))
+        .toBeVisible()
+      await expect
+        .element(screen.getByRole('button', { name: 'Create API key' }))
+        .not.toBeInTheDocument()
+      await expect
+        .element(screen.getByRole('button', { name: /Revoke/ }))
+        .not.toBeInTheDocument()
+    }
+  )
+
+  it('removes an open management dialog when a signed-in admin loses the user record', async () => {
+    vi.stubEnv('VITE_AUTH_REQUIRED', 'true')
+    const { auth } = useAuthStore.getState()
+    auth.setAccessToken('token')
+    auth.setUser({
+      accountNo: 'ACC-1',
+      email: 'test@example.com',
+      role: ['admin'],
+      exp: Date.now() + 60000,
+    })
+    const screen = await render(<SettingsApiKeys />)
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Revoke Production Gateway' })
+    )
+    await expect.element(screen.getByRole('alertdialog')).toBeVisible()
+    auth.setUser(null)
+    await expect
+      .element(screen.getByRole('alertdialog'))
+      .not.toBeInTheDocument()
+    await expect.element(screen.getByText('Admin role required')).toBeVisible()
+  })
+
+  it('restores focus to the same row after cancelling revocation', async () => {
+    const screen = await render(<SettingsApiKeys />)
+    const trigger = screen.getByRole('button', {
+      name: 'Revoke Production Gateway',
+    })
+    await userEvent.click(trigger)
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    await expect
+      .element(screen.getByRole('alertdialog'))
+      .not.toBeInTheDocument()
+    await expect.element(trigger).toHaveFocus()
+  })
+
   it('creates scoped API keys via Tree checkboxes without leaking raw token in toast or agent snapshot, and revokes with confirmation', async () => {
     const screen = await render(
       <>
@@ -96,6 +168,8 @@ describe('SaaS Settings: Billing & API Keys', () => {
       .element(screen.getByText('Created API key "Staging Worker"'))
       .toBeVisible()
     await expect.element(screen.getByText(/Save secret for/)).toBeVisible()
+    const createdRow = screen.getByRole('row', { name: /Staging Worker/ })
+    await expect.element(createdRow.getByText('webhooks:manage')).toBeVisible()
 
     const snapshotLabels = agent
       .snapshot()
@@ -108,6 +182,11 @@ describe('SaaS Settings: Billing & API Keys', () => {
     await userEvent.click(
       screen.getByRole('button', { name: 'Revoke Staging Worker' })
     )
+    const denied = await agent.act({
+      steps: [{ ref: 'Revoke key', action: 'press' }],
+    })
+    expect(denied.ok).toBe(false)
+    await expect.element(screen.getByRole('alertdialog')).toBeVisible()
     approveConfirm = true
     const revokeResult = await agent.act({
       steps: [{ ref: 'Revoke key', action: 'press' }],
@@ -116,5 +195,12 @@ describe('SaaS Settings: Billing & API Keys', () => {
     await expect
       .element(screen.getByText('Revoked API key "Staging Worker"'))
       .toBeVisible()
+    await expect
+      .element(screen.getByRole('alertdialog'))
+      .not.toBeInTheDocument()
+    await expect.element(createdRow).not.toBeInTheDocument()
+    await expect
+      .element(screen.getByText(/Save secret for/))
+      .not.toBeInTheDocument()
   })
 })

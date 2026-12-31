@@ -33,6 +33,8 @@ export function DataTablePagination<TData extends RowData>({
   const pageNumbers = getPageNumbers(currentPage, totalPages)
   const rowsPerPageId = useId()
 
+  if (totalPages === 0) return null
+
   return (
     <div
       className={cn(

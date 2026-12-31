@@ -18,7 +18,7 @@ export function AppSidebar() {
   const BrandLogo = sidebarData.brand.logo
 
   return (
-    <Sidebar collapsible={collapsible} variant={variant}>
+    <Sidebar collapsible={collapsible} variant={variant} rail={<SidebarRail />}>
       <SidebarHeader className='flex-row items-center justify-between gap-2 px-3 py-3 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-2 group-data-[collapsible=icon]:px-2 group-data-[collapsible=icon]:py-2.5'>
         <div className='flex min-w-0 items-center gap-2.5 select-none'>
           <div className='flex aspect-square size-8 shrink-0 items-center justify-center rounded-lg border bg-background text-foreground'>
@@ -45,7 +45,6 @@ export function AppSidebar() {
       <SidebarFooter>
         <NavUser user={sidebarData.user} />
       </SidebarFooter>
-      <SidebarRail />
     </Sidebar>
   )
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { format, parseISO, startOfYear, subDays } from 'date-fns'
+import { format, parseISO, startOfDay, startOfYear, subDays } from 'date-fns'
 import { Calendar as CalendarIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -56,9 +56,9 @@ export function DateRangePicker({
   value,
   onChange,
   placeholder = 'Select date range',
-  anchorDate = new Date(2026, 9, 31),
+  anchorDate = new Date(),
   months = 2,
-  min = '2020-01-01',
+  min,
   max,
   className,
   ...props
@@ -105,21 +105,28 @@ export function DateRangePicker({
       <PopoverContent align='end' className='w-auto p-0'>
         <div className='flex flex-col sm:flex-row'>
           <div className='flex flex-row flex-wrap gap-1 border-b p-2 sm:w-36 sm:flex-col sm:border-e sm:border-b-0'>
-            {DEFAULT_PRESETS.map((preset) => (
-              <Button
-                key={preset.label}
-                type='button'
-                variant='ghost'
-                size='sm'
-                className='justify-start text-xs'
-                onClick={() => {
-                  onChange(preset.getRange(anchorDate))
-                  setOpen(false)
-                }}
-              >
-                {preset.label}
-              </Button>
-            ))}
+            {DEFAULT_PRESETS.map((preset) => {
+              const range = preset.getRange(startOfDay(anchorDate))
+              const outsideBounds =
+                (min !== undefined && format(range.from, 'yyyy-MM-dd') < min) ||
+                (max !== undefined && format(range.to, 'yyyy-MM-dd') > max)
+              return (
+                <Button
+                  key={preset.label}
+                  type='button'
+                  variant='ghost'
+                  size='sm'
+                  className='justify-start text-xs'
+                  disabled={outsideBounds}
+                  onClick={() => {
+                    onChange(range)
+                    setOpen(false)
+                  }}
+                >
+                  {preset.label}
+                </Button>
+              )
+            })}
           </div>
           <Calendar
             mode='range'

@@ -4,6 +4,7 @@ import { render, type RenderResult } from 'vitest-browser-react'
 import { userEvent } from 'vitest/browser'
 import { getCookie, setCookie } from '@/lib/cookies'
 import { DirectionProvider } from '@/context/direction-provider'
+import { FontProvider } from '@/context/font-provider'
 import { LayoutProvider } from '@/context/layout-provider'
 import { ThemeProvider } from '@/context/theme-provider'
 import { SidebarProvider } from '@/components/ui/sidebar'
@@ -19,7 +20,9 @@ async function renderConfigDrawer({
       <ThemeProvider>
         <LayoutProvider>
           <SidebarProvider defaultOpen={sidebarDefaultOpen}>
-            <ConfigDrawer />
+            <FontProvider>
+              <ConfigDrawer />
+            </FontProvider>
           </SidebarProvider>
         </LayoutProvider>
       </ThemeProvider>
@@ -280,10 +283,12 @@ describe('ConfigDrawer (integration)', () => {
     await vi.waitFor(() => expect(getCookie('layout_collapsible')).toBe('icon'))
   })
 
-  it('reset restores defaults across sidebar/theme/layout/direction', async () => {
+  it('reset restores defaults across sidebar/theme/font/layout/direction', async () => {
+    setCookie('font', 'manrope')
     const screen = await renderConfigDrawer({ sidebarDefaultOpen: true })
 
     await openDrawer(screen)
+    await expect.element(document.documentElement).toHaveClass('font-manrope')
 
     await userEvent.click(screen.getByRole('radio', { name: /select dark/i }))
     await userEvent.click(
@@ -310,6 +315,8 @@ describe('ConfigDrawer (integration)', () => {
     )
 
     await vi.waitFor(() => expect(getCookie('sidebar_state')).toBe('true'))
+    expect(getCookie('font')).toBeUndefined()
+    await expect.element(document.documentElement).toHaveClass('font-geist')
     await vi.waitFor(() => expect(getCookie('dir')).toBeUndefined())
     await vi.waitFor(() => expect(getCookie('vite-ui-theme')).toBeUndefined())
     await vi.waitFor(() => expect(getCookie('layout_variant')).toBe('sidebar'))

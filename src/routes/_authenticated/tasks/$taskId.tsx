@@ -1,11 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { TaskDetail } from '@/features/tasks/detail/task-detail'
-
-function TaskDetailRouteComponent() {
-  const { taskId } = Route.useParams()
-  return <TaskDetail taskId={taskId} />
-}
+import { taskSearchSchema } from '@/features/tasks/task-search'
 
 export const Route = createFileRoute('/_authenticated/tasks/$taskId')({
-  component: TaskDetailRouteComponent,
+  validateSearch: taskSearchSchema,
+  component: TaskDetail,
 })
