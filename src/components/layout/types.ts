@@ -6,10 +6,10 @@ type User = {
   avatar?: string
 }
 
-type Team = {
+type Brand = {
   name: string
   logo: React.ElementType
-  plan: string
+  subtitle: string
 }
 
 type BaseNavItem = {
@@ -39,7 +39,7 @@ type NavGroup = {
 
 type SidebarData = {
   user: User
-  teams: Team[]
+  brand: Brand
   navGroups: NavGroup[]
 }
 

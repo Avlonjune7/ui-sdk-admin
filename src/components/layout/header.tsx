@@ -1,5 +1,6 @@
 import { useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
+import { useOptionalLayout } from '@/context/layout-provider'
 import { Separator } from '@/components/ui/separator'
 import { SidebarTrigger, useSidebar } from '@/components/ui/sidebar'
 
@@ -16,7 +17,9 @@ export function Header({
   ...props
 }: HeaderProps) {
   const { isMobile, open } = useSidebar()
-  const showHeaderTrigger = isMobile || !open
+  const layout = useOptionalLayout()
+  const collapsible = layout?.collapsible ?? 'icon'
+  const showHeaderTrigger = isMobile || (!open && collapsible === 'offcanvas')
   const headerRef = useRef<HTMLElement>(null)
   useImperativeHandle(ref, () => headerRef.current!, [])
   const [scrolled, setScrolled] = useState(false)
@@ -24,7 +27,6 @@ export function Header({
   useEffect(() => {
     if (!fixed) return
 
-    // Only scrolls on the sticky header's ancestors can move it.
     const ancestors: HTMLElement[] = []
     for (let el = headerRef.current?.parentElement; el; el = el.parentElement) {
       ancestors.push(el)

@@ -4,6 +4,15 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { showSubmittedData } from '@/lib/show-submitted-data'
 import { Button } from '@/components/ui/button'
 import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import {
   Form,
   FormControl,
   FormField,
@@ -13,15 +22,6 @@ import {
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet'
 import { SelectDropdown } from '@/components/select-dropdown'
 import { labels, priorities, statuses } from '../data/data'
 import { type Task } from '../data/schema'
@@ -80,7 +80,7 @@ export function TasksMutateDrawer({
   }
 
   return (
-    <Sheet
+    <Dialog
       open={open}
       onOpenChange={(v) => {
         onOpenChange(v)
@@ -88,21 +88,21 @@ export function TasksMutateDrawer({
       }}
       onOpenChangeComplete={onOpenChangeComplete}
     >
-      <SheetContent className='flex flex-col'>
-        <SheetHeader className='text-start'>
-          <SheetTitle>{isUpdate ? 'Update' : 'Create'} Task</SheetTitle>
-          <SheetDescription>
+      <DialogContent className='sm:max-w-md'>
+        <DialogHeader className='text-start'>
+          <DialogTitle>{isUpdate ? 'Update' : 'Create'} Task</DialogTitle>
+          <DialogDescription>
             {isUpdate
               ? 'Update the task by providing necessary info.'
               : 'Add a new task by providing necessary info.'}{' '}
             Click save when you&apos;re done.
-          </SheetDescription>
-        </SheetHeader>
+          </DialogDescription>
+        </DialogHeader>
         <Form {...form}>
           <form
             id='tasks-form'
             onSubmit={form.handleSubmit(onSubmit)}
-            className='flex-1 space-y-6 overflow-y-auto px-4'
+            className='max-h-[70vh] space-y-5 overflow-y-auto px-0.5 py-1'
           >
             <FormField
               control={form.control}
@@ -143,7 +143,7 @@ export function TasksMutateDrawer({
                     <RadioGroup
                       onValueChange={field.onChange}
                       value={field.value || null}
-                      className='flex flex-col space-y-1'
+                      className='flex flex-col gap-1.5'
                     >
                       {labels.map((item) => (
                         <FormItem
@@ -174,7 +174,7 @@ export function TasksMutateDrawer({
                     <RadioGroup
                       onValueChange={field.onChange}
                       value={field.value || null}
-                      className='flex flex-col space-y-1'
+                      className='flex flex-col gap-1.5'
                     >
                       {priorities.map((item) => (
                         <FormItem
@@ -197,13 +197,13 @@ export function TasksMutateDrawer({
             />
           </form>
         </Form>
-        <SheetFooter className='gap-2'>
-          <SheetClose render={<Button variant='outline' />}>Close</SheetClose>
+        <DialogFooter className='gap-2'>
+          <DialogClose render={<Button variant='outline' />}>Close</DialogClose>
           <Button form='tasks-form' type='submit'>
             Save changes
           </Button>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }

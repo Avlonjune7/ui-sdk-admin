@@ -20,9 +20,7 @@ import {
   Users,
   MessagesSquare,
   ShieldCheck,
-  AudioWaveform,
   Command,
-  GalleryVerticalEnd,
 } from 'lucide-react'
 import { type SidebarData } from '../types'
 
@@ -31,23 +29,11 @@ export const sidebarData: SidebarData = {
     name: 'satnaing',
     email: 'satnaingdev@gmail.com',
   },
-  teams: [
-    {
-      name: 'UI SDK Admin',
-      logo: Command,
-      plan: 'Vite + UI SDK',
-    },
-    {
-      name: 'Acme Inc',
-      logo: GalleryVerticalEnd,
-      plan: 'Enterprise',
-    },
-    {
-      name: 'Acme Corp.',
-      logo: AudioWaveform,
-      plan: 'Startup',
-    },
-  ],
+  brand: {
+    name: 'UI SDK Admin',
+    logo: Command,
+    subtitle: 'Vite + UI SDK',
+  },
   navGroups: [
     {
       title: 'General',

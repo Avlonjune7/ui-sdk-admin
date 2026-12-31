@@ -78,7 +78,6 @@ export function LayoutProvider({ children }: LayoutProviderProps) {
   return <LayoutContext value={contextValue}>{children}</LayoutContext>
 }
 
-// Define the hook for the provider
 // eslint-disable-next-line react-refresh/only-export-components
 export function useLayout() {
   const context = useContext(LayoutContext)
@@ -86,4 +85,9 @@ export function useLayout() {
     throw new Error('useLayout must be used within a LayoutProvider')
   }
   return context
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function useOptionalLayout() {
+  return useContext(LayoutContext)
 }
