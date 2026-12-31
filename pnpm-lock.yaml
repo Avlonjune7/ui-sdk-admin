@@ -239,9 +239,6 @@ importers:
       react-is:
         specifier: ^19.2.5
         version: 19.2.5
-      react-top-loading-bar:
-        specifier: ^3.0.2
-        version: 3.0.2(react@19.2.5)
       recharts:
         specifier: ^3.8.1
         version: 3.8.1(@types/react@19.2.14)(react-dom@19.2.5(react@19.2.5))(react-is@19.2.5)(react@19.2.5)(redux@5.0.1)
@@ -2362,12 +2359,6 @@ packages:
       redux:
         optional: true
 
-  react-top-loading-bar@3.0.2:
-    resolution: {integrity: sha512-hW0CHrHqKdBOBsVhms73ka0rgb9/aoiRfqo7jiS1vwIYDK7VkyMj52ypo5ewhshTQGHKE6mRvR99GZBZ+FuM/Q==}
-    engines: {node: '>=14'}
-    peerDependencies:
-      react: ^16 || ^17 || ^18 || ^19
-
   react@19.2.5:
     resolution: {integrity: sha512-llUJLzz1zTUBrskt2pwZgLq59AemifIftw4aB7JxOqf1HY2FDaGDxgwpAPVzHU1kdWabH7FauP4i1oEeer2WCA==}
     engines: {node: '>=0.10.0'}
@@ -4468,10 +4459,6 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.2.14
       redux: 5.0.1
-
-  react-top-loading-bar@3.0.2(react@19.2.5):
-    dependencies:
-      react: 19.2.5
 
   react@19.2.5: {}
 
