@@ -2,7 +2,7 @@
 
 基于 [satnaing/shadcn-admin v2.3.0](https://github.com/satnaing/shadcn-admin) 的 React 管理后台模板。沿用原版的导航、紧凑布局、业务示例和双向排版，使用 **UI SDK** 交互原语与 Vercel Geist 风格的明暗主题。
 
-模板包含 Dashboard、Tasks、Users、Apps、Chats、设置、错误页和认证示例。两套登录页分别位于 `/sign-in` 和 `/sign-in-2`。登录、注册、找回密码和验证码使用本地模拟流程（密码与验证码提交提示默认脱敏不回显），接入业务时需要对接自己的认证服务。
+模板包含确定性多周期 Dashboard（双序列趋势、渠道占比、SLA 配额报表与 CSV 导出）、Tasks（支持 `Table ⇄ Kanban` URL 同步双视图与 `/tasks/$taskId` 主从详情页）、Users、Apps、Chats、顶栏通知中心、设置（含 `Billing & Usage` 与 `API Keys` 权限树管理）、错误页和认证示例。两套登录页分别位于 `/sign-in` 和 `/sign-in-2`。登录、注册、找回密码、验证码与 API 密钥生成使用本地模拟流程（密码、验证码与完整密钥默认脱敏不回显），接入业务时需要对接自己的后端服务。
 
 ## 本地运行
 

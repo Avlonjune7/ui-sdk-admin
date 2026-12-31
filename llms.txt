@@ -10,8 +10,9 @@
 
 ## Core Modules
 
-- [Theme Tokens](./src/styles/theme.css): Light/dark surfaces, semantic status pairs, and border radius variables.
+- [Theme Tokens](./src/styles/theme.css): Light/dark surfaces, semantic status pairs, chart variables, and border radius scale.
 - [API Client](./src/lib/api-client.ts): Zero-dependency native `fetch` wrapper with Bearer token injection, `AbortSignal` support, and RFC 7807 / Go JSON error extraction.
 - [Auth & RBAC](./src/stores/auth-store.ts): Persisted auth session store, safe internal redirect parser (`src/lib/redirect.ts`), `hasRole` / `useHasRole` helpers, route guard (`src/routes/_authenticated/route.tsx`), and `<Can>` boundary (`src/components/can.tsx`).
-- [Table URL Sync](./src/hooks/use-table-url-state.ts): Two-way URL synchronization for pagination, global/column filters, and sorting.
-- [UI SDK Primitives](./src/components/ui/button.tsx): Headless `@ui-sdk/react/*` subpath wrappers (`Dialog`, `Sheet`, `AlertDialog`, `Select`, `Combobox`, `PasswordInput`, `Toolbar`, `Label`, `NumberInput`, `FileInput`, `Tree`, `Breadcrumb`, `Tabs`, `Calendar`, `Toast`, `Sidebar`, `useShortcut`).
+- [Table & View URL Sync](./src/hooks/use-table-url-state.ts): Two-way URL synchronization for pagination, global/column filters, sorting, and `Tasks` Table/Kanban dual views (`src/features/tasks/index.tsx`) plus master-detail inspector (`src/features/tasks/detail/task-detail.tsx`).
+- [Dashboard & SaaS Settings](./src/features/dashboard/index.tsx): Deterministic multi-period KPIs, theme-aware Recharts wrappers (`src/components/ui/chart.tsx`), `DateRangePicker` (`src/components/date-range-picker.tsx`), `NotificationBell` (`src/components/notification-bell.tsx`), `Billing & Usage` (`src/features/settings/billing/index.tsx`), and `API Keys` (`src/features/settings/api-keys/index.tsx`).
+- [UI SDK Primitives](./src/components/ui/button.tsx): Headless `@ui-sdk/react/*` subpath wrappers (`Dialog`, `Sheet`, `AlertDialog`, `Select`, `Combobox`, `PasswordInput`, `SegmentedControl`, `Progress`, `Meter`, `Timeline`, `Stepper`, `HoverCard`, `Toolbar`, `Label`, `NumberInput`, `FileInput`, `Tree`, `Breadcrumb`, `Tabs`, `Calendar`, `Toast`, `Sidebar`, `useShortcut`).

@@ -1,78 +1,53 @@
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Badge } from '@/components/ui/badge'
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from '@/components/ui/hover-card'
+import { RECENT_SALES } from '../data/dashboard-data'
 
 export function RecentSales() {
   return (
-    <div className='space-y-8'>
-      <div className='flex items-center gap-4'>
-        <Avatar className='h-9 w-9'>
-          <AvatarFallback>OM</AvatarFallback>
-        </Avatar>
-        <div className='flex flex-1 flex-wrap items-center justify-between'>
-          <div className='space-y-1'>
-            <p className='text-sm leading-none font-medium'>Olivia Martin</p>
-            <p className='text-sm text-muted-foreground'>
-              olivia.martin@email.com
-            </p>
+    <div className='space-y-6'>
+      {RECENT_SALES.map((sale) => (
+        <div key={sale.id} className='flex items-center gap-4'>
+          <Avatar className='size-9 border'>
+            <AvatarFallback>{sale.initials}</AvatarFallback>
+          </Avatar>
+          <div className='flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2'>
+            <div className='min-w-0 space-y-1'>
+              <HoverCard delay={250} closeDelay={120}>
+                <HoverCardTrigger
+                  href='/users'
+                  className='inline-block truncate text-sm leading-none font-medium hover:underline'
+                >
+                  {sale.name}
+                </HoverCardTrigger>
+                <HoverCardContent className='w-68'>
+                  <div className='flex items-start justify-between gap-2'>
+                    <div className='space-y-0.5'>
+                      <p className='text-sm font-semibold'>{sale.name}</p>
+                      <p className='text-xs text-muted-foreground'>
+                        {sale.email}
+                      </p>
+                    </div>
+                    <Badge variant='secondary'>{sale.tier}</Badge>
+                  </div>
+                  <div className='mt-3 flex items-center justify-between border-t pt-2 text-xs text-muted-foreground tabular-nums'>
+                    <span>{sale.ordersCount} lifetime orders</span>
+                    <span>Active {sale.lastActive}</span>
+                  </div>
+                </HoverCardContent>
+              </HoverCard>
+              <p className='truncate text-xs text-muted-foreground'>
+                {sale.email}
+              </p>
+            </div>
+            <div className='font-medium tabular-nums'>{sale.amount}</div>
           </div>
-          <div className='font-medium'>+$1,999.00</div>
         </div>
-      </div>
-      <div className='flex items-center gap-4'>
-        <Avatar className='flex h-9 w-9 items-center justify-center space-y-0 border'>
-          <AvatarFallback>JL</AvatarFallback>
-        </Avatar>
-        <div className='flex flex-1 flex-wrap items-center justify-between'>
-          <div className='space-y-1'>
-            <p className='text-sm leading-none font-medium'>Jackson Lee</p>
-            <p className='text-sm text-muted-foreground'>
-              jackson.lee@email.com
-            </p>
-          </div>
-          <div className='font-medium'>+$39.00</div>
-        </div>
-      </div>
-      <div className='flex items-center gap-4'>
-        <Avatar className='h-9 w-9'>
-          <AvatarFallback>IN</AvatarFallback>
-        </Avatar>
-        <div className='flex flex-1 flex-wrap items-center justify-between'>
-          <div className='space-y-1'>
-            <p className='text-sm leading-none font-medium'>Isabella Nguyen</p>
-            <p className='text-sm text-muted-foreground'>
-              isabella.nguyen@email.com
-            </p>
-          </div>
-          <div className='font-medium'>+$299.00</div>
-        </div>
-      </div>
-
-      <div className='flex items-center gap-4'>
-        <Avatar className='h-9 w-9'>
-          <AvatarFallback>WK</AvatarFallback>
-        </Avatar>
-        <div className='flex flex-1 flex-wrap items-center justify-between'>
-          <div className='space-y-1'>
-            <p className='text-sm leading-none font-medium'>William Kim</p>
-            <p className='text-sm text-muted-foreground'>will@email.com</p>
-          </div>
-          <div className='font-medium'>+$99.00</div>
-        </div>
-      </div>
-
-      <div className='flex items-center gap-4'>
-        <Avatar className='h-9 w-9'>
-          <AvatarFallback>SD</AvatarFallback>
-        </Avatar>
-        <div className='flex flex-1 flex-wrap items-center justify-between'>
-          <div className='space-y-1'>
-            <p className='text-sm leading-none font-medium'>Sofia Davis</p>
-            <p className='text-sm text-muted-foreground'>
-              sofia.davis@email.com
-            </p>
-          </div>
-          <div className='font-medium'>+$39.00</div>
-        </div>
-      </div>
+      ))}
     </div>
   )
 }

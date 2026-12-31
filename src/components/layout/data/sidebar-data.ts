@@ -1,5 +1,7 @@
 import {
   Construction,
+  CreditCard,
+  KeyRound,
   LayoutDashboard,
   Monitor,
   Bug,
@@ -171,6 +173,16 @@ export const sidebarData: SidebarData = {
               title: 'Display',
               url: '/settings/display',
               icon: Monitor,
+            },
+            {
+              title: 'Billing',
+              url: '/settings/billing',
+              icon: CreditCard,
+            },
+            {
+              title: 'API Keys',
+              url: '/settings/api-keys',
+              icon: KeyRound,
             },
           ],
         },

@@ -29,6 +29,14 @@ import {
   FileInputTrigger,
   formatFileSize,
 } from './file-input'
+import { HoverCard, HoverCardContent, HoverCardTrigger } from './hover-card'
+import {
+  Meter,
+  MeterIndicator,
+  MeterLabel,
+  MeterTrack,
+  MeterValue,
+} from './meter'
 import {
   NumberInput,
   NumberInputControl,
@@ -36,6 +44,35 @@ import {
   NumberInputGroup,
   NumberInputIncrement,
 } from './number-input'
+import {
+  Progress,
+  ProgressIndicator,
+  ProgressLabel,
+  ProgressTrack,
+  ProgressValue,
+} from './progress'
+import { SegmentedControl, SegmentedControlItem } from './segmented-control'
+import {
+  Stepper,
+  StepperIndicator,
+  StepperItem,
+  StepperList,
+  StepperNext,
+  StepperPanel,
+  StepperPrevious,
+  StepperSeparator,
+  StepperTitle,
+  StepperTrigger,
+} from './stepper'
+import {
+  Timeline,
+  TimelineConnector,
+  TimelineDescription,
+  TimelineItem,
+  TimelineMarker,
+  TimelineTime,
+  TimelineTitle,
+} from './timeline'
 import {
   Tree,
   TreeGroup,
@@ -202,5 +239,152 @@ describe('Admin UI SDK extended primitives', () => {
     const lastCheckedCall =
       onCheckedChange.mock.calls[onCheckedChange.mock.calls.length - 1]
     expect(lastCheckedCall?.[0]).toContain('users:read')
+  })
+
+  it('switches SegmentedControl options via click and arrow keys', async () => {
+    const onValueChange = vi.fn()
+    const screen = await render(
+      <SegmentedControl
+        aria-label='Task view'
+        defaultValue='table'
+        onValueChange={onValueChange}
+      >
+        <SegmentedControlItem value='table'>Table</SegmentedControlItem>
+        <SegmentedControlItem value='board'>Board</SegmentedControlItem>
+      </SegmentedControl>
+    )
+
+    const tableRadio = screen.getByRole('radio', { name: 'Table' })
+    const boardRadio = screen.getByRole('radio', { name: 'Board' })
+    await expect.element(tableRadio).toBeChecked()
+
+    await userEvent.click(boardRadio)
+    await expect.element(boardRadio).toBeChecked()
+    expect(onValueChange.mock.calls.at(-1)?.[0]).toBe('board')
+
+    boardRadio.element().focus()
+    await userEvent.keyboard('{ArrowLeft}')
+    await expect.element(tableRadio).toBeChecked()
+  })
+
+  it('exposes accessible Progress and Meter readings', async () => {
+    const screen = await render(
+      <div>
+        <Progress value={75}>
+          <ProgressLabel>Checklist completion</ProgressLabel>
+          <ProgressValue />
+          <ProgressTrack>
+            <ProgressIndicator />
+          </ProgressTrack>
+        </Progress>
+        <Meter value={46} max={50} format={{ style: 'unit', unit: 'gigabyte' }}>
+          <MeterLabel>Artifact storage</MeterLabel>
+          <MeterValue />
+          <MeterTrack>
+            <MeterIndicator tone='warning' />
+          </MeterTrack>
+        </Meter>
+      </div>
+    )
+
+    await expect
+      .element(
+        screen.getByRole('progressbar', { name: 'Checklist completion' })
+      )
+      .toHaveAttribute('aria-valuenow', '75')
+    await expect
+      .element(screen.getByRole('meter', { name: 'Artifact storage' }))
+      .toHaveAttribute('aria-valuenow', '46')
+  })
+
+  it('navigates Timeline events with roving arrow focus', async () => {
+    const screen = await render(
+      <Timeline aria-label='Task activity'>
+        <TimelineItem value='created' status='complete'>
+          <TimelineMarker />
+          <TimelineConnector />
+          <TimelineTitle>Task created</TimelineTitle>
+          <TimelineTime dateTime='2026-10-01'>Oct 1</TimelineTime>
+          <TimelineDescription>Added to sprint backlog.</TimelineDescription>
+        </TimelineItem>
+        <TimelineItem value='review' status='current'>
+          <TimelineMarker />
+          <TimelineConnector />
+          <TimelineTitle>In code review</TimelineTitle>
+          <TimelineTime dateTime='2026-10-03'>Oct 3</TimelineTime>
+          <TimelineDescription>Awaiting verification.</TimelineDescription>
+        </TimelineItem>
+      </Timeline>
+    )
+
+    const currentItem = screen.getByRole('listitem', { name: 'In code review' })
+    await expect.element(currentItem).toHaveAttribute('aria-current', 'step')
+    currentItem.element().focus()
+    await userEvent.keyboard('{ArrowUp}')
+    await expect
+      .element(screen.getByRole('listitem', { name: 'Task created' }))
+      .toHaveFocus()
+  })
+
+  it('advances Stepper linearly with Next and Previous controls', async () => {
+    const screen = await render(
+      <Stepper aria-label='Plan upgrade'>
+        <StepperList>
+          <StepperItem value='plan'>
+            <StepperTrigger>
+              <StepperIndicator>1</StepperIndicator>
+            </StepperTrigger>
+            <StepperTitle>Select Plan</StepperTitle>
+            <StepperSeparator />
+          </StepperItem>
+          <StepperItem value='confirm'>
+            <StepperTrigger>
+              <StepperIndicator>2</StepperIndicator>
+            </StepperTrigger>
+            <StepperTitle>Confirm</StepperTitle>
+          </StepperItem>
+        </StepperList>
+        <StepperPanel value='plan'>Choose tier</StepperPanel>
+        <StepperPanel value='confirm'>Review billing</StepperPanel>
+        <div>
+          <StepperPrevious>Back</StepperPrevious>
+          <StepperNext>Next</StepperNext>
+        </div>
+      </Stepper>
+    )
+
+    await expect.element(screen.getByText('Choose tier')).toBeVisible()
+    await expect
+      .element(screen.getByRole('button', { name: 'Back' }))
+      .toHaveAttribute('aria-disabled', 'true')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }))
+    await expect.element(screen.getByText('Review billing')).toBeVisible()
+    await expect
+      .element(screen.getByRole('button', { name: 'Confirm' }))
+      .toHaveAttribute('aria-current', 'step')
+  })
+
+  it('opens HoverCard preview on link hover and dismisses on Escape', async () => {
+    const screen = await render(
+      <HoverCard delay={0} closeDelay={0}>
+        <HoverCardTrigger href='#task-1001'>TASK-1001</HoverCardTrigger>
+        <HoverCardContent>
+          <p>Assigned to Alice Chen</p>
+        </HoverCardContent>
+      </HoverCard>
+    )
+
+    const link = screen.getByRole('link', { name: 'TASK-1001' })
+    await userEvent.hover(link)
+    await expect
+      .element(screen.getByText('Assigned to Alice Chen'))
+      .toBeVisible()
+
+    link.element().focus()
+    await userEvent.keyboard('{Escape}')
+    await expect
+      .element(screen.getByText('Assigned to Alice Chen'))
+      .not.toBeInTheDocument()
   })
 })

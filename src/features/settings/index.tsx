@@ -1,5 +1,13 @@
 import { Outlet } from '@tanstack/react-router'
-import { Monitor, Bell, Palette, Wrench, UserCog } from 'lucide-react'
+import {
+  Bell,
+  CreditCard,
+  KeyRound,
+  Monitor,
+  Palette,
+  UserCog,
+  Wrench,
+} from 'lucide-react'
 import { Separator } from '@/components/ui/separator'
 import { Header } from '@/components/layout/header'
 import { HeaderActions } from '@/components/layout/header-actions'
@@ -32,12 +40,21 @@ const sidebarNavItems = [
     href: '/settings/display',
     icon: <Monitor size={18} />,
   },
+  {
+    title: 'Billing',
+    href: '/settings/billing',
+    icon: <CreditCard size={18} />,
+  },
+  {
+    title: 'API Keys',
+    href: '/settings/api-keys',
+    icon: <KeyRound size={18} />,
+  },
 ]
 
 export function Settings() {
   return (
     <>
-      {/* ===== Top Heading ===== */}
       <Header>
         <HeaderActions />
       </Header>
@@ -46,7 +63,8 @@ export function Settings() {
         <div className='space-y-0.5'>
           <h1 className='text-2xl font-semibold tracking-tight'>Settings</h1>
           <p className='text-muted-foreground'>
-            Manage your account settings and set e-mail preferences.
+            Manage your account preferences, workspace billing, and developer
+            API keys.
           </p>
         </div>
         <Separator className='my-4 lg:my-6' />

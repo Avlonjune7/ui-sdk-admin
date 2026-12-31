@@ -1,12 +1,23 @@
 import { useEffect, useRef } from 'react'
 import { showSubmittedData } from '@/lib/show-submitted-data'
 import { ConfirmDialog } from '@/components/confirm-dialog'
+import { useTasksStore } from '../data/tasks-store'
 import { TasksImportDialog } from './tasks-import-dialog'
 import { TasksMutateDrawer } from './tasks-mutate-drawer'
 import { useTasks } from './tasks-provider'
 
 export function TasksDialogs() {
-  const { open, setOpen, currentRow, setCurrentRow } = useTasks()
+  const {
+    open,
+    setOpen,
+    currentRow,
+    setCurrentRow,
+    defaultStatus,
+    setDefaultStatus,
+  } = useTasks()
+  const createTask = useTasksStore((s) => s.createTask)
+  const updateTask = useTasksStore((s) => s.updateTask)
+  const deleteTask = useTasksStore((s) => s.deleteTask)
   const openRef = useRef(open)
   useEffect(() => {
     openRef.current = open
@@ -25,9 +36,16 @@ export function TasksDialogs() {
   return (
     <>
       <TasksMutateDrawer
-        key='task-create'
+        key={`task-create-${defaultStatus ?? 'none'}`}
         open={open === 'create'}
-        onOpenChange={(nextOpen) => setOpen(nextOpen ? 'create' : null)}
+        defaultStatus={defaultStatus}
+        onSave={(data) => {
+          createTask(data)
+        }}
+        onOpenChange={(nextOpen) => {
+          setOpen(nextOpen ? 'create' : null)
+          if (!nextOpen) setDefaultStatus(undefined)
+        }}
       />
 
       <TasksImportDialog
@@ -44,6 +62,9 @@ export function TasksDialogs() {
             onOpenChange={(nextOpen) => setOpen(nextOpen ? 'update' : null)}
             onOpenChangeComplete={clearRowWhenIdle}
             currentRow={currentRow}
+            onSave={(data) => {
+              updateTask(currentRow.id, data)
+            }}
           />
 
           <ConfirmDialog
@@ -54,6 +75,7 @@ export function TasksDialogs() {
             onOpenChange={(nextOpen) => setOpen(nextOpen ? 'delete' : null)}
             onOpenChangeComplete={clearRowWhenIdle}
             handleConfirm={() => {
+              deleteTask(currentRow.id)
               setOpen(null)
               showSubmittedData(
                 currentRow,

@@ -5,134 +5,92 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import {
+  Progress,
+  ProgressIndicator,
+  ProgressLabel,
+  ProgressTrack,
+  ProgressValue,
+} from '@/components/ui/progress'
+import { CONVERSION_FUNNEL, type TrafficPoint } from '../data/dashboard-data'
 import { AnalyticsChart } from './analytics-chart'
 
-export function Analytics() {
+export function Analytics({
+  trafficSeries,
+}: {
+  trafficSeries: TrafficPoint[]
+}) {
+  const totalClicks = trafficSeries.reduce((acc, item) => acc + item.clicks, 0)
+  const totalUniques = trafficSeries.reduce(
+    (acc, item) => acc + item.uniques,
+    0
+  )
+
   return (
     <div className='space-y-4'>
       <Card>
         <CardHeader>
           <CardTitle>Traffic Overview</CardTitle>
-          <CardDescription>Weekly clicks and unique visitors</CardDescription>
+          <CardDescription>
+            Clicks ({totalClicks.toLocaleString()}) vs unique visitors (
+            {totalUniques.toLocaleString()}) in selected window
+          </CardDescription>
         </CardHeader>
         <CardContent className='px-6'>
-          <AnalyticsChart />
+          <AnalyticsChart data={trafficSeries} />
         </CardContent>
       </Card>
-      <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-4'>
-        <Card>
-          <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
-            <CardTitle className='text-sm font-medium'>Total Clicks</CardTitle>
-            <svg
-              xmlns='http://www.w3.org/2000/svg'
-              viewBox='0 0 24 24'
-              fill='none'
-              stroke='currentColor'
-              strokeLinecap='round'
-              strokeLinejoin='round'
-              strokeWidth='2'
-              className='h-4 w-4 text-muted-foreground'
-            >
-              <path d='M3 3v18h18' />
-              <path d='M7 15l4-4 4 4 4-6' />
-            </svg>
-          </CardHeader>
-          <CardContent>
-            <div className='text-2xl font-semibold tracking-tight'>1,248</div>
-            <p className='text-xs text-muted-foreground'>+12.4% vs last week</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
-            <CardTitle className='text-sm font-medium'>
-              Unique Visitors
-            </CardTitle>
-            <svg
-              xmlns='http://www.w3.org/2000/svg'
-              viewBox='0 0 24 24'
-              fill='none'
-              stroke='currentColor'
-              strokeLinecap='round'
-              strokeLinejoin='round'
-              strokeWidth='2'
-              className='h-4 w-4 text-muted-foreground'
-            >
-              <circle cx='12' cy='7' r='4' />
-              <path d='M6 21v-2a6 6 0 0 1 12 0v2' />
-            </svg>
-          </CardHeader>
-          <CardContent>
-            <div className='text-2xl font-semibold tracking-tight'>832</div>
-            <p className='text-xs text-muted-foreground'>+5.8% vs last week</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
-            <CardTitle className='text-sm font-medium'>Bounce Rate</CardTitle>
-            <svg
-              xmlns='http://www.w3.org/2000/svg'
-              viewBox='0 0 24 24'
-              fill='none'
-              stroke='currentColor'
-              strokeLinecap='round'
-              strokeLinejoin='round'
-              strokeWidth='2'
-              className='h-4 w-4 text-muted-foreground'
-            >
-              <path d='M3 12h6l3 6 3-6h6' />
-            </svg>
-          </CardHeader>
-          <CardContent>
-            <div className='text-2xl font-semibold tracking-tight'>42%</div>
-            <p className='text-xs text-muted-foreground'>-3.2% vs last week</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
-            <CardTitle className='text-sm font-medium'>Avg. Session</CardTitle>
-            <svg
-              xmlns='http://www.w3.org/2000/svg'
-              viewBox='0 0 24 24'
-              fill='none'
-              stroke='currentColor'
-              strokeLinecap='round'
-              strokeLinejoin='round'
-              strokeWidth='2'
-              className='h-4 w-4 text-muted-foreground'
-            >
-              <circle cx='12' cy='12' r='10' />
-              <path d='M12 6v6l4 2' />
-            </svg>
-          </CardHeader>
-          <CardContent>
-            <div className='text-2xl font-semibold tracking-tight'>3m 24s</div>
-            <p className='text-xs text-muted-foreground'>+18s vs last week</p>
-          </CardContent>
-        </Card>
-      </div>
-      <div className='grid grid-cols-1 gap-4 lg:grid-cols-7'>
-        <Card className='col-span-1 lg:col-span-4'>
+
+      <div className='grid grid-cols-1 gap-4 lg:grid-cols-12'>
+        <Card className='lg:col-span-5'>
           <CardHeader>
-            <CardTitle>Referrers</CardTitle>
-            <CardDescription>Top sources driving traffic</CardDescription>
+            <CardTitle>Conversion Funnel</CardTitle>
+            <CardDescription>
+              End-to-end storefront to paid order completion
+            </CardDescription>
+          </CardHeader>
+          <CardContent className='space-y-4'>
+            {CONVERSION_FUNNEL.map((stage) => (
+              <Progress key={stage.label} value={stage.rate}>
+                <div className='flex items-center justify-between gap-2'>
+                  <ProgressLabel className='text-xs font-medium'>
+                    {stage.label}
+                  </ProgressLabel>
+                  <ProgressValue>
+                    {stage.count} ({stage.rate}%)
+                  </ProgressValue>
+                </div>
+                <ProgressTrack>
+                  <ProgressIndicator />
+                </ProgressTrack>
+              </Progress>
+            ))}
+          </CardContent>
+        </Card>
+
+        <Card className='lg:col-span-4'>
+          <CardHeader>
+            <CardTitle>Top Referrers</CardTitle>
+            <CardDescription>Primary acquisition channels</CardDescription>
           </CardHeader>
           <CardContent>
             <SimpleBarList
               items={[
-                { name: 'Direct', value: 512 },
-                { name: 'Product Hunt', value: 238 },
-                { name: 'Twitter', value: 174 },
-                { name: 'Blog', value: 104 },
+                { name: 'Direct & Organic Search', value: 512 },
+                { name: 'GitHub & Developer Docs', value: 284 },
+                { name: 'Product Hunt Launch', value: 198 },
+                { name: 'Partner Integrations', value: 124 },
               ]}
               barClass='bg-primary'
               valueFormatter={(n) => `${n}`}
             />
           </CardContent>
         </Card>
-        <Card className='col-span-1 lg:col-span-3'>
+
+        <Card className='lg:col-span-3'>
           <CardHeader>
             <CardTitle>Devices</CardTitle>
-            <CardDescription>How users access your app</CardDescription>
+            <CardDescription>Session breakdown by client</CardDescription>
           </CardHeader>
           <CardContent>
             <SimpleBarList
@@ -171,9 +129,9 @@ function SimpleBarList({
               <div className='mb-1 truncate text-xs text-muted-foreground'>
                 {i.name}
               </div>
-              <div className='h-2.5 w-full rounded-full bg-muted'>
+              <div className='h-2 w-full rounded-full bg-muted'>
                 <div
-                  className={`h-2.5 rounded-full ${barClass}`}
+                  className={`h-2 rounded-full ${barClass}`}
                   style={{ width }}
                 />
               </div>

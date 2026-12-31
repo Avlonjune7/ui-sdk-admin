@@ -10,18 +10,18 @@
 - **根路由与全局 `<Toaster />`**：[src/routes/__root.tsx](./src/routes/__root.tsx)
 - **全局样式与 `@layer ui-sdk` 置顶声明**：[src/styles/index.css](./src/styles/index.css)
 - **主题色板 SSOT**：[src/styles/theme.css](./src/styles/theme.css)
-- **UI SDK 基础组件层**：`src/components/ui/*` 与 [src/components/password-input.tsx](./src/components/password-input.tsx)（全部基于 `@ui-sdk/react/*` 子路径构建，含 `Label`、`PasswordInput`、`Combobox`、`NumberInput`、`FileInput`、`Tree`、`Breadcrumb`、`Toolbar`、`useShortcut` 等原语）
+- **UI SDK 基础组件层**：`src/components/ui/*` 与 [src/components/password-input.tsx](./src/components/password-input.tsx)（全部基于 `@ui-sdk/react/*` 子路径构建，含 `Label`、`PasswordInput`、`Combobox`、`NumberInput`、`FileInput`、`Tree`、`Breadcrumb`、`SegmentedControl`、`Progress`、`Meter`、`Timeline`、`Stepper`、`HoverCard`、`Toolbar`、`useShortcut` 等原语及基于 Recharts 的 [src/components/ui/chart.tsx](./src/components/ui/chart.tsx) 语义容器）
 - **全局状态与偏好 Context**：`src/context/*`（`theme-provider.tsx`、`direction-provider.tsx`、`layout-provider.tsx`、`font-provider.tsx`、`search-provider.tsx`）
 - **核心共享业务组件**：
-  - 顶栏与通用操作片段：[src/components/layout/header.tsx](./src/components/layout/header.tsx)、[src/components/layout/header-actions.tsx](./src/components/layout/header-actions.tsx)（多页面共用的无包裹层搜索/主题/配置/账户操作组）
+  - 顶栏与通用操作片段：[src/components/layout/header.tsx](./src/components/layout/header.tsx)、[src/components/layout/header-actions.tsx](./src/components/layout/header-actions.tsx)（多页面共用的无包裹层搜索/主题/通知中心/配置/账户操作组）、[src/components/notification-bell.tsx](./src/components/notification-bell.tsx)（未读计数、分类筛选与已读管理 Popover）
   - 模态框关闭回焦适配：[src/lib/resolve-final-focus.ts](./src/lib/resolve-final-focus.ts)（`Dialog`、`Sheet`、`AlertDialog` 共用 `finalFocus` / `onCloseAutoFocus` 桥接）
   - 外观/布局/方向抽屉：[src/components/config-drawer.tsx](./src/components/config-drawer.tsx)
   - 全局命令面板：[src/components/command-menu.tsx](./src/components/command-menu.tsx)
-  - 日期选择器（`Date` ↔ ISO `"YYYY-MM-DD"` 桥接，按业务场域传 `min` / `max`）：[src/components/date-picker.tsx](./src/components/date-picker.tsx)
+  - 日期与日期范围选择器（`Date` ↔ ISO `"YYYY-MM-DD"` 桥接，按业务场域传 `min` / `max` 及快捷预设区间）：[src/components/date-picker.tsx](./src/components/date-picker.tsx)、[src/components/date-range-picker.tsx](./src/components/date-range-picker.tsx)
   - 破坏性操作确认框（`AlertDialog` + `data-agent-confirm` 人工确认门禁）：[src/components/confirm-dialog.tsx](./src/components/confirm-dialog.tsx)
   - 表单下拉封装（自适应 `<FormField>` 内外上下文）：[src/components/select-dropdown.tsx](./src/components/select-dropdown.tsx)
   - 数据表格套件与 URL 状态同步：`src/components/data-table/*`（悬浮批量操作栏基于 `@ui-sdk/react/toolbar` 单 Tab 停靠构建）、[src/hooks/use-table-url-state.ts](./src/hooks/use-table-url-state.ts)（分页、筛选、排序全量 URL 同步）、[src/components/empty-state.tsx](./src/components/empty-state.tsx)（空状态与一键重置筛选）
-- **业务页面模块**：`src/features/{dashboard,tasks,users,apps,chats,settings,auth,errors}/*`
+- **业务页面模块**：`src/features/{dashboard,tasks,users,apps,chats,settings,auth,errors}/*`（含确定性周期联动 Dashboard 与 CSV 导出、`Tasks` 的 `Table ⇄ Kanban` URL 同步双视图与 `/tasks/$taskId` 主从详情页、`Settings` 下的 `Billing & Usage` 与 `API Keys` 权限密钥管理）
 - **浏览器测试严格模式初始化**：[src/test-utils/setup.ts](./src/test-utils/setup.ts)
 
 ## UI SDK 核心不变量（严禁破坏）

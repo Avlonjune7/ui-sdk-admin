@@ -1,82 +1,101 @@
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from 'recharts'
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ReferenceLine,
+  XAxis,
+  YAxis,
+} from 'recharts'
+import {
+  type ChartConfig,
+  ChartContainer,
+  ChartLegend,
+  ChartLegendContent,
+  ChartTooltip,
+  ChartTooltipContent,
+} from '@/components/ui/chart'
+import { type RevenuePoint } from '../data/dashboard-data'
 
-const data = [
-  {
-    name: 'Jan',
-    total: Math.floor(Math.random() * 5000) + 1000,
+const overviewChartConfig = {
+  current: {
+    label: 'Current period',
+    color: 'var(--chart-1)',
   },
-  {
-    name: 'Feb',
-    total: Math.floor(Math.random() * 5000) + 1000,
+  previous: {
+    label: 'Previous period',
+    color: 'var(--chart-2)',
   },
-  {
-    name: 'Mar',
-    total: Math.floor(Math.random() * 5000) + 1000,
-  },
-  {
-    name: 'Apr',
-    total: Math.floor(Math.random() * 5000) + 1000,
-  },
-  {
-    name: 'May',
-    total: Math.floor(Math.random() * 5000) + 1000,
-  },
-  {
-    name: 'Jun',
-    total: Math.floor(Math.random() * 5000) + 1000,
-  },
-  {
-    name: 'Jul',
-    total: Math.floor(Math.random() * 5000) + 1000,
-  },
-  {
-    name: 'Aug',
-    total: Math.floor(Math.random() * 5000) + 1000,
-  },
-  {
-    name: 'Sep',
-    total: Math.floor(Math.random() * 5000) + 1000,
-  },
-  {
-    name: 'Oct',
-    total: Math.floor(Math.random() * 5000) + 1000,
-  },
-  {
-    name: 'Nov',
-    total: Math.floor(Math.random() * 5000) + 1000,
-  },
-  {
-    name: 'Dec',
-    total: Math.floor(Math.random() * 5000) + 1000,
-  },
-]
+} satisfies ChartConfig
 
-export function Overview() {
+function formatCompactCurrency(value: number) {
+  if (value >= 1000) {
+    return `$${Math.round(value / 1000)}k`
+  }
+  return `$${value}`
+}
+
+export function Overview({
+  data,
+  averageRevenue,
+}: {
+  data: RevenuePoint[]
+  averageRevenue: number
+}) {
   return (
-    <ResponsiveContainer width='100%' height={350}>
-      <BarChart data={data}>
+    <ChartContainer config={overviewChartConfig} className='h-80 w-full'>
+      <AreaChart
+        data={data}
+        margin={{ top: 10, right: 12, left: 4, bottom: 0 }}
+      >
+        <CartesianGrid vertical={false} strokeDasharray='3 3' />
         <XAxis
-          dataKey='name'
-          stroke='var(--muted-foreground)'
-          fontSize={12}
+          dataKey='label'
           tickLine={false}
           axisLine={false}
+          tickMargin={8}
+          fontSize={12}
         />
         <YAxis
-          direction='ltr'
-          stroke='var(--muted-foreground)'
-          fontSize={12}
           tickLine={false}
           axisLine={false}
-          tickFormatter={(value) => `$${value}`}
+          tickMargin={6}
+          fontSize={12}
+          width={48}
+          tickFormatter={formatCompactCurrency}
         />
-        <Bar
-          dataKey='total'
-          fill='currentColor'
-          radius={[4, 4, 0, 0]}
-          className='fill-primary'
+        <ChartTooltip
+          content={
+            <ChartTooltipContent
+              valueFormatter={(val) =>
+                typeof val === 'number' ? `$${val.toLocaleString()}` : val
+              }
+            />
+          }
         />
-      </BarChart>
-    </ResponsiveContainer>
+        <ReferenceLine
+          y={averageRevenue}
+          stroke='var(--chart-3)'
+          strokeDasharray='4 4'
+        />
+        <Area
+          type='monotone'
+          dataKey='previous'
+          stroke='var(--color-previous)'
+          strokeWidth={1.75}
+          strokeDasharray='4 4'
+          fill='var(--color-previous)'
+          fillOpacity={0.05}
+        />
+        <Area
+          type='monotone'
+          dataKey='current'
+          stroke='var(--color-current)'
+          strokeWidth={2}
+          fill='var(--color-current)'
+          fillOpacity={0.14}
+        />
+        <ChartLegend content={<ChartLegendContent />} />
+      </AreaChart>
+    </ChartContainer>
   )
 }

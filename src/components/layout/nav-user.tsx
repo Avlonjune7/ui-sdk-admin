@@ -87,7 +87,7 @@ export function NavUser({ user }: NavUserProps) {
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuGroup>
-                <DropdownMenuItem>
+                <DropdownMenuItem render={<Link to='/settings/billing' />}>
                   <Sparkles />
                   Upgrade to Pro
                 </DropdownMenuItem>
@@ -98,7 +98,7 @@ export function NavUser({ user }: NavUserProps) {
                   <BadgeCheck />
                   Account
                 </DropdownMenuItem>
-                <DropdownMenuItem render={<Link to='/settings' />}>
+                <DropdownMenuItem render={<Link to='/settings/billing' />}>
                   <CreditCard />
                   Billing
                 </DropdownMenuItem>

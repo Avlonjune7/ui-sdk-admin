@@ -31,6 +31,8 @@ type TaskMutateDrawerProps = {
   onOpenChange: (open: boolean) => void
   onOpenChangeComplete?: (open: boolean) => void
   currentRow?: Task
+  defaultStatus?: string
+  onSave?: (data: TaskForm) => void
 }
 
 const formSchema = z.object({
@@ -48,20 +50,30 @@ export function TasksMutateDrawer({
   onOpenChange,
   onOpenChangeComplete,
   currentRow,
+  defaultStatus,
+  onSave,
 }: TaskMutateDrawerProps) {
   const isUpdate = !!currentRow
 
   const form = useForm<TaskForm>({
     resolver: zodResolver(formSchema),
-    defaultValues: currentRow ?? {
-      title: '',
-      status: '',
-      label: '',
-      priority: '',
-    },
+    defaultValues: currentRow
+      ? {
+          title: currentRow.title,
+          status: currentRow.status,
+          label: currentRow.label,
+          priority: currentRow.priority,
+        }
+      : {
+          title: '',
+          status: defaultStatus ?? '',
+          label: '',
+          priority: '',
+        },
   })
 
   const onSubmit = (data: TaskForm) => {
+    onSave?.(data)
     onOpenChange(false)
     form.reset()
     showSubmittedData(data)

@@ -23,7 +23,7 @@
 | --- | --- | --- |
 | 内嵌细项 | `rounded-sm`（`4px`） | 下拉菜单项、选择器选项 |
 | 基础交互控件 | `rounded-md`（`6px`） | 按钮（含常规 `size="icon*"`）、输入框、筛选、分页、OTP 组两端、日历日期格 |
-| 紧凑浮层与分段器 | `rounded-lg`（`8px`） | `DropdownMenu`、`SelectContent`、`Popover`、`TabsList`、`Toast`、`Alert` |
+| 紧凑浮层与分段器 | `rounded-lg`（`8px`） | `DropdownMenu`、`SelectContent`、`Popover`、`TabsList`、`SegmentedControl`、`ChartTooltip`、`Toast`、`Alert` |
 | 内容卡片容器 | `rounded-xl`（`12px`） | `Card`、数据表格外框、Apps 集成卡、通知设置行卡片 |
 | 独立大面板 | `rounded-2xl`（`16px`） | `Dialog`、`AlertDialog`、`Sheet`（贴边单侧圆角）、`SidebarInset`、悬浮批量操作栏 |
 | 胶囊与独立圆钮 | `rounded-full` | 状态 `Badge`、顶栏独立图标（主题切换、配置抽屉、用户头像）与弹窗关闭钮 |
@@ -34,6 +34,6 @@
 ## 交互与双向布局约定
 
 - **模态、动画收尾与 Agent 门禁**：短表单/导入/邀请用 `Dialog`，多字段编辑与外观抽屉用 `Sheet`，破坏性确认用 `ConfirmDialog`（基于 `AlertDialog`，加载态锁定关闭并为确认钮挂载 `data-agent-confirm` 人工确认门禁）。行编辑/删除弹窗通过 `onOpenChangeComplete` 在退场动画结束后清理行数据，避免固定延时竞态；三者共用 [src/lib/resolve-final-focus.ts](./src/lib/resolve-final-focus.ts) 衔接 UI SDK 原生焦点恢复链。
-- **通知与回显脱敏**：全局 [src/components/ui/toast.tsx](./src/components/ui/toast.tsx) 在桌面与移动端均默认置于底部末端（`side="bottom"`、`align="end"`），支持显式传参覆盖；演示表单提交反馈不回显密码、确认密码或一次性验证码明文。
-- **空状态、面包屑与中后台扩展原语**：表格与列表无匹配结果统一使用 [src/components/empty-state.tsx](./src/components/empty-state.tsx)（筛选态下提供一键重置入口，异步加载态使用 `Skeleton` 占位）；层级导航使用 [src/components/ui/breadcrumb.tsx](./src/components/ui/breadcrumb.tsx)；异步检索/多选标签、数值步进、拖拽上传与权限树统一使用 `src/components/ui/{combobox,number-input,file-input,tree}.tsx`。
+- **通知与回显脱敏**：全局 [src/components/ui/toast.tsx](./src/components/ui/toast.tsx) 在桌面与移动端均默认置于底部末端（`side="bottom"`、`align="end"`），支持显式传参覆盖；演示表单提交反馈与 API 密钥创建提示不回显密码、确认密码、一次性验证码或完整密钥明文（一次性密钥揭示区域挂载 `data-agent-hidden` 避免被 Agent 读取）。
+- **空状态、面包屑与中后台扩展原语**：表格与列表无匹配结果统一使用 [src/components/empty-state.tsx](./src/components/empty-state.tsx)（筛选态下提供一键重置入口，异步加载态使用 `Skeleton` 占位）；层级导航使用 [src/components/ui/breadcrumb.tsx](./src/components/ui/breadcrumb.tsx)；周期/视图分段切换、进度与配额量计、审计时间线、多步向导、悬停预览卡、异步检索、数值步进、拖拽上传与权限树统一使用 `src/components/ui/{segmented-control,progress,meter,timeline,stepper,hover-card,combobox,number-input,file-input,tree,chart}.tsx`。
 - **全量 RTL 双向排版**：边距、定位、边框与圆角统一使用逻辑属性（`ms/me`、`ps/pe`、`inset-s/e`、`border-s/e`、`rounded-s/e`、`text-start/end`），侧向浮层优先采用 `side="start|end"`，方向性箭头添加 `rtl:rotate-180`。

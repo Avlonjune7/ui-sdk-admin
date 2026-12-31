@@ -1,6 +1,13 @@
+import { format } from 'date-fns'
+import { Link } from '@tanstack/react-router'
 import { type ColumnDef } from '@tanstack/react-table'
 import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from '@/components/ui/hover-card'
 import {
   type DataTableFeatures,
   DataTableColumnHeader,
@@ -39,7 +46,52 @@ export const tasksColumns: ColumnDef<DataTableFeatures, Task>[] = [
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title='Task' />
     ),
-    cell: ({ row }) => <div className='w-20'>{row.getValue('id')}</div>,
+    cell: ({ row }) => {
+      const task = row.original
+      if (!task.assignee && !task.description) {
+        return <div className='w-20'>{task.id}</div>
+      }
+      return (
+        <div className='w-20'>
+          <HoverCard delay={250} closeDelay={120}>
+            <HoverCardTrigger
+              render={
+                <Link
+                  to='/tasks/$taskId'
+                  params={{ taskId: task.id }}
+                  className='font-medium hover:underline'
+                />
+              }
+            >
+              {task.id}
+            </HoverCardTrigger>
+            <HoverCardContent className='w-72'>
+              <div className='space-y-1.5'>
+                <div className='flex items-center justify-between gap-2'>
+                  <span className='text-xs font-semibold text-muted-foreground'>
+                    {task.id}
+                  </span>
+                  {task.assignee && (
+                    <Badge variant='secondary'>{task.assignee}</Badge>
+                  )}
+                </div>
+                <p className='text-sm leading-snug font-medium'>{task.title}</p>
+                {task.description && (
+                  <p className='line-clamp-2 text-xs text-muted-foreground'>
+                    {task.description}
+                  </p>
+                )}
+                {task.dueDate && (
+                  <p className='pt-1 text-[11px] text-muted-foreground tabular-nums'>
+                    Due {format(task.dueDate, 'MMM d, yyyy')}
+                  </p>
+                )}
+              </div>
+            </HoverCardContent>
+          </HoverCard>
+        </div>
+      )
+    },
     enableSorting: false,
     enableHiding: false,
   },
