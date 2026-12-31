@@ -1,7 +1,7 @@
 import { useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { Separator } from '@/components/ui/separator'
-import { SidebarTrigger } from '@/components/ui/sidebar'
+import { SidebarTrigger, useSidebar } from '@/components/ui/sidebar'
 
 type HeaderProps = React.HTMLAttributes<HTMLElement> & {
   fixed?: boolean
@@ -15,6 +15,8 @@ export function Header({
   ref,
   ...props
 }: HeaderProps) {
+  const { isMobile, open } = useSidebar()
+  const showHeaderTrigger = isMobile || !open
   const headerRef = useRef<HTMLElement>(null)
   useImperativeHandle(ref, () => headerRef.current!, [])
   const [scrolled, setScrolled] = useState(false)
@@ -45,7 +47,7 @@ export function Header({
     <header
       ref={headerRef}
       className={cn(
-        'z-50 h-16',
+        'z-50 h-16 peer-data-[variant=sidebar]:border-b',
         fixed && 'header-fixed peer/header sticky top-0 w-[inherit]',
         isElevated ? 'shadow-xs' : 'shadow-none',
         className
@@ -59,8 +61,14 @@ export function Header({
             'after:absolute after:inset-0 after:-z-10 after:bg-background/20 after:backdrop-blur-lg'
         )}
       >
-        <SidebarTrigger variant='outline' className='max-md:scale-125' />
-        <Separator orientation='vertical' className='h-6' />
+        {showHeaderTrigger && (
+          <>
+            <SidebarTrigger className='size-8 text-muted-foreground hover:text-foreground max-md:scale-110' />
+            {children ? (
+              <Separator orientation='vertical' className='h-5' />
+            ) : null}
+          </>
+        )}
         {children}
       </div>
     </header>

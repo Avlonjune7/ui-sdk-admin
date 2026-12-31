@@ -13,6 +13,9 @@ describe('NotificationBell', () => {
       <NotificationBell onSelectNotification={onSelect} />
     )
 
+    const unreadBadge = screen.container.querySelector('[data-slot="badge"]')
+    expect(unreadBadge?.getAttribute('data-variant')).toBe('destructive')
+
     const openResult = await agent.act({
       steps: [{ ref: 'Open notifications', action: 'press' }],
     })

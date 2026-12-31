@@ -236,6 +236,11 @@ function SidebarConfig() {
       >
         {[
           {
+            value: 'sidebar',
+            label: 'Sidebar',
+            icon: IconSidebarSidebar,
+          },
+          {
             value: 'inset',
             label: 'Inset',
             icon: IconSidebarInset,
@@ -245,17 +250,12 @@ function SidebarConfig() {
             label: 'Floating',
             icon: IconSidebarFloating,
           },
-          {
-            value: 'sidebar',
-            label: 'Sidebar',
-            icon: IconSidebarSidebar,
-          },
         ].map((item) => (
           <RadioGroupItem key={item.value} item={item} />
         ))}
       </RadioGroup>
       <div id='sidebar-description' className='sr-only'>
-        Choose between inset, floating, or standard sidebar layout
+        Choose between standard sidebar, inset, or floating layout
       </div>
     </div>
   )

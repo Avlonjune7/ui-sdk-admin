@@ -207,8 +207,9 @@ export function NotificationBell({
         <Bell className='size-[1.15rem]' aria-hidden='true' />
         {unreadCount > 0 && (
           <Badge
+            variant='destructive'
             aria-hidden='true'
-            className='pointer-events-none absolute -inset-e-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] leading-none tabular-nums'
+            className='pointer-events-none absolute -inset-e-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] leading-none font-semibold tabular-nums'
           >
             {unreadCount}
           </Badge>

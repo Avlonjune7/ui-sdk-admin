@@ -33,7 +33,7 @@ export function TeamSwitcher({ teams }: TeamSwitcherProps) {
   if (!activeTeam) return null
 
   return (
-    <SidebarMenu>
+    <SidebarMenu className='min-w-0 flex-1'>
       <SidebarMenuItem>
         <DropdownMenu>
           <DropdownMenuTrigger
@@ -51,7 +51,7 @@ export function TeamSwitcher({ teams }: TeamSwitcherProps) {
               <span className='truncate font-semibold'>{activeTeam.name}</span>
               <span className='truncate text-xs'>{activeTeam.plan}</span>
             </div>
-            <ChevronsUpDown className='ms-auto' />
+            <ChevronsUpDown className='ms-auto size-3.5 text-muted-foreground' />
           </DropdownMenuTrigger>
           <DropdownMenuContent
             className='w-(--anchor-width) min-w-56 rounded-lg'

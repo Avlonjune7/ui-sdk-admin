@@ -1,6 +1,7 @@
 import { createRef } from 'react'
 import { expect, it } from 'vitest'
 import { render } from 'vitest-browser-react'
+import { page } from 'vitest/browser'
 import { SidebarProvider } from '@/components/ui/sidebar'
 import { Header } from './header'
 
@@ -37,4 +38,30 @@ it('exposes the header ref and only elevates for its own scroll ancestors', asyn
   await expect.element(header).toHaveClass('shadow-none')
   await screen.unmount()
   expect(ref.current).toBeNull()
+})
+
+it('hides duplicate header SidebarTrigger when desktop sidebar is expanded and reveals it when collapsed', async () => {
+  await page.viewport(1280, 900)
+  const expanded = await render(
+    <SidebarProvider defaultOpen>
+      <Header>
+        <span>Topbar content</span>
+      </Header>
+    </SidebarProvider>
+  )
+  await expect
+    .element(expanded.getByRole('button', { name: 'Toggle Sidebar' }))
+    .not.toBeInTheDocument()
+  await expanded.unmount()
+
+  const collapsed = await render(
+    <SidebarProvider defaultOpen={false}>
+      <Header>
+        <span>Topbar content</span>
+      </Header>
+    </SidebarProvider>
+  )
+  await expect
+    .element(collapsed.getByRole('button', { name: 'Toggle Sidebar' }))
+    .toBeVisible()
 })
