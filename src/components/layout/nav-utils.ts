@@ -1,10 +1,12 @@
 import { type AuthUser, hasRole } from '@/stores/auth-store'
-import { type NavItem } from './types'
+import { type NavGroup, type NavItem } from './types'
 
-export function filterNavItemsByRole(
-  items: NavItem[],
+export function getVisibleNavItems(
+  { roles, items }: NavGroup,
   user: AuthUser | null
 ): NavItem[] {
+  if (!hasRole(user, roles)) return []
+
   const result: NavItem[] = []
   for (const item of items) {
     if (!hasRole(user, item.roles)) continue

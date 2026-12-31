@@ -12,7 +12,7 @@
 ## Checklist
 
 - [ ] I have read the [Contributing Guide](./CONTRIBUTING.md)
-- [ ] `pnpm check && pnpm format:check` exits with `0`
+- [ ] `pnpm check` exits with `0`
 
 ## Related Issue
 

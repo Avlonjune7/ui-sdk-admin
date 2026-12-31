@@ -1,7 +1,7 @@
 import React from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { ArrowRight, ChevronRight, Laptop, Moon, Sun } from 'lucide-react'
-import { hasRole, useAuthStore } from '@/stores/auth-store'
+import { useAuthStore } from '@/stores/auth-store'
 import { useSearch } from '@/context/search-provider'
 import { useTheme } from '@/context/theme-provider'
 import {
@@ -14,7 +14,7 @@ import {
   CommandSeparator,
 } from '@/components/ui/command'
 import { sidebarData } from './layout/data/sidebar-data'
-import { filterNavItemsByRole } from './layout/nav-utils'
+import { getVisibleNavItems } from './layout/nav-utils'
 import { ScrollArea } from './ui/scroll-area'
 
 export function CommandMenu() {
@@ -38,8 +38,7 @@ export function CommandMenu() {
         <CommandEmpty>No results found.</CommandEmpty>
         <CommandList className='max-h-none overflow-visible'>
           {sidebarData.navGroups.map((group) => {
-            if (!hasRole(user, group.roles)) return null
-            const visibleItems = filterNavItemsByRole(group.items, user)
+            const visibleItems = getVisibleNavItems(group, user)
             if (visibleItems.length === 0) return null
 
             return (

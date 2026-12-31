@@ -1,27 +1,14 @@
 import z from 'zod'
 import { createFileRoute } from '@tanstack/react-router'
 import { Users } from '@/features/users'
-import { roles } from '@/features/users/data/data'
+import { userRoleSchema, userStatusSchema } from '@/features/users/data/schema'
 
 const usersSearchSchema = z.object({
   page: z.number().int().min(1).optional().catch(1),
   pageSize: z.number().int().min(1).max(100).optional().catch(10),
   // Facet filters
-  status: z
-    .array(
-      z.union([
-        z.literal('active'),
-        z.literal('inactive'),
-        z.literal('invited'),
-        z.literal('suspended'),
-      ])
-    )
-    .optional()
-    .catch([]),
-  role: z
-    .array(z.enum(roles.map((r) => r.value as (typeof roles)[number]['value'])))
-    .optional()
-    .catch([]),
+  status: z.array(userStatusSchema).optional().catch([]),
+  role: z.array(userRoleSchema).optional().catch([]),
   // Per-column text filter (example for username)
   username: z.string().optional().catch(''),
   // Sorting state

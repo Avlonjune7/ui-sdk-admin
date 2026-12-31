@@ -1,5 +1,5 @@
-import { roles } from './data'
-import { type User, type UserStatus } from './schema'
+import { roles, statuses } from './data'
+import { type User } from './schema'
 
 const FIRST_NAMES = [
   'Alice',
@@ -36,13 +36,6 @@ const LAST_NAMES = [
   'Davis',
 ] as const
 
-const STATUSES: readonly UserStatus[] = [
-  'active',
-  'inactive',
-  'invited',
-  'suspended',
-]
-
 const BASE_TIMESTAMP = Date.UTC(2026, 8, 15, 12, 0, 0)
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -61,7 +54,7 @@ export const users: User[] = Array.from({ length: 68 }, (_, index) => {
     username,
     email,
     phoneNumber: `+1415555${phoneSuffix}`,
-    status: STATUSES[(index * 3) % STATUSES.length],
+    status: statuses[(index * 3) % statuses.length].value,
     role: roles[(index * 3 + 1) % roles.length].value,
     createdAt: new Date(BASE_TIMESTAMP - (68 - index) * DAY_MS),
     updatedAt: new Date(BASE_TIMESTAMP - ((68 - index) % 10) * DAY_MS),

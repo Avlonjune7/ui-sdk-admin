@@ -6,8 +6,8 @@ Setup instructions, architecture invariants, and visual design rules are maintai
 - Engineering invariants & verification: [AGENTS.md](../AGENTS.md)
 - Theme SSOT & UI customization boundaries: [DESIGN.md](../DESIGN.md)
 
-Before opening a Pull Request, ensure both unified checks exit with code `0`:
+Before opening a Pull Request, ensure the unified check exits with code `0`:
 
 ```bash
-pnpm check && pnpm format:check
+pnpm check
 ```

@@ -131,7 +131,7 @@ describe('NavGroup active item', () => {
 
   it('hides role-restricted items and groups when the user lacks the role', async () => {
     mockLocation.current = new URL('/', 'http://app.test')
-    const screen = await render(
+    const navigation = (
       <SidebarProvider defaultOpen>
         <NavGroup
           title='Admin'
@@ -140,9 +140,17 @@ describe('NavGroup active item', () => {
             { title: 'Audit Log', url: '/audit', roles: ['superadmin'] },
           ]}
         />
+        <NavGroup
+          title='Restricted'
+          roles={['superadmin']}
+          items={[{ title: 'Reports', url: '/reports' }]}
+        />
       </SidebarProvider>
     )
 
+    const screen = await render(navigation)
+    expect(screen.container.textContent).not.toContain('Restricted')
+    expect(screen.container.textContent).not.toContain('Reports')
     await expect
       .element(screen.getByRole('link', { name: 'Dashboard' }))
       .toBeVisible()
@@ -155,18 +163,9 @@ describe('NavGroup active item', () => {
       exp: 1_900_000_000,
     })
 
-    await screen.rerender(
-      <SidebarProvider defaultOpen>
-        <NavGroup
-          title='Admin'
-          items={[
-            { title: 'Dashboard', url: '/' },
-            { title: 'Audit Log', url: '/audit', roles: ['superadmin'] },
-          ]}
-        />
-      </SidebarProvider>
-    )
-
+    await expect
+      .element(screen.getByRole('link', { name: 'Reports' }))
+      .toBeVisible()
     await expect
       .element(screen.getByRole('link', { name: 'Audit Log' }))
       .toBeVisible()

@@ -13,7 +13,7 @@
 - **UI SDK 基础组件层**：`src/components/ui/*` 与 [src/components/password-input.tsx](./src/components/password-input.tsx)（全部基于 `@ui-sdk/react/*` 子路径构建，含 `Label`、`PasswordInput`、`Combobox`、`NumberInput`、`FileInput`、`Tree`、`Breadcrumb`、`Toolbar`、`useShortcut` 等原语）
 - **全局状态与偏好 Context**：`src/context/*`（`theme-provider.tsx`、`direction-provider.tsx`、`layout-provider.tsx`、`font-provider.tsx`、`search-provider.tsx`）
 - **核心共享业务组件**：
-  - 顶栏与通用操作片段：[src/components/layout/header.tsx](./src/components/layout/header.tsx)、[src/components/layout/header-actions.tsx](./src/components/layout/header-actions.tsx)（7 处页面共用的无包裹层搜索/主题/配置/账户操作组）
+  - 顶栏与通用操作片段：[src/components/layout/header.tsx](./src/components/layout/header.tsx)、[src/components/layout/header-actions.tsx](./src/components/layout/header-actions.tsx)（多页面共用的无包裹层搜索/主题/配置/账户操作组）
   - 模态框关闭回焦适配：[src/lib/resolve-final-focus.ts](./src/lib/resolve-final-focus.ts)（`Dialog`、`Sheet`、`AlertDialog` 共用 `finalFocus` / `onCloseAutoFocus` 桥接）
   - 外观/布局/方向抽屉：[src/components/config-drawer.tsx](./src/components/config-drawer.tsx)
   - 全局命令面板：[src/components/command-menu.tsx](./src/components/command-menu.tsx)

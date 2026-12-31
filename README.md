@@ -26,7 +26,7 @@ pnpm test:browser:install
 pnpm check
 ```
 
-`pnpm check` 全核并发运行 Prettier 格式校验、TypeScript、ESLint、Knip、Vitest 的 Chromium 测试和 Vite 生产构建。全部通过时命令退出码为 `0`，构建产物位于 `dist/`。单独运行浏览器测试用 `pnpm test`，查看全仓覆盖率用 `pnpm test:coverage`，单独构建用 `pnpm build`。
+`pnpm check` 全核并发运行 Prettier 格式校验、TypeScript、ESLint、Knip、Vitest 的 Chromium 测试和 Vite 生产构建。全部通过时命令退出码为 `0`，构建产物位于 `dist/`。需要逐项排查时，用 `pnpm check:serial` 按同一清单串行执行，遇到失败即停止。单独运行浏览器测试用 `pnpm test`，查看[配置范围](./vite.config.ts)内的测试覆盖率用 `pnpm test:coverage`，单独构建用 `pnpm build`。
 
 ## 技术栈与定制
 

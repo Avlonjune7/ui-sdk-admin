@@ -14,7 +14,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "check": "node scripts/check.mjs",
-    "check:serial": "prettier --check . && tsc -b && eslint . && knip && vitest run --browser.headless && vite build",
+    "check:serial": "node scripts/check.mjs --serial",
     "lint": "eslint .",
     "preview": "vite preview",
     "format:check": "prettier --check .",

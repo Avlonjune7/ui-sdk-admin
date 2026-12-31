@@ -1,48 +1,55 @@
 import { spawn } from 'node:child_process'
+import { delimiter, resolve } from 'node:path'
 import { performance } from 'node:perf_hooks'
 
+// Resolve project tools directly, including when launched with node.
+const toolPath = [resolve('node_modules/.bin'), process.env.PATH].join(delimiter)
+const serial = process.argv.includes('--serial')
 const tasks = [
-  { name: 'format', command: 'pnpm exec prettier --check .' },
-  { name: 'typecheck', command: 'pnpm exec tsc -b --pretty false' },
-  { name: 'lint', command: 'pnpm exec eslint .' },
-  { name: 'knip', command: 'pnpm exec knip' },
-  { name: 'test', command: 'pnpm exec vitest run --browser.headless' },
-  { name: 'build', command: 'pnpm exec vite build' },
+  { name: 'format', command: 'prettier --check .' },
+  { name: 'typecheck', command: 'tsc -b --pretty false' },
+  { name: 'lint', command: 'eslint .' },
+  { name: 'knip', command: 'knip' },
+  { name: 'test', command: 'vitest run --browser.headless' },
+  { name: 'build', command: 'vite build' },
 ]
 
 function runTask({ name, command }) {
   const start = performance.now()
   return new Promise((resolve) => {
     const child = spawn(command, {
-      stdio: ['ignore', 'pipe', 'pipe'],
+      stdio: serial ? 'inherit' : ['ignore', 'pipe', 'pipe'],
       shell: true,
-      env: { ...process.env, FORCE_COLOR: '1' },
+      env: { ...process.env, PATH: toolPath },
     })
 
     const chunks = []
-    child.stdout.on('data', (d) => chunks.push(d))
-    child.stderr.on('data', (d) => chunks.push(d))
+    child.stdout?.on('data', (d) => chunks.push(d))
+    child.stderr?.on('data', (d) => chunks.push(d))
 
-    child.on('error', (err) => {
-      const durationSec = ((performance.now() - start) / 1000).toFixed(2)
-      resolve({
-        name,
-        code: 1,
-        durationSec,
-        output: String(err),
-      })
-    })
-
-    child.on('close', (code) => {
-      const durationSec = ((performance.now() - start) / 1000).toFixed(2)
+    function finish(code, output) {
       resolve({
         name,
         code: code ?? 1,
-        durationSec,
-        output: Buffer.concat(chunks).toString('utf8').trim(),
+        durationSec: ((performance.now() - start) / 1000).toFixed(2),
+        output,
       })
+    }
+
+    child.on('error', (err) => finish(1, String(err)))
+    child.on('close', (code) => {
+      finish(code, Buffer.concat(chunks).toString('utf8').trim())
     })
   })
+}
+
+if (serial) {
+  for (const task of tasks) {
+    const { code, output } = await runTask(task)
+    if (output) process.stderr.write(output + '\n')
+    if (code !== 0) process.exit(code)
+  }
+  process.exit(0)
 }
 
 const suiteStart = performance.now()
@@ -62,4 +69,4 @@ for (const res of results) {
 }
 
 process.stdout.write(`Total check time: ${totalSec}s\n`)
-process.exit(exitCode)
+process.exitCode = exitCode
