@@ -58,7 +58,7 @@ export function Header({
     >
       <div
         className={cn(
-          'relative flex h-full items-center gap-3 p-4 max-[23rem]:gap-1.5 max-[23rem]:px-3 sm:gap-4',
+          'relative flex h-full items-center gap-1.5 px-3 py-4 sm:gap-4 sm:px-4',
           isElevated &&
             'after:absolute after:inset-0 after:-z-10 after:bg-background/20 after:backdrop-blur-lg'
         )}

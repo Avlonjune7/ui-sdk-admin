@@ -304,7 +304,7 @@ export function TasksKanban({ data }: { data: Task[] }) {
                         </Link>
 
                         <div className='mt-auto flex items-center justify-between gap-2 pt-1'>
-                          <div className='flex items-center gap-1.5'>
+                          <div className='flex min-w-0 flex-wrap items-center gap-1.5'>
                             {labelMeta && (
                               <Badge
                                 variant='outline'
@@ -314,9 +314,9 @@ export function TasksKanban({ data }: { data: Task[] }) {
                               </Badge>
                             )}
                             {priorityMeta && PriorityIcon && (
-                              <span className='inline-flex items-center gap-1 text-xs text-muted-foreground'>
+                              <span className='inline-flex items-center gap-1 text-xs whitespace-nowrap text-muted-foreground'>
                                 <PriorityIcon
-                                  className='size-3.5'
+                                  className='size-3.5 shrink-0'
                                   aria-hidden='true'
                                 />
                                 {priorityMeta.label}
@@ -325,7 +325,7 @@ export function TasksKanban({ data }: { data: Task[] }) {
                           </div>
                           {task.assignee && (
                             <Avatar
-                              className='size-6 border text-[10px]'
+                              className='size-6 shrink-0 border text-[10px]'
                               title={task.assignee}
                             >
                               <AvatarFallback>

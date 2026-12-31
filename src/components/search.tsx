@@ -19,7 +19,7 @@ export function Search({
       aria-keyshortcuts='Meta+K Control+K'
       {...props}
       className={cn(
-        'group relative h-8 w-full flex-1 justify-start text-sm font-normal text-muted-foreground sm:w-40 sm:pe-12 md:flex-none lg:w-52 xl:w-64',
+        'group relative h-8 w-full min-w-0 flex-1 shrink justify-start text-sm font-normal text-muted-foreground sm:w-40 sm:shrink-0 sm:pe-12 md:flex-none lg:w-52 xl:w-64',
         className
       )}
       onClick={(event, details) => {
