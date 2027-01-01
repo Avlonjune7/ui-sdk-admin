@@ -8,6 +8,7 @@ import {
   ChartTooltipContent,
 } from '@/components/ui/chart'
 import { type TrafficPoint } from '../data/dashboard-data'
+import { areaProps } from './area-props'
 
 const trafficConfig = {
   clicks: {
@@ -34,22 +35,8 @@ export function AnalyticsChart({ data }: { data: TrafficPoint[] }) {
         />
         <YAxis fontSize={12} tickLine={false} axisLine={false} width={42} />
         <ChartTooltip content={<ChartTooltipContent />} />
-        <Area
-          type='monotone'
-          dataKey='clicks'
-          stroke='var(--color-clicks)'
-          strokeWidth={2}
-          fill='var(--color-clicks)'
-          fillOpacity={0.14}
-        />
-        <Area
-          type='monotone'
-          dataKey='uniques'
-          stroke='var(--color-uniques)'
-          strokeWidth={1.75}
-          fill='var(--color-uniques)'
-          fillOpacity={0.08}
-        />
+        <Area {...areaProps('clicks')} />
+        <Area {...areaProps('uniques')} />
         <ChartLegend content={<ChartLegendContent />} />
       </AreaChart>
     </ChartContainer>

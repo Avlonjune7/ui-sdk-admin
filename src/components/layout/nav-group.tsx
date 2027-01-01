@@ -62,7 +62,11 @@ export function NavGroup(group: NavGroupProps) {
 }
 
 function NavBadge({ children }: { children: ReactNode }) {
-  return <Badge className='rounded-full px-1 py-0 text-xs'>{children}</Badge>
+  return (
+    <Badge variant='count' className='px-1 py-0'>
+      {children}
+    </Badge>
+  )
 }
 
 function SidebarMenuLink({ item }: { item: NavLink }) {

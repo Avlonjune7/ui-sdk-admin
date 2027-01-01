@@ -66,11 +66,11 @@ export function Reports() {
   }
 
   return (
-    <div className='space-y-4'>
-      <div className='grid gap-4 md:grid-cols-3'>
+    <div className='space-y-section'>
+      <div className='grid gap-cards @3xl/content:grid-cols-3'>
         {SLA_METERS.map((item) => (
           <Card key={item.label}>
-            <CardContent className='pt-6'>
+            <CardContent>
               <Meter value={item.value} max={item.max}>
                 <MeterLabel>{item.label}</MeterLabel>
                 <MeterValue>{item.display}</MeterValue>
@@ -96,11 +96,10 @@ export function Reports() {
           </div>
           <Button
             type='button'
-            variant='outline'
-            size='sm'
+            variant='secondary'
             onClick={handleLedgerExport}
           >
-            <Download className='size-4' aria-hidden='true' />
+            <Download aria-hidden='true' />
             Export monthly ledger
           </Button>
         </CardHeader>

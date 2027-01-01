@@ -1,7 +1,7 @@
 import { createAgent } from '@ui-sdk/react/agent'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
-import { userEvent } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 import { useAuthStore } from '@/stores/auth-store'
 import { toast, Toaster } from '@/components/ui/toast'
 import { SettingsApiKeys } from './api-keys'
@@ -23,6 +23,26 @@ describe('SaaS Settings: Billing & API Keys', () => {
     vi.restoreAllMocks()
     toast.dismiss()
     useAuthStore.getState().auth.reset()
+  })
+
+  it('fits every upgrade step and confirmation action on a narrow screen', async () => {
+    await page.viewport(320, 700)
+    try {
+      const screen = await render(<SettingsBilling />)
+      await screen.getByRole('button', { name: 'Change plan' }).click()
+      await document.fonts.ready
+      const dialog = screen.getByRole('dialog').element()
+      const steps = dialog.querySelector('[data-slot="stepper-list"]')!
+      expect(steps.scrollWidth).toBeLessThanOrEqual(steps.clientWidth)
+      await screen.getByRole('button', { name: 'Next' }).click()
+      await screen.getByRole('button', { name: 'Next' }).click()
+      await expect
+        .element(screen.getByRole('button', { name: 'Confirm plan change' }))
+        .toBeVisible()
+      expect(dialog.scrollWidth).toBeLessThanOrEqual(dialog.clientWidth)
+    } finally {
+      await page.viewport(1280, 900)
+    }
   })
 
   it('renders quota Meters and walks through Stepper plan upgrade with data-agent-confirm gate', async () => {

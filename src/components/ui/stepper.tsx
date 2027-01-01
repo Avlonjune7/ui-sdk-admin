@@ -25,7 +25,10 @@ function Stepper({
   return (
     <StepperPrimitive
       data-slot='stepper'
-      className={cn('flex w-full min-w-0 flex-col gap-4', className)}
+      className={cn(
+        '@container/stepper flex w-full min-w-0 flex-col gap-4',
+        className
+      )}
       {...props}
     />
   )
@@ -39,7 +42,7 @@ function StepperList({
     <StepperListPrimitive
       data-slot='stepper-list'
       className={cn(
-        'flex w-full items-center gap-2 overflow-x-auto py-1 data-vertical:flex-col data-vertical:items-stretch data-vertical:gap-3',
+        'flex w-full items-center gap-2 overflow-x-auto py-1 @max-md/stepper:data-horizontal:gap-1 data-vertical:flex-col data-vertical:items-stretch data-vertical:gap-3',
         className
       )}
       {...props}
@@ -55,7 +58,7 @@ function StepperItem({
     <StepperItemPrimitive
       data-slot='stepper-item'
       className={cn(
-        'group/stepper-item flex flex-1 items-center gap-2 last:flex-none data-disabled:opacity-50 data-vertical:flex-col data-vertical:items-start',
+        'group/stepper-item flex flex-1 items-center gap-2 last:flex-none data-disabled:opacity-50 @max-md/stepper:data-horizontal:gap-1 data-vertical:flex-col data-vertical:items-start',
         className
       )}
       {...props}
@@ -71,7 +74,7 @@ function StepperTrigger({
     <StepperTriggerPrimitive
       data-slot='stepper-trigger'
       className={cn(
-        'inline-flex shrink-0 items-center gap-2 rounded-md p-1 text-start outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'inline-flex shrink-0 items-center gap-2 rounded-lg p-1 text-start outline-none focus-visible:ring-2 focus-visible:ring-ring @max-md/stepper:data-horizontal:flex-col @max-md/stepper:data-horizontal:gap-1',
         className
       )}
       {...props}
@@ -103,7 +106,7 @@ function StepperTitle({
     <StepperTitlePrimitive
       data-slot='stepper-title'
       className={cn(
-        'text-sm leading-none font-medium whitespace-nowrap text-muted-foreground data-[complete]:text-foreground data-[current]:text-foreground',
+        'text-sm leading-none font-medium whitespace-nowrap text-muted-foreground data-[complete]:text-foreground data-[current]:text-foreground @max-md/stepper:data-horizontal:text-xs',
         className
       )}
       {...props}
@@ -132,7 +135,7 @@ function StepperSeparator({
     <StepperSeparatorPrimitive
       data-slot='stepper-separator'
       className={cn(
-        'ms-1 h-px min-w-4 flex-1 bg-border transition-colors group-last/stepper-item:hidden data-[complete]:bg-primary data-vertical:ms-4.5 data-vertical:h-5 data-vertical:w-px data-vertical:min-w-0',
+        'ms-1 h-px min-w-4 flex-1 bg-border transition-colors group-last/stepper-item:hidden data-[complete]:bg-primary @max-md/stepper:data-horizontal:ms-0 @max-md/stepper:data-horizontal:min-w-1 @max-md/stepper:data-horizontal:-translate-y-2 data-vertical:ms-4.5 data-vertical:h-5 data-vertical:w-px data-vertical:min-w-0',
         className
       )}
       {...props}
@@ -158,7 +161,7 @@ function StepperPrevious(
 ) {
   return (
     <StepperPreviousPrimitive
-      render={<Button variant='outline' />}
+      render={<Button variant='secondary' />}
       {...props}
     />
   )

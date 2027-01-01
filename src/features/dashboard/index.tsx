@@ -21,6 +21,7 @@ import { settingsLinks } from '@/components/layout/data/settings-links'
 import { Header } from '@/components/layout/header'
 import { HeaderActions } from '@/components/layout/header-actions'
 import { Main } from '@/components/layout/main'
+import { PageHeader } from '@/components/layout/page-header'
 import { TopNav } from '@/components/layout/top-nav'
 import { type NavLink } from '@/components/layout/types'
 import { Analytics } from './components/analytics'
@@ -64,47 +65,41 @@ export function Dashboard() {
       </Header>
 
       <Main className='space-y-4'>
-        <div className='flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between'>
-          <div>
-            <h1 className='text-2xl font-semibold tracking-tight'>Dashboard</h1>
-            <p className='text-sm text-muted-foreground'>
-              Deterministic revenue, channel mix, and operational SLA overview (
-              {snapshot.label.toLowerCase()}).
-            </p>
-          </div>
-          <div className='flex flex-wrap items-center gap-2'>
-            <SegmentedControl
-              aria-label='Reporting period'
-              value={period}
-              onValueChange={(next) => {
-                if (next) {
-                  setPeriod(next as DashboardPeriod)
-                  setDateRange(undefined)
-                }
-              }}
-            >
-              <SegmentedControlItem value='7d'>7D</SegmentedControlItem>
-              <SegmentedControlItem value='30d'>30D</SegmentedControlItem>
-              <SegmentedControlItem value='90d'>90D</SegmentedControlItem>
-              <SegmentedControlItem value='12m'>12M</SegmentedControlItem>
-            </SegmentedControl>
-            <DateRangePicker
-              anchorDate={new Date(2026, 9, 31)}
-              min='2020-01-01'
-              value={dateRange}
-              onChange={(nextRange) => {
-                setDateRange(nextRange)
-                if (nextRange?.from && nextRange?.to) {
-                  setPeriod(inferPeriodFromRange(nextRange))
-                }
-              }}
-            />
-            <Button type='button' onClick={handleExportCsv}>
-              <Download className='size-4' aria-hidden='true' />
-              Export CSV
-            </Button>
-          </div>
-        </div>
+        <PageHeader
+          title='Dashboard'
+          description={`Deterministic revenue, channel mix, and operational SLA overview (${snapshot.label.toLowerCase()}).`}
+        >
+          <SegmentedControl
+            aria-label='Reporting period'
+            value={period}
+            onValueChange={(next) => {
+              if (next) {
+                setPeriod(next as DashboardPeriod)
+                setDateRange(undefined)
+              }
+            }}
+          >
+            <SegmentedControlItem value='7d'>7D</SegmentedControlItem>
+            <SegmentedControlItem value='30d'>30D</SegmentedControlItem>
+            <SegmentedControlItem value='90d'>90D</SegmentedControlItem>
+            <SegmentedControlItem value='12m'>12M</SegmentedControlItem>
+          </SegmentedControl>
+          <DateRangePicker
+            anchorDate={new Date(2026, 9, 31)}
+            min='2020-01-01'
+            value={dateRange}
+            onChange={(nextRange) => {
+              setDateRange(nextRange)
+              if (nextRange?.from && nextRange?.to) {
+                setPeriod(inferPeriodFromRange(nextRange))
+              }
+            }}
+          />
+          <Button type='button' onClick={handleExportCsv}>
+            <Download aria-hidden='true' />
+            Export CSV
+          </Button>
+        </PageHeader>
 
         <Tabs defaultValue='overview' className='space-y-4'>
           <div className='w-full overflow-x-auto pb-1'>
@@ -115,11 +110,11 @@ export function Dashboard() {
             </TabsList>
           </div>
 
-          <TabsContent value='overview' className='space-y-4'>
+          <TabsContent value='overview' className='space-y-section'>
             <KpiCards items={snapshot.kpis} />
 
-            <div className='grid grid-cols-1 gap-4 lg:grid-cols-12'>
-              <Card className='lg:col-span-7'>
+            <div className='grid grid-cols-1 gap-cards @5xl/content:grid-cols-12'>
+              <Card className='@5xl/content:col-span-7'>
                 <CardHeader>
                   <CardTitle>Revenue Comparison</CardTitle>
                   <CardDescription>
@@ -135,7 +130,7 @@ export function Dashboard() {
                 </CardContent>
               </Card>
 
-              <Card className='lg:col-span-5'>
+              <Card className='@5xl/content:col-span-5'>
                 <CardHeader>
                   <CardTitle>Revenue by Channel</CardTitle>
                   <CardDescription>
@@ -165,11 +160,11 @@ export function Dashboard() {
             </Card>
           </TabsContent>
 
-          <TabsContent value='analytics' className='space-y-4'>
+          <TabsContent value='analytics'>
             <Analytics trafficSeries={snapshot.trafficSeries} />
           </TabsContent>
 
-          <TabsContent value='reports' className='space-y-4'>
+          <TabsContent value='reports'>
             <Reports />
           </TabsContent>
         </Tabs>

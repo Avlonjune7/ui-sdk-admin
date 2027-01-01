@@ -56,7 +56,7 @@ export function DataTableGrid<TData extends RowData>({
                     }
                     className={cn(
                       stickyColumns &&
-                        'bg-background group-hover/row:bg-muted group-data-[state=selected]/row:bg-muted',
+                        'bg-card group-hover/row:bg-muted group-data-[state=selected]/row:bg-muted',
                       header.column.columnDef.meta?.className,
                       header.column.columnDef.meta?.thClassName
                     )}
@@ -121,7 +121,7 @@ export function DataTableGrid<TData extends RowData>({
                   action={
                     onResetFilters ? (
                       <Button
-                        variant='outline'
+                        variant='secondary'
                         size='sm'
                         onClick={onResetFilters}
                       >

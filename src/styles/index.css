@@ -103,6 +103,46 @@
     --ui-input: var(--ui-border);
   }
 
+  :is(
+    [data-slot='button'],
+    [data-slot='select-trigger']
+  )[data-variant='filter'] {
+    background: var(--filter);
+    border-color: var(--filter-border);
+    color: var(--secondary-foreground);
+    font-weight: var(--weight-heading);
+
+    &:is(:hover, [aria-expanded='true']):not(
+        :disabled,
+        [aria-disabled='true'],
+        [data-disabled]:not([data-disabled='false'])
+      ) {
+      background: var(--secondary-hover);
+      color: var(--foreground);
+    }
+  }
+
+  [data-slot='segmented-control'] {
+    background: var(--secondary);
+  }
+
+  [data-slot='segmented-control-item'] {
+    /* The track contributes 2px of padding and a 1px border on each side. */
+    height: calc(8 * var(--ui-spacing) - 6px);
+  }
+
+  @container content (width < 560px) {
+    [data-slot='page-actions'] {
+      & > [data-slot='segmented-control'] {
+        flex-basis: 100%;
+      }
+
+      & > [data-slot='button'] {
+        flex-grow: 1;
+      }
+    }
+  }
+
   :is(button, [role='button']):is(
     :disabled,
     [aria-disabled='true'],

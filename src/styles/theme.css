@@ -2,21 +2,26 @@
   color-scheme: light;
 
   --radius: 0.5rem;
-  --background: #fafafa;
+  --weight-heading: 450;
+  --weight-control: 480;
+  --background: #ffffff;
   --foreground: #171717;
-  --card: #ffffff;
+  --card: var(--background);
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
   --primary: var(--foreground);
   --primary-foreground: #ffffff;
-  --secondary: #f2f2f2;
-  --secondary-foreground: var(--foreground);
+  --secondary: #f3f3f3;
+  --secondary-foreground: #535353;
+  --secondary-hover: #eaeaea;
+  --filter: #fbfbfb;
+  --filter-border: #e1e1e1;
   --muted: var(--secondary);
-  --muted-foreground: #4d4d4d;
+  --muted-foreground: #5d5d5d;
   --accent: var(--secondary);
   --accent-foreground: var(--foreground);
-  --border: #ebebeb;
+  --border: #ececec;
   --input: var(--border);
   --control: #898989;
 
@@ -24,10 +29,10 @@
   --link-strong: #0761d1;
   --ring: var(--link);
   --success: #0070f3;
-  --success-soft: #d3e5ff;
+  --success-soft: #e5efff;
   --success-strong: #0761d1;
   --warning: #f5a623;
-  --warning-soft: #ffefcf;
+  --warning-soft: #fff5e0;
   --warning-strong: #ab570a;
   --inactive: #f5f5f5;
   --destructive-solid: #ee0000;
@@ -35,7 +40,7 @@
   --destructive-solid-foreground: #ffffff;
   --destructive: var(--destructive-solid);
   --destructive-foreground: var(--destructive-solid-foreground);
-  --destructive-soft: #f7d4d6;
+  --destructive-soft: #fae3e4;
   --destructive-strong: var(--destructive-solid-hover);
   --selection: #171717;
   --selection-foreground: #f2f2f2;
@@ -46,11 +51,11 @@
   --chart-4: var(--warning);
   --chart-5: var(--destructive);
 
-  --sidebar: var(--card);
+  --sidebar: #fbfbfb;
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: var(--accent);
+  --sidebar-accent: var(--secondary-hover);
   --sidebar-accent-foreground: var(--accent-foreground);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
@@ -67,11 +72,14 @@
   --popover-foreground: var(--foreground);
   --primary: var(--foreground);
   --primary-foreground: var(--background);
-  --secondary: #222222;
-  --secondary-foreground: var(--foreground);
-  --muted: var(--secondary);
+  --secondary: #282828;
+  --secondary-foreground: #b5b5b5;
+  --secondary-hover: #353535;
+  --filter: #1e1e1e;
+  --filter-border: #424242;
+  --muted: #222222;
   --muted-foreground: #a1a1a1;
-  --accent: var(--secondary);
+  --accent: var(--muted);
   --accent-foreground: var(--foreground);
   --border: #2e2e2e;
   --input: var(--border);
@@ -81,15 +89,15 @@
   --link-strong: #80c2ff;
   --ring: var(--link);
   --success: #52a8ff;
-  --success-soft: #0f1c2e;
+  --success-soft: #121a25;
   --success-strong: var(--success);
   --warning: #f5a623;
-  --warning-soft: #2b1c07;
+  --warning-soft: #241a0d;
   --warning-strong: var(--warning);
-  --inactive: var(--secondary);
+  --inactive: var(--muted);
   --destructive: #ff6268;
   --destructive-foreground: var(--background);
-  --destructive-soft: #321316;
+  --destructive-soft: #291416;
   --destructive-strong: var(--destructive);
   --selection: #ededed;
   --selection-foreground: #0a0a0a;
@@ -104,7 +112,7 @@
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: var(--accent);
+  --sidebar-accent: var(--secondary-hover);
   --sidebar-accent-foreground: var(--accent-foreground);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
@@ -130,6 +138,23 @@
   --ui-font-mono: var(--font-mono);
 }
 
+@theme {
+  --text-page-title: 1.75rem;
+  --text-page-title--line-height: 1.28;
+  --text-page-title--letter-spacing: -0.035em;
+  --text-page-title--font-weight: var(--weight-heading);
+  --spacing-cards: 1.5rem;
+  --spacing-section: 2rem;
+}
+
+@media (width < 48rem) {
+  :root {
+    --text-page-title: 1.625rem;
+    --spacing-cards: 1rem;
+    --spacing-section: 1.5rem;
+  }
+}
+
 @theme inline {
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
@@ -153,6 +178,8 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-subtle: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);

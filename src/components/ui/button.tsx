@@ -10,7 +10,9 @@ const buttonVariants = cva('shrink-0', {
       destructive:
         'border-transparent bg-destructive-solid text-destructive-solid-foreground hover:not-data-disabled:bg-destructive-solid-hover focus-visible:outline-offset-2',
       outline: '',
-      secondary: 'border-transparent bg-secondary hover:bg-secondary/80',
+      filter: '',
+      secondary:
+        'border-transparent bg-secondary text-secondary-foreground hover:not-data-disabled:bg-secondary-hover hover:not-data-disabled:text-foreground',
       ghost: 'border-transparent bg-transparent',
       link: 'border-transparent bg-transparent text-link-strong underline-offset-4 hover:bg-transparent hover:underline',
     },
@@ -25,6 +27,20 @@ const buttonVariants = cva('shrink-0', {
       'icon-lg': 'size-10 p-0',
     },
   },
+  compoundVariants: [
+    {
+      variant: ['default', 'secondary', 'destructive'],
+      size: ['default', 'sm', 'lg', 'xs'],
+      className: 'rounded-full font-(number:--weight-control)',
+    },
+    {
+      variant: ['default', 'secondary', 'destructive'],
+      size: 'default',
+      className:
+        'gap-1.75 px-3.75 text-sm @max-[560px]/content:px-3 [&>svg]:size-3.75',
+    },
+  ],
+  defaultVariants: { size: 'default' },
 })
 
 export function Button({

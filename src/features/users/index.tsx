@@ -2,6 +2,7 @@ import { getRouteApi } from '@tanstack/react-router'
 import { Header } from '@/components/layout/header'
 import { HeaderActions } from '@/components/layout/header-actions'
 import { Main } from '@/components/layout/main'
+import { PageHeader } from '@/components/layout/page-header'
 import { UsersDialogs } from './components/users-dialogs'
 import { UsersPrimaryButtons } from './components/users-primary-buttons'
 import { UsersProvider } from './components/users-provider'
@@ -20,16 +21,13 @@ export function Users() {
         <HeaderActions />
       </Header>
 
-      <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
-        <div className='flex flex-wrap items-end justify-between gap-2'>
-          <div>
-            <h1 className='text-2xl font-semibold tracking-tight'>User List</h1>
-            <p className='text-muted-foreground'>
-              Manage your users and their roles here.
-            </p>
-          </div>
+      <Main className='flex flex-1 flex-col gap-cards'>
+        <PageHeader
+          title='User List'
+          description='Manage your users and their roles here.'
+        >
           <UsersPrimaryButtons />
-        </div>
+        </PageHeader>
         <UsersTable data={users} search={search} navigate={navigate} />
       </Main>
 

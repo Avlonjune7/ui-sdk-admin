@@ -36,7 +36,7 @@ export function DataTableColumnHeader<TData extends RowData, TValue>({
             <Button
               variant='ghost'
               size='sm'
-              className='h-8 gap-3.5 max-[23rem]:gap-1 max-[23rem]:has-[>svg]:px-1.5 data-open:bg-accent'
+              className='h-8 gap-3.5 text-inherit [font:inherit] max-[23rem]:gap-1 max-[23rem]:has-[>svg]:px-1.5 data-open:bg-accent'
             />
           }
         >

@@ -112,7 +112,7 @@ function TaskDetailContent({ taskId }: { taskId: string }) {
             title={`Task ${taskId} not found`}
             description='This task may have been deleted or the URL identifier is invalid.'
             action={
-              <Button variant='outline' render={<Link to='/tasks' search />}>
+              <Button variant='secondary' render={<Link to='/tasks' search />}>
                 <ArrowLeft className='size-4 rtl:rotate-180' />
                 Back to Tasks
               </Button>
@@ -147,7 +147,7 @@ function TaskDetailContent({ taskId }: { taskId: string }) {
         <HeaderActions />
       </Header>
 
-      <Main className='flex flex-1 flex-col gap-6'>
+      <Main className='flex flex-1 flex-col gap-section'>
         <div className='flex flex-wrap items-center justify-between gap-3'>
           <Breadcrumb>
             <BreadcrumbList>
@@ -166,7 +166,7 @@ function TaskDetailContent({ taskId }: { taskId: string }) {
           <div className='flex items-center gap-2'>
             <Button
               type='button'
-              variant='outline'
+              variant='secondary'
               size='sm'
               onClick={() => setEditOpen(true)}
             >
@@ -196,11 +196,9 @@ function TaskDetailContent({ taskId }: { taskId: string }) {
                 {statusMeta.label}
               </Badge>
             )}
-            {labelMeta && <Badge variant='outline'>{labelMeta.label}</Badge>}
+            {labelMeta && <Badge variant='secondary'>{labelMeta.label}</Badge>}
           </div>
-          <h1 className='text-2xl font-semibold tracking-tight'>
-            {task.title}
-          </h1>
+          <h1 className='text-page-title'>{task.title}</h1>
         </div>
 
         <Card>
@@ -263,8 +261,8 @@ function TaskDetailContent({ taskId }: { taskId: string }) {
           </CardContent>
         </Card>
 
-        <div className='grid grid-cols-1 gap-6 lg:grid-cols-12'>
-          <div className='space-y-6 lg:col-span-8'>
+        <div className='grid grid-cols-1 gap-cards @5xl/content:grid-cols-12'>
+          <div className='space-y-cards @5xl/content:col-span-8'>
             <Card>
               <CardHeader>
                 <CardTitle>Specification & Checklist</CardTitle>
@@ -365,7 +363,7 @@ function TaskDetailContent({ taskId }: { taskId: string }) {
             </Card>
           </div>
 
-          <aside className='space-y-6 lg:col-span-4'>
+          <aside className='space-y-cards @5xl/content:col-span-4'>
             <Card>
               <CardHeader>
                 <CardTitle>Inspector</CardTitle>

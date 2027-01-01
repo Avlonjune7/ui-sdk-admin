@@ -75,7 +75,7 @@ export function ChannelMix({
                       <tspan
                         x={viewBox.cx}
                         y={viewBox.cy}
-                        className='fill-foreground text-lg font-semibold tabular-nums'
+                        className='fill-foreground text-lg font-medium tabular-nums'
                       >
                         {formattedTotal}
                       </tspan>

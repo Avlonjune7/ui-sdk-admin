@@ -100,8 +100,8 @@ export function Chats() {
         <HeaderActions />
       </Header>
 
-      <Main fixed className='relative'>
-        <section className='flex h-full gap-6'>
+      <Main fixed className='relative [@media(max-height:30rem)]:pt-2'>
+        <section className='flex h-full min-h-0 gap-cards'>
           <div
             className={cn(
               'flex w-full flex-col gap-2 sm:w-56 lg:w-72 2xl:w-80',
@@ -111,9 +111,7 @@ export function Chats() {
             <div className='sticky top-0 z-10 -mx-4 bg-background px-4 pb-3 shadow-xs sm:static sm:z-auto sm:mx-0 sm:p-0 sm:shadow-none'>
               <div className='flex items-center justify-between py-2'>
                 <div className='flex items-center gap-2'>
-                  <h1 className='text-2xl font-semibold tracking-tight'>
-                    Inbox
-                  </h1>
+                  <h1 className='text-page-title'>Inbox</h1>
                   <MessagesSquare size={20} />
                 </div>
 
@@ -148,7 +146,7 @@ export function Chats() {
                     search.trim() && (
                       <Button
                         size='sm'
-                        variant='outline'
+                        variant='secondary'
                         onClick={() => {
                           setSearch('')
                           searchRef.current?.focus()
@@ -181,7 +179,7 @@ export function Chats() {
                         type='button'
                         className={cn(
                           'group hover:bg-accent hover:text-accent-foreground',
-                          'flex w-full items-center gap-2 rounded-md p-2 text-start text-sm',
+                          'flex w-full items-center gap-2 rounded-lg p-2 text-start text-sm',
                           selectedUser?.id === id && 'sm:bg-muted'
                         )}
                         onClick={() => {
@@ -270,7 +268,7 @@ export function Chats() {
                   <Button
                     size='icon'
                     variant='ghost'
-                    className='h-10 rounded-md sm:h-8 sm:w-4 lg:h-10 lg:w-6'
+                    className='size-8 rounded-full lg:size-10'
                   >
                     <MoreVertical className='stroke-muted-foreground sm:size-5' />
                     <span className='sr-only'>More options</span>
@@ -278,14 +276,14 @@ export function Chats() {
                 </div>
               </div>
 
-              <div className='flex flex-1 flex-col gap-2 rounded-md px-4 pt-0 pb-4'>
-                <div className='flex size-full flex-1'>
+              <div className='flex min-h-0 flex-1 flex-col gap-2 px-4 pb-4'>
+                <div className='flex min-h-0 flex-1'>
                   <div className='chat-text-container relative -me-4 flex flex-1 flex-col overflow-y-hidden'>
                     <div
                       role='region'
                       aria-label='Conversation history'
                       tabIndex={0}
-                      className='chat-flex flex h-40 w-full grow flex-col-reverse justify-start gap-4 overflow-y-auto py-2 pe-4 pb-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden focus-visible:ring-inset'
+                      className='chat-flex flex w-full flex-1 flex-col-reverse justify-start gap-4 overflow-y-auto py-2 pe-4 pb-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden focus-visible:ring-inset'
                     >
                       {currentMessage &&
                         Object.keys(currentMessage).map((key) => (
@@ -332,7 +330,7 @@ export function Chats() {
                   <MessagesSquare className='size-8' />
                 </div>
                 <div className='space-y-2 text-center'>
-                  <h2 className='text-xl font-semibold'>Your messages</h2>
+                  <h2 className='text-xl font-medium'>Your messages</h2>
                   <p className='text-sm text-muted-foreground'>
                     Send a message to start a chat.
                   </p>

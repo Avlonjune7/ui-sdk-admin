@@ -108,7 +108,9 @@ export function TasksImportDialog({
           </form>
         </Form>
         <DialogFooter className='gap-2'>
-          <DialogClose render={<Button variant='outline' />}>Close</DialogClose>
+          <DialogClose render={<Button variant='secondary' />}>
+            Close
+          </DialogClose>
           <Button type='submit' form='task-import-form'>
             Import
           </Button>

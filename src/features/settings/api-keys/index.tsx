@@ -177,7 +177,7 @@ function ApiKeys({ canManage }: { canManage: boolean }) {
       desc='Create scoped secret tokens for programmatic access and webhook automation.'
       maxWidthClassName='lg:max-w-3xl'
     >
-      <div className='space-y-6'>
+      <div className='grid grid-cols-1 gap-cards'>
         {revealedSecret && (
           <Alert
             data-agent-hidden
@@ -193,12 +193,12 @@ function ApiKeys({ canManage }: { canManage: boolean }) {
                 agents. Store it in your secret manager before dismissing.
               </p>
               <div className='flex flex-wrap items-center gap-2'>
-                <code className='rounded-md border bg-card px-2.5 py-1.5 font-mono text-xs text-foreground select-all'>
+                <code className='rounded-lg border bg-card px-2.5 py-1.5 font-mono text-xs wrap-anywhere text-foreground select-all'>
                   {revealedSecret.token}
                 </code>
                 <Button
                   type='button'
-                  variant='outline'
+                  variant='secondary'
                   size='sm'
                   onClick={() => copySecret(revealedSecret.token)}
                 >
@@ -441,7 +441,7 @@ function ApiKeys({ canManage }: { canManage: boolean }) {
             </form>
 
             <DialogFooter className='gap-2'>
-              <DialogClose render={<Button variant='outline' />}>
+              <DialogClose render={<Button variant='secondary' />}>
                 Cancel
               </DialogClose>
               <Button

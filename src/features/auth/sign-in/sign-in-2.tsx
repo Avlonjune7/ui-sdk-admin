@@ -1,6 +1,5 @@
 import { Link, useSearch } from '@tanstack/react-router'
 import { Logo } from '@/assets/logo'
-import { cn } from '@/lib/utils'
 import { useTheme } from '@/context/theme-provider'
 import dashboardDark from './assets/dashboard-dark.webp'
 import dashboardLight from './assets/dashboard-light.webp'
@@ -21,8 +20,8 @@ export function SignIn2() {
         </div>
         <div className='mx-auto flex w-full max-w-sm flex-col justify-center space-y-2'>
           <div className='flex flex-col space-y-2 text-start'>
-            <h2 className='text-lg font-semibold tracking-tight'>Sign in</h2>
-            <p className='text-sm text-muted-foreground'>
+            <h2 className='text-lg font-medium tracking-tight'>Sign in</h2>
+            <p className='text-[13px] text-muted-foreground'>
               Enter your email and password below to log into{' '}
               <br className='max-sm:hidden' /> your account. Don't have an
               account?{' '}
@@ -55,17 +54,13 @@ export function SignIn2() {
         </div>
       </div>
 
-      <div
-        className={cn(
-          'relative h-full overflow-hidden bg-muted max-lg:hidden',
-          '[&>img]:absolute [&>img]:inset-s-20 [&>img]:top-[15%] [&>img]:h-full [&>img]:w-full [&>img]:object-cover [&>img]:object-top-left [&>img]:select-none rtl:[&>img]:object-top-right'
-        )}
-      >
+      <div className='relative h-full overflow-hidden bg-muted max-lg:hidden'>
         <img
+          className='absolute inset-e-0 top-1/2 aspect-[1.15] w-[92%] -translate-y-1/2 rounded-s-xl border border-e-0 object-cover object-left shadow-floating select-none rtl:object-right'
           src={resolvedTheme === 'dark' ? dashboardDark : dashboardLight}
           decoding='async'
           loading='lazy'
-          alt='UI SDK Admin'
+          alt=''
         />
       </div>
     </div>

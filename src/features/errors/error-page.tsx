@@ -28,14 +28,14 @@ export function ErrorPage({
       )}
     >
       {!minimal && (
-        <h1 className='text-[clamp(4rem,20svh,7rem)] leading-tight font-bold'>
+        <h1 className='text-[clamp(4rem,20svh,7rem)] leading-tight font-medium'>
           {code}
         </h1>
       )}
       <span className='font-medium'>{title}</span>
       <p className='max-w-xs text-balance text-muted-foreground'>{children}</p>
       {!minimal && (
-        <div className='mt-6 flex flex-wrap justify-center gap-4'>
+        <div className='mt-6 flex flex-wrap justify-center gap-2'>
           {action ?? <ErrorActions />}
         </div>
       )}
@@ -48,7 +48,7 @@ function ErrorActions() {
   const { history } = useRouter()
   return (
     <>
-      <Button variant='outline' onClick={() => history.go(-1)}>
+      <Button variant='secondary' onClick={() => history.go(-1)}>
         Go Back
       </Button>
       <Button onClick={() => navigate({ to: '/' })}>Back to Home</Button>

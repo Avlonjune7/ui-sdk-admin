@@ -20,6 +20,28 @@ afterEach(async () => {
 })
 
 describe('Chats focus order', () => {
+  it('keeps the composer reachable beside the inbox on short screens', async () => {
+    await page.viewport(844, 320)
+    const screen = await render(
+      <div className='flex h-svh flex-col pt-16'>
+        <Chats />
+      </div>
+    )
+    await screen.getByRole('button', { name: /Alex John/ }).click()
+    for (const control of [
+      screen.getByRole('textbox', { name: 'Chat Text Box' }),
+      screen.getByRole('button', { name: 'Send message' }),
+    ]) {
+      const element = control.element()
+      const { x, y, width, height } = element.getBoundingClientRect()
+      expect(
+        element.contains(
+          document.elementFromPoint(x + width / 2, y + height / 2)
+        )
+      ).toBe(true)
+    }
+  })
+
   it('keeps the mobile composer focused across consecutive messages', async () => {
     await page.viewport(375, 812)
     const screen = await render(<Chats />)

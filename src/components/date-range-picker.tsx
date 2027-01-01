@@ -84,14 +84,11 @@ export function DateRangePicker({
       <PopoverTrigger
         render={
           <Button
-            variant='outline'
+            variant='filter'
             aria-label='Filter by date range'
             {...props}
             data-empty={!formattedLabel}
-            className={cn(
-              'h-9 justify-start gap-2 text-start font-normal tabular-nums data-[empty=true]:text-muted-foreground',
-              className
-            )}
+            className={cn('max-w-full gap-2 tabular-nums', className)}
           />
         }
       >

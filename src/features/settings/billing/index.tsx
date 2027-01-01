@@ -146,7 +146,7 @@ export function SettingsBilling() {
       desc='Manage your workspace subscription tier, resource quotas, and invoices.'
       maxWidthClassName='lg:max-w-3xl'
     >
-      <div className='space-y-6'>
+      <div className='grid grid-cols-1 gap-cards'>
         <Card>
           <CardHeader className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
             <div className='space-y-1'>
@@ -161,8 +161,8 @@ export function SettingsBilling() {
               </div>
               <CardDescription>{PLANS[activePlan].summary}</CardDescription>
             </div>
-            <div className='flex items-center gap-3'>
-              <span className='text-xl font-semibold tabular-nums'>
+            <div className='flex flex-wrap items-center gap-3'>
+              <span className='text-xl font-medium tabular-nums'>
                 {computeDisplayPrice(activePlan, activeCadence)}
               </span>
               <Button type='button' onClick={openWizard}>
@@ -372,9 +372,7 @@ export function SettingsBilling() {
                 <div className='space-y-2 rounded-xl border bg-muted/35 p-4 text-sm'>
                   <div className='flex items-center justify-between'>
                     <span className='text-muted-foreground'>Selected tier</span>
-                    <span className='font-semibold'>
-                      {PLANS[draftPlan].name}
-                    </span>
+                    <span className='font-medium'>{PLANS[draftPlan].name}</span>
                   </div>
                   <div className='flex items-center justify-between'>
                     <span className='text-muted-foreground'>Billing cycle</span>
@@ -384,32 +382,30 @@ export function SettingsBilling() {
                   </div>
                   <div className='flex items-center justify-between border-t pt-2'>
                     <span className='text-muted-foreground'>New rate</span>
-                    <span className='text-base font-semibold tabular-nums'>
+                    <span className='text-base font-medium tabular-nums'>
                       {computeDisplayPrice(draftPlan, draftCadence)}
                     </span>
                   </div>
                 </div>
               </StepperPanel>
 
-              <div className='flex items-center justify-between gap-2 border-t pt-4'>
-                <StepperPrevious>Back</StepperPrevious>
-                <div className='flex items-center gap-2'>
-                  <DialogClose render={<Button variant='ghost' />}>
-                    Cancel
-                  </DialogClose>
-                  {wizardStep === 'confirm' ? (
-                    <Button
-                      type='button'
-                      data-agent-confirm={`Updates workspace subscription to ${PLANS[draftPlan].name} (${draftCadence})`}
-                      onClick={handleConfirmPlan}
-                    >
-                      <Check className='size-4' aria-hidden='true' />
-                      Confirm plan change
-                    </Button>
-                  ) : (
-                    <StepperNext>Next</StepperNext>
-                  )}
-                </div>
+              <div className='flex flex-wrap items-center justify-end gap-2 border-t pt-4'>
+                <StepperPrevious className='me-auto'>Back</StepperPrevious>
+                <DialogClose render={<Button variant='ghost' />}>
+                  Cancel
+                </DialogClose>
+                {wizardStep === 'confirm' ? (
+                  <Button
+                    type='button'
+                    data-agent-confirm={`Updates workspace subscription to ${PLANS[draftPlan].name} (${draftCadence})`}
+                    onClick={handleConfirmPlan}
+                  >
+                    <Check className='size-4' aria-hidden='true' />
+                    Confirm plan change
+                  </Button>
+                ) : (
+                  <StepperNext>Next</StepperNext>
+                )}
               </div>
             </Stepper>
           </DialogContent>

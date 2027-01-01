@@ -105,7 +105,7 @@ export function DataTableBulkActions<TData extends RowData>({
 
         <div className='flex items-center gap-x-1 text-sm' id={descriptionId}>
           <Badge
-            variant='default'
+            variant='count'
             className='min-w-8'
             aria-label={`${selectedCount} selected`}
           >

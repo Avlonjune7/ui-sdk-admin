@@ -182,7 +182,9 @@ export function TasksMutateDialog({
           </form>
         </Form>
         <DialogFooter className='gap-2'>
-          <DialogClose render={<Button variant='outline' />}>Close</DialogClose>
+          <DialogClose render={<Button variant='secondary' />}>
+            Close
+          </DialogClose>
           <Button form={formId} type='submit'>
             Save changes
           </Button>

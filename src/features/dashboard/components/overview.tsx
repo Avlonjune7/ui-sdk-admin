@@ -15,6 +15,7 @@ import {
   ChartTooltipContent,
 } from '@/components/ui/chart'
 import { type RevenuePoint } from '../data/dashboard-data'
+import { areaProps } from './area-props'
 
 const overviewChartConfig = {
   current: {
@@ -77,23 +78,8 @@ export function Overview({
           stroke='var(--chart-3)'
           strokeDasharray='4 4'
         />
-        <Area
-          type='monotone'
-          dataKey='previous'
-          stroke='var(--color-previous)'
-          strokeWidth={1.75}
-          strokeDasharray='4 4'
-          fill='var(--color-previous)'
-          fillOpacity={0.05}
-        />
-        <Area
-          type='monotone'
-          dataKey='current'
-          stroke='var(--color-current)'
-          strokeWidth={2}
-          fill='var(--color-current)'
-          fillOpacity={0.14}
-        />
+        <Area {...areaProps('previous')} strokeDasharray='4 4' />
+        <Area {...areaProps('current')} />
         <ChartLegend content={<ChartLegendContent />} />
       </AreaChart>
     </ChartContainer>

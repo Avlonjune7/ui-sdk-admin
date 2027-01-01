@@ -24,9 +24,9 @@ export function DataTableViewOptions<TData extends RowData>({
       <DropdownMenuTrigger
         render={
           <Button
-            variant='outline'
+            variant='filter'
             size='sm'
-            className='ms-auto hidden h-8 lg:flex'
+            className='ms-auto hidden lg:flex'
           />
         }
       >

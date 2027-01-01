@@ -21,13 +21,16 @@ export function SelectValue({
 export function SelectTrigger({
   className,
   size = 'default',
+  variant,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.SelectTrigger> & {
   size?: 'sm' | 'default'
+  variant?: 'filter'
 }) {
   return (
     <SelectPrimitive.SelectTrigger
       data-size={size}
+      data-variant={variant}
       className={cn('min-w-0', size === 'sm' && 'h-7', className)}
       {...props}
     />

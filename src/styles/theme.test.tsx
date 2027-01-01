@@ -7,6 +7,10 @@ import { Calendar } from '@/components/ui/calendar'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from '@/components/ui/segmented-control'
+import {
   Table,
   TableBody,
   TableCell,
@@ -16,6 +20,7 @@ import {
 } from '@/components/ui/table'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Toaster, toast } from '@/components/ui/toast'
+import { PageHeader } from '@/components/layout/page-header'
 import { PasswordInput } from '@/components/password-input'
 import { callTypes } from '@/features/users/data/data'
 
@@ -29,6 +34,63 @@ function luminance(color: string) {
 }
 
 describe('Rendered theme', () => {
+  it('distinguishes actions, filters, status labels and counts by shape', async () => {
+    const screen = await render(
+      <>
+        <Button>Save</Button>
+        <Button variant='secondary'>Cancel</Button>
+        <Button variant='destructive'>Delete</Button>
+        <Button variant='filter'>Status</Button>
+        <Button variant='outline' size='icon' aria-label='Next page'>
+          ›
+        </Button>
+        <Badge variant='secondary'>Draft</Badge>
+        <Badge variant='count'>12</Badge>
+      </>
+    )
+    const radius = (label: string) =>
+      parseFloat(
+        getComputedStyle(screen.getByText(label).element()).borderRadius
+      )
+    for (const label of ['Save', 'Cancel', 'Delete', '12']) {
+      expect(radius(label)).toBeGreaterThanOrEqual(16)
+    }
+    expect(radius('Status')).toBe(8)
+    expect(radius('›')).toBe(8)
+    expect(radius('Draft')).toBe(4)
+  })
+
+  it.each(['ltr', 'rtl'])(
+    'wraps page actions below a full-width view switch in %s',
+    async (dir) => {
+      const screen = await render(
+        <div dir={dir} className='@container/content w-80'>
+          <PageHeader title='Tasks'>
+            <SegmentedControl aria-label='View' defaultValue='table'>
+              <SegmentedControlItem value='table'>Table</SegmentedControlItem>
+              <SegmentedControlItem value='board'>Board</SegmentedControlItem>
+            </SegmentedControl>
+            <Button variant='secondary'>Import</Button>
+            <Button>Create</Button>
+          </PageHeader>
+        </div>
+      )
+      const group = screen
+        .getByRole('radiogroup')
+        .element()
+        .getBoundingClientRect()
+      const actions = ['Import', 'Create'].map((name) =>
+        screen.getByRole('button', { name }).element().getBoundingClientRect()
+      )
+      expect(group.width).toBe(320)
+      expect(group.height).toBe(32)
+      expect(actions[0].top).toBeGreaterThan(group.bottom)
+      expect(actions[0].top).toBe(actions[1].top)
+      expect(Math.min(...actions.map((r) => r.left))).toBe(group.left)
+      expect(Math.max(...actions.map((r) => r.right))).toBe(group.right)
+    }
+  )
+
   it.each(['light', 'dark'])(
     'uses the project palette for SDK buttons, inputs and keyboard focus in %s',
     async (theme) => {

@@ -80,7 +80,7 @@ export function TasksKanban({ data }: { data: Task[] }) {
           placeholder='Filter by title or ID...'
           value={globalFilter ?? ''}
           onChange={(event) => onGlobalFilterChange?.(event.target.value)}
-          className='h-8 w-44 lg:w-64'
+          className='h-8 w-full sm:w-48 lg:w-62.5'
         />
         {isFiltered && (
           <Button
@@ -106,7 +106,7 @@ export function TasksKanban({ data }: { data: Task[] }) {
             action={
               <Button
                 type='button'
-                variant='outline'
+                variant='secondary'
                 size='sm'
                 onClick={resetFilters}
               >
@@ -116,7 +116,7 @@ export function TasksKanban({ data }: { data: Task[] }) {
           />
         </div>
       ) : (
-        <div className='grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5'>
+        <div className='grid grid-cols-1 gap-cards @2xl/content:grid-cols-2 @4xl/content:grid-cols-3 @6xl/content:grid-cols-5'>
           {visibleColumns.map((column) => {
             const columnTasks = filteredTasks.filter(
               (task) => task.status === column.value
@@ -135,11 +135,8 @@ export function TasksKanban({ data }: { data: Task[] }) {
                       className='size-4 text-muted-foreground'
                       aria-hidden='true'
                     />
-                    <h2 className='text-sm font-semibold'>{column.label}</h2>
-                    <Badge
-                      variant='secondary'
-                      className='px-1.5 py-0 text-xs tabular-nums'
-                    >
+                    <h2 className='text-sm font-medium'>{column.label}</h2>
+                    <Badge variant='count' className='px-1.5 py-0'>
                       {columnTasks.length}
                     </Badge>
                   </div>
@@ -287,7 +284,7 @@ export function TasksKanban({ data }: { data: Task[] }) {
                           <div className='flex min-w-0 flex-wrap items-center gap-1.5'>
                             {labelMeta && (
                               <Badge
-                                variant='outline'
+                                variant='secondary'
                                 className='px-1.5 py-0 text-[11px]'
                               >
                                 {labelMeta.label}

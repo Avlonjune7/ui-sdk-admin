@@ -27,7 +27,7 @@ export function Analytics({
   )
 
   return (
-    <div className='space-y-4'>
+    <div className='space-y-section'>
       <Card>
         <CardHeader>
           <CardTitle>Traffic Overview</CardTitle>
@@ -36,13 +36,13 @@ export function Analytics({
             {totalUniques.toLocaleString()}) in selected window
           </CardDescription>
         </CardHeader>
-        <CardContent className='px-6'>
+        <CardContent>
           <AnalyticsChart data={trafficSeries} />
         </CardContent>
       </Card>
 
-      <div className='grid grid-cols-1 gap-4 lg:grid-cols-12'>
-        <Card className='lg:col-span-5'>
+      <div className='grid grid-cols-1 gap-cards @5xl/content:grid-cols-12'>
+        <Card className='@5xl/content:col-span-5'>
           <CardHeader>
             <CardTitle>Conversion Funnel</CardTitle>
             <CardDescription>
@@ -64,7 +64,7 @@ export function Analytics({
           </CardContent>
         </Card>
 
-        <Card className='lg:col-span-4'>
+        <Card className='@5xl/content:col-span-4'>
           <CardHeader>
             <CardTitle>Top Referrers</CardTitle>
             <CardDescription>Primary acquisition channels</CardDescription>
@@ -83,7 +83,7 @@ export function Analytics({
           </CardContent>
         </Card>
 
-        <Card className='lg:col-span-3'>
+        <Card className='@5xl/content:col-span-3'>
           <CardHeader>
             <CardTitle>Devices</CardTitle>
             <CardDescription>Session breakdown by client</CardDescription>

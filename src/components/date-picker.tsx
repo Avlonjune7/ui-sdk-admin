@@ -40,7 +40,7 @@ export function DatePicker({
             {...props}
             data-empty={!selected}
             className={cn(
-              'w-60 justify-start text-start font-normal data-[empty=true]:text-muted-foreground',
+              'w-60 justify-start border-control text-start font-normal data-[empty=true]:text-muted-foreground',
               className
             )}
           />

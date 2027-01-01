@@ -65,7 +65,7 @@ export function DisplayForm() {
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit((data) => showSubmittedData(data))}
-        className='space-y-8'
+        className='space-y-section'
       >
         <FormField
           control={form.control}

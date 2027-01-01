@@ -59,7 +59,7 @@ export function AlertDialogAction({
 }
 
 export function AlertDialogCancel({
-  variant = 'outline',
+  variant = 'secondary',
   size,
   ...props
 }: AlertDialogButtonProps) {

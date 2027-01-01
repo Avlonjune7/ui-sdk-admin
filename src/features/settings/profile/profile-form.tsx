@@ -72,7 +72,7 @@ export function ProfileForm() {
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit((data) => showSubmittedData(data))}
-        className='space-y-8'
+        className='space-y-section'
       >
         <FormField
           control={form.control}
@@ -168,7 +168,7 @@ export function ProfileForm() {
           ))}
           <Button
             type='button'
-            variant='outline'
+            variant='secondary'
             size='sm'
             className='mt-2'
             onClick={() => append({ value: '' })}

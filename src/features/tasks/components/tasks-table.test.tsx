@@ -108,6 +108,29 @@ describe('TasksTable', () => {
     await page.viewport(1280, 900)
   })
 
+  it('keeps sortable headings and the current page consistent with their peers', async () => {
+    await renderTable(buildTasks(25))
+    const heading = page.getByRole('columnheader', {
+      name: 'Task',
+      exact: true,
+    })
+    const sort = page
+      .getByRole('columnheader')
+      .getByRole('button', { name: 'Title' })
+    const pageStyle = (n: number) =>
+      getComputedStyle(
+        page.getByRole('button', { name: `Go to page ${n}` }).element()
+      )
+    const typography = (element: Element) => {
+      const { fontSize, fontWeight, color } = getComputedStyle(element)
+      return { fontSize, fontWeight, color }
+    }
+    expect(typography(sort.element())).toEqual(typography(heading.element()))
+    expect(pageStyle(1).borderRadius).toBe('8px')
+    expect(pageStyle(1).fontSize).toBe(pageStyle(2).fontSize)
+    expect(pageStyle(1).fontWeight).toBe(pageStyle(2).fontWeight)
+  })
+
   describe('sorting', () => {
     it('sorts titles case-insensitively with numbers in numeric order', async () => {
       const { container } = await renderTable(SORT_TASKS)
@@ -252,6 +275,39 @@ describe('TasksTable', () => {
   })
 
   describe('filtering', () => {
+    it('keeps search, active facets and pagination within a narrow content area', async () => {
+      await page.viewport(320, 568)
+      router.setSearch({ page: 4, status: ['todo'], priority: ['low'] })
+      await render(
+        <div className='@container/content'>
+          <TasksProvider>
+            <div className='px-4'>
+              <TasksTable data={buildTasks(90)} />
+            </div>
+          </TasksProvider>
+        </div>
+      )
+      const input = page
+        .getByPlaceholder('Filter by title or ID...')
+        .element()
+        .getBoundingClientRect()
+      expect(input.width).toBe(288)
+      for (const name of [
+        /^Status/,
+        /^Priority/,
+        /Go to previous page/,
+        /Go to next page/,
+      ]) {
+        const rect = page
+          .getByRole('button', { name })
+          .first()
+          .element()
+          .getBoundingClientRect()
+        expect(rect.left).toBeGreaterThanOrEqual(input.left)
+        expect(rect.right).toBeLessThanOrEqual(input.right)
+      }
+    })
+
     it.each(['ltr', 'rtl'])(
       'keeps reset centered in the visible part of a wide empty table (%s)',
       async (dir) => {

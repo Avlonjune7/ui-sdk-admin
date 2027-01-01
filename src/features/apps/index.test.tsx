@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { createAgent } from '@ui-sdk/react/agent'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
-import { userEvent } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 import { apps } from './data/apps'
 import { Apps } from './index'
 
@@ -66,6 +66,28 @@ const agent = createAgent()
 describe('Apps page', () => {
   beforeEach(() => {
     routerStore.setSearch({})
+  })
+
+  it('leaves room for a whole integration card when the screen is short', async () => {
+    await page.viewport(844, 320)
+    try {
+      const screen = await render(
+        <div className='@container/content flex h-svh flex-col pt-16'>
+          <Apps />
+        </div>
+      )
+      const list = screen.getByRole('list').element()
+      const first = list.querySelector('li')!
+      expect(list.clientHeight).toBeGreaterThanOrEqual(first.offsetHeight)
+      const main = screen.getByRole('main').element()
+      const bounds = main.getBoundingClientRect()
+      main.scrollTop = first.getBoundingClientRect().top - bounds.top
+      const card = first.getBoundingClientRect()
+      expect(card.top).toBeGreaterThanOrEqual(bounds.top - 1)
+      expect(card.bottom).toBeLessThanOrEqual(bounds.bottom)
+    } finally {
+      await page.viewport(1280, 900)
+    }
   })
 
   it('sorts without mutating source apps array and exposes unique control labels to UI SDK agent', async () => {

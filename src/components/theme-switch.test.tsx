@@ -76,7 +76,7 @@ describe('ThemeSwitch', () => {
     const screen = await renderThemeSwitch('system')
 
     await vi.waitFor(() =>
-      expect(metaThemeColor.getAttribute('content')).toBe('#fafafa')
+      expect(metaThemeColor.getAttribute('content')).toBe('#ffffff')
     )
     const contentCallsAfterMount = setAttributeSpy.mock.calls.filter(
       ([key]) => key === 'content'
@@ -104,7 +104,7 @@ describe('ThemeSwitch', () => {
     const screen = await renderThemeSwitch('light')
 
     await vi.waitFor(() =>
-      expect(metaThemeColor.getAttribute('content')).toBe('#fafafa')
+      expect(metaThemeColor.getAttribute('content')).toBe('#ffffff')
     )
     const contentCallsAfterMount = setAttributeSpy.mock.calls.filter(
       ([key]) => key === 'content'

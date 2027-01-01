@@ -99,7 +99,7 @@ export function ComboboxChips({
   return (
     <ComboboxPrimitive.ComboboxChips
       className={cn(
-        'flex min-h-9 flex-wrap items-center gap-1.5 rounded-md border border-input bg-card px-2 py-1 focus-within:border-ring focus-within:ring-2 focus-within:ring-ring',
+        'flex min-h-9 flex-wrap items-center gap-1.5 rounded-lg border border-control bg-card px-2 py-1 focus-within:border-ring focus-within:ring-2 focus-within:ring-ring',
         className
       )}
       {...props}
@@ -114,7 +114,7 @@ export function ComboboxChip({
   return (
     <ComboboxPrimitive.ComboboxChip
       className={cn(
-        'inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground',
+        'inline-flex items-center gap-1 rounded-sm bg-secondary px-1.75 py-0.5 text-xs font-(number:--weight-control) text-secondary-foreground',
         className
       )}
       {...props}

@@ -137,7 +137,7 @@ export function UsersInviteDialog({
           </form>
         </Form>
         <DialogFooter className='gap-y-2'>
-          <DialogClose render={<Button variant='outline' />}>
+          <DialogClose render={<Button variant='secondary' />}>
             Cancel
           </DialogClose>
           <Button type='submit' form='user-invite-form'>

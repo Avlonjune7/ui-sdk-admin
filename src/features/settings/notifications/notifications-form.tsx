@@ -52,7 +52,7 @@ export function NotificationsForm() {
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit((data) => showSubmittedData(data))}
-        className='space-y-8'
+        className='space-y-section'
       >
         <FormField
           control={form.control}
@@ -86,7 +86,7 @@ export function NotificationsForm() {
         />
         <div className='relative'>
           <h3 className='mb-4 text-lg font-medium'>Email Notifications</h3>
-          <div className='space-y-4'>
+          <div className='grid gap-cards'>
             <FormField
               control={form.control}
               name='communication_emails'

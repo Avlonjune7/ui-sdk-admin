@@ -6,7 +6,7 @@ export function MaintenanceError() {
     <ErrorPage
       code={503}
       title='Website is under maintenance!'
-      action={<Button variant='outline'>Learn more</Button>}
+      action={<Button variant='secondary'>Learn more</Button>}
     >
       The site is not available at the moment. We'll be back online shortly.
     </ErrorPage>

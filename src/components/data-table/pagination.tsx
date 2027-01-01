@@ -88,7 +88,7 @@ export function DataTablePagination<TData extends RowData>({
         <div className='flex w-25 items-center justify-center text-sm font-medium @max-3xl/content:hidden'>
           Page {currentPage} of {totalPages}
         </div>
-        <div className='flex items-center space-x-2'>
+        <div className='flex items-center gap-2 @max-lg/content:gap-1 @max-sm/content:gap-0.5'>
           <Button
             variant='outline'
             className='size-8 p-0 @max-md/content:hidden'
@@ -112,13 +112,16 @@ export function DataTablePagination<TData extends RowData>({
           {pageNumbers.map((pageNumber, index) => (
             <div key={`${pageNumber}-${index}`} className='flex items-center'>
               {pageNumber === '...' ? (
-                <span className='px-1 text-sm text-muted-foreground'>...</span>
+                <span className='px-1 text-sm text-muted-foreground @max-sm/content:px-0'>
+                  ...
+                </span>
               ) : (
                 <Button
                   aria-label={`Go to page ${pageNumber}`}
                   aria-current={currentPage === pageNumber ? 'page' : undefined}
                   variant={currentPage === pageNumber ? 'default' : 'outline'}
-                  className='h-8 min-w-8 px-2'
+                  size='sm'
+                  className='min-w-8 rounded-lg px-2 font-medium'
                   onClick={() => table.setPageIndex((pageNumber as number) - 1)}
                 >
                   {pageNumber}

@@ -116,7 +116,7 @@ describe('ThemeProvider', () => {
     await expect
       .element(screen.getByTestId('resolved-theme'))
       .toHaveTextContent('light')
-    await vi.waitFor(() => expect(themeColor()).toBe('#fafafa'))
+    await vi.waitFor(() => expect(themeColor()).toBe('#ffffff'))
     expect(document.documentElement.classList.contains('light')).toBe(true)
     expect(document.documentElement.classList.contains('dark')).toBe(false)
   })
@@ -124,7 +124,7 @@ describe('ThemeProvider', () => {
   it('ignores OS changes when the theme is light', async () => {
     const setSystemTheme = mockSystemTheme('light')
     const screen = await renderProvider('light')
-    await vi.waitFor(() => expect(themeColor()).toBe('#fafafa'))
+    await vi.waitFor(() => expect(themeColor()).toBe('#ffffff'))
 
     setSystemTheme('dark')
     // Let React process the change before asserting nothing moved.
@@ -133,7 +133,7 @@ describe('ThemeProvider', () => {
     await expect
       .element(screen.getByTestId('resolved-theme'))
       .toHaveTextContent('light')
-    expect(themeColor()).toBe('#fafafa')
+    expect(themeColor()).toBe('#ffffff')
     expect(document.documentElement.classList.contains('light')).toBe(true)
     expect(document.documentElement.classList.contains('dark')).toBe(false)
 
@@ -151,6 +151,6 @@ describe('ThemeProvider', () => {
 
     await renderProvider('system')
 
-    await vi.waitFor(() => expect(themeColor()).toBe('#fafafa'))
+    await vi.waitFor(() => expect(themeColor()).toBe('#ffffff'))
   })
 })
