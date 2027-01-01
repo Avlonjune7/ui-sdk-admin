@@ -10,11 +10,7 @@ import {
 } from '@ui-sdk/react/hover-card'
 import { cn } from '@/lib/utils'
 
-function HoverCard({
-  ...props
-}: React.ComponentProps<typeof HoverCardPrimitive>) {
-  return <HoverCardPrimitive {...props} />
-}
+const HoverCard = HoverCardPrimitive
 
 function HoverCardTrigger({
   className,

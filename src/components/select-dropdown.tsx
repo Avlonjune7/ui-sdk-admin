@@ -11,8 +11,8 @@ import {
 } from '@/components/ui/select'
 
 type SelectDropdownProps = {
-  onValueChange?: (value: string) => void
-  defaultValue: string | undefined
+  onValueChange: (value: string) => void
+  value: string | undefined
   placeholder?: string
   isPending?: boolean
   items: { label: string; value: string }[] | undefined
@@ -22,7 +22,7 @@ type SelectDropdownProps = {
 }
 
 export function SelectDropdown({
-  defaultValue,
+  value,
   onValueChange,
   isPending,
   items,
@@ -46,10 +46,10 @@ export function SelectDropdown({
     <Select
       items={items}
       placeholder={placeholder ?? 'Select'}
-      value={defaultValue ? defaultValue : null}
+      value={value || null}
       onValueChange={(value) => {
         if (value !== null) {
-          onValueChange?.(value)
+          onValueChange(value)
         }
       }}
     >

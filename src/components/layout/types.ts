@@ -1,10 +1,11 @@
-import { type LinkProps } from '@tanstack/react-router'
+import { type ResolveParams } from '@tanstack/react-router'
+import { type FileRoutesByTo } from '@/routeTree.gen'
 
-type User = {
-  name: string
-  email: string
-  avatar?: string
-}
+type NavTarget = {
+  [To in keyof FileRoutesByTo]: keyof ResolveParams<To> extends never
+    ? { to: To; params?: never }
+    : { to: To; params: ResolveParams<To> }
+}[keyof FileRoutesByTo]
 
 type Brand = {
   name: string
@@ -20,13 +21,13 @@ type BaseNavItem = {
 }
 
 type NavLink = BaseNavItem & {
-  url: LinkProps['to'] | (string & {})
+  link: NavTarget
   items?: never
 }
 
 type NavCollapsible = BaseNavItem & {
-  items: (BaseNavItem & { url: LinkProps['to'] | (string & {}) })[]
-  url?: never
+  items: NavLink[]
+  link?: never
 }
 
 type NavItem = NavCollapsible | NavLink
@@ -38,9 +39,15 @@ type NavGroup = {
 }
 
 type SidebarData = {
-  user: User
   brand: Brand
   navGroups: NavGroup[]
 }
 
-export type { SidebarData, NavGroup, NavItem, NavCollapsible, NavLink }
+export type {
+  NavTarget,
+  SidebarData,
+  NavGroup,
+  NavItem,
+  NavCollapsible,
+  NavLink,
+}

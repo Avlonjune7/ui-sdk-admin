@@ -15,6 +15,10 @@ export interface AuthUser {
 interface AuthState {
   auth: {
     user: AuthUser | null
+    invalidated: boolean
+    signal: AbortSignal
+    setSession: (user: AuthUser | null, accessToken: string) => void
+    invalidate: () => void
     setUser: (user: AuthUser | null) => void
     accessToken: string
     setAccessToken: (accessToken: string) => void
@@ -71,48 +75,55 @@ function readPersistedUser(): { user: AuthUser | null; expired: boolean } {
 }
 
 export function createAuthStore() {
-  return create<AuthState>()((set) => {
-    const { user: initUser, expired } = readPersistedUser()
-    let initToken = readPersistedToken()
-    if (expired && initToken) {
-      removeCookie(ACCESS_TOKEN)
-      initToken = ''
+  return create<AuthState>()((set, get) => {
+    const { user, expired } = readPersistedUser()
+    if (expired) removeCookie(ACCESS_TOKEN)
+    let controller = new AbortController()
+
+    function setSession(
+      user: AuthUser | null,
+      accessToken: string,
+      invalidated = false
+    ) {
+      if (user) setCookie(AUTH_USER_COOKIE, JSON.stringify(user))
+      else removeCookie(AUTH_USER_COOKIE)
+      if (accessToken) setCookie(ACCESS_TOKEN, JSON.stringify(accessToken))
+      else removeCookie(ACCESS_TOKEN)
+
+      const previous = controller
+      controller = new AbortController()
+      set(({ auth }) => ({
+        auth: {
+          ...auth,
+          user,
+          accessToken,
+          invalidated,
+          signal: controller.signal,
+        },
+      }))
+      previous.abort()
     }
+
     return {
       auth: {
-        user: initUser,
-        setUser: (user) =>
-          set((state) => {
-            if (user) {
-              setCookie(AUTH_USER_COOKIE, JSON.stringify(user))
-            } else {
-              removeCookie(AUTH_USER_COOKIE)
-            }
-            return { ...state, auth: { ...state.auth, user } }
-          }),
-        accessToken: initToken,
-        setAccessToken: (accessToken) =>
-          set((state) => {
-            setCookie(ACCESS_TOKEN, JSON.stringify(accessToken))
-            return { ...state, auth: { ...state.auth, accessToken } }
-          }),
-        resetAccessToken: () =>
-          set((state) => {
-            removeCookie(ACCESS_TOKEN)
-            return { ...state, auth: { ...state.auth, accessToken: '' } }
-          }),
-        reset: () =>
-          set((state) => {
-            removeCookie(ACCESS_TOKEN)
-            removeCookie(AUTH_USER_COOKIE)
-            return {
-              ...state,
-              auth: { ...state.auth, user: null, accessToken: '' },
-            }
-          }),
+        user,
+        accessToken: readPersistedToken(),
+        invalidated: expired,
+        signal: controller.signal,
+        setSession,
+        setUser: (user) => setSession(user, get().auth.accessToken),
+        setAccessToken: (token) => setSession(get().auth.user, token),
+        resetAccessToken: () => setSession(get().auth.user, ''),
+        invalidate: () => setSession(null, '', true),
+        reset: () => setSession(null, ''),
       },
     }
   })
+}
+
+export function getSessionToken({ user, accessToken }: AuthState['auth']) {
+  // Token-only sessions have no client-side expiry.
+  return user && isExpired(user.exp) ? '' : accessToken
 }
 
 export const useAuthStore = createAuthStore()
@@ -128,11 +139,7 @@ export function hasRole(
 
 // A stale or expired user cookie must not grant roles or show a signed-in identity.
 export function useSessionUser(): AuthUser | null {
-  return useAuthStore(({ auth }) =>
-    auth.accessToken && auth.user && !isExpired(auth.user.exp)
-      ? auth.user
-      : null
-  )
+  return useAuthStore(({ auth }) => (getSessionToken(auth) ? auth.user : null))
 }
 
 export function useHasRole(roles?: readonly string[]): boolean {

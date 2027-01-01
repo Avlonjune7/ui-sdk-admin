@@ -62,7 +62,7 @@ import { EmptyState } from '@/components/empty-state'
 import { Header } from '@/components/layout/header'
 import { HeaderActions } from '@/components/layout/header-actions'
 import { Main } from '@/components/layout/main'
-import { TasksMutateDrawer } from '../components/tasks-mutate-drawer'
+import { TasksMutateDialog } from '../components/tasks-mutate-dialog'
 import { labels, priorities, statuses } from '../data/data'
 import {
   getTaskActivities,
@@ -438,7 +438,7 @@ function TaskDetailContent({ taskId }: { taskId: string }) {
         </div>
       </Main>
 
-      <TasksMutateDrawer
+      <TasksMutateDialog
         open={editOpen}
         onOpenChange={setEditOpen}
         currentRow={task}

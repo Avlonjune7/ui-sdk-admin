@@ -1,7 +1,7 @@
+import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useSessionUser } from '@/stores/auth-store'
 import { getDisplayNameInitials } from '@/lib/utils'
-import useDialogState from '@/hooks/use-dialog-state'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import {
@@ -11,17 +11,20 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-  DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { sidebarData } from '@/components/layout/data/sidebar-data'
+import { settingsLinks } from '@/components/layout/data/settings-links'
 import { SignOutDialog } from '@/components/sign-out-dialog'
+import { getVisibleLinks, activeOptions } from './layout/nav-utils'
+
+const { profile, account, notifications, billing, apiKeys } = settingsLinks
+const shortcuts = [profile, account, notifications, billing, apiKeys]
 
 export function ProfileDropdown() {
-  const [open, setOpen] = useDialogState()
+  const [open, setOpen] = useState(false)
   const authUser = useSessionUser()
-  const displayName = authUser?.email.split('@')[0] || sidebarData.user.name
-  const displayEmail = authUser?.email || sidebarData.user.email
+  const displayName = authUser?.email.split('@')[0] || 'satnaing'
+  const displayEmail = authUser?.email || 'satnaingdev@gmail.com'
   const initials = getDisplayNameInitials(displayName)
 
   return (
@@ -44,10 +47,10 @@ export function ProfileDropdown() {
           <DropdownMenuGroup>
             <DropdownMenuLabel className='font-normal'>
               <div className='flex flex-col gap-1.5'>
-                <p className='text-sm leading-none font-medium'>
+                <p className='truncate text-sm leading-none font-medium'>
                   {displayName}
                 </p>
-                <p className='text-xs leading-none text-muted-foreground'>
+                <p className='truncate text-xs leading-none text-muted-foreground'>
                   {displayEmail}
                 </p>
               </div>
@@ -55,33 +58,23 @@ export function ProfileDropdown() {
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
           <DropdownMenuGroup>
-            <DropdownMenuItem render={<Link to='/settings' />}>
-              Profile
-              <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
-            </DropdownMenuItem>
-            <DropdownMenuItem render={<Link to='/settings/billing' />}>
-              Billing
-              <DropdownMenuShortcut>⌘B</DropdownMenuShortcut>
-            </DropdownMenuItem>
-            <DropdownMenuItem render={<Link to='/settings/appearance' />}>
-              Settings
-              <DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
-            </DropdownMenuItem>
-            <DropdownMenuItem render={<Link to='/settings/api-keys' />}>
-              API Keys
-            </DropdownMenuItem>
+            {getVisibleLinks(shortcuts, authUser).map(({ title, link }) => (
+              <DropdownMenuItem
+                key={link.to}
+                render={<Link {...link} activeOptions={activeOptions} />}
+              >
+                {title}
+              </DropdownMenuItem>
+            ))}
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
           <DropdownMenuItem variant='destructive' onClick={() => setOpen(true)}>
             Sign out
-            <DropdownMenuShortcut className='text-current'>
-              ⇧⌘Q
-            </DropdownMenuShortcut>
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <SignOutDialog open={!!open} onOpenChange={setOpen} />
+      <SignOutDialog open={open} onOpenChange={setOpen} />
     </>
   )
 }

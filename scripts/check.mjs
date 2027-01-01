@@ -3,7 +3,9 @@ import { delimiter, resolve } from 'node:path'
 import { performance } from 'node:perf_hooks'
 
 // Resolve project tools directly, including when launched with node.
-const toolPath = [resolve('node_modules/.bin'), process.env.PATH].join(delimiter)
+const toolPath = [resolve('node_modules/.bin'), process.env.PATH].join(
+  delimiter
+)
 const serial = process.argv.includes('--serial')
 const tasks = [
   { name: 'format', command: 'prettier --check .' },

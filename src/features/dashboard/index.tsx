@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { differenceInCalendarDays } from 'date-fns'
 import { Download } from 'lucide-react'
+import { triggerCsvDownload } from '@/lib/download-csv'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -16,10 +17,12 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { toast } from '@/components/ui/toast'
 import { DateRangePicker, type DateRange } from '@/components/date-range-picker'
+import { settingsLinks } from '@/components/layout/data/settings-links'
 import { Header } from '@/components/layout/header'
 import { HeaderActions } from '@/components/layout/header-actions'
 import { Main } from '@/components/layout/main'
 import { TopNav } from '@/components/layout/top-nav'
+import { type NavLink } from '@/components/layout/types'
 import { Analytics } from './components/analytics'
 import { ChannelMix } from './components/channel-mix'
 import { KpiCards } from './components/kpi-cards'
@@ -29,7 +32,6 @@ import { Reports } from './components/reports'
 import {
   buildDashboardCsv,
   getDashboardSnapshot,
-  triggerCsvDownload,
   type DashboardPeriod,
 } from './data/dashboard-data'
 
@@ -179,22 +181,18 @@ export function Dashboard() {
 const topNav = [
   {
     title: 'Overview',
-    href: '/',
-    isActive: true,
+    link: { to: '/' },
   },
   {
     title: 'Tasks',
-    href: '/tasks',
-    isActive: false,
+    link: { to: '/tasks' },
   },
   {
     title: 'Users',
-    href: '/users',
-    isActive: false,
+    link: { to: '/users' },
   },
   {
+    ...settingsLinks.profile,
     title: 'Settings',
-    href: '/settings',
-    isActive: false,
   },
-]
+] satisfies NavLink[]

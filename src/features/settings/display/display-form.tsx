@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { showSubmittedData } from '@/lib/show-submitted-data'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
+import { Checkbox, CheckboxGroup } from '@/components/ui/checkbox'
 import {
   Form,
   FormControl,
@@ -13,6 +13,7 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form'
+import { Label } from '@/components/ui/label'
 
 const items = [
   {
@@ -69,7 +70,7 @@ export function DisplayForm() {
         <FormField
           control={form.control}
           name='items'
-          render={() => (
+          render={({ field }) => (
             <FormItem>
               <div className='mb-4'>
                 <FormLabel className='text-base'>Sidebar</FormLabel>
@@ -77,39 +78,20 @@ export function DisplayForm() {
                   Select the items you want to display in the sidebar.
                 </FormDescription>
               </div>
-              {items.map((item) => (
-                <FormField
-                  key={item.id}
-                  control={form.control}
-                  name='items'
-                  render={({ field }) => {
-                    return (
-                      <FormItem
-                        key={item.id}
-                        className='flex flex-row items-start'
-                      >
-                        <FormControl>
-                          <Checkbox
-                            checked={field.value?.includes(item.id)}
-                            onCheckedChange={(checked) => {
-                              return checked
-                                ? field.onChange([...field.value, item.id])
-                                : field.onChange(
-                                    field.value?.filter(
-                                      (value) => value !== item.id
-                                    )
-                                  )
-                            }}
-                          />
-                        </FormControl>
-                        <FormLabel className='font-normal'>
-                          {item.label}
-                        </FormLabel>
-                      </FormItem>
-                    )
-                  }}
-                />
-              ))}
+              <FormControl>
+                <CheckboxGroup
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  className='grid gap-2'
+                >
+                  {items.map((item) => (
+                    <Label key={item.id} className='font-normal'>
+                      <Checkbox value={item.id} />
+                      {item.label}
+                    </Label>
+                  ))}
+                </CheckboxGroup>
+              </FormControl>
               <FormMessage />
             </FormItem>
           )}

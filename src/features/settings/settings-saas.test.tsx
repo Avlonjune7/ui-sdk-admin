@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { userEvent } from 'vitest/browser'
 import { useAuthStore } from '@/stores/auth-store'
-import { Toaster } from '@/components/ui/toast'
+import { toast, Toaster } from '@/components/ui/toast'
 import { SettingsApiKeys } from './api-keys'
 import { SettingsBilling } from './billing'
 
@@ -20,6 +20,8 @@ describe('SaaS Settings: Billing & API Keys', () => {
   })
 
   afterEach(() => {
+    vi.restoreAllMocks()
+    toast.dismiss()
     useAuthStore.getState().auth.reset()
   })
 
@@ -124,6 +126,116 @@ describe('SaaS Settings: Billing & API Keys', () => {
       .not.toBeInTheDocument()
     await expect.element(screen.getByText('Admin role required')).toBeVisible()
   })
+
+  it('does not fall back to anonymous management after session invalidation', async () => {
+    const { auth } = useAuthStore.getState()
+    auth.setSession(
+      {
+        accountNo: 'ACC-1',
+        email: 'test@example.com',
+        role: ['admin'],
+        exp: Date.now() + 60000,
+      },
+      'token'
+    )
+    const screen = await render(<SettingsApiKeys />)
+    const create = screen.getByRole('button', { name: 'Create API key' })
+    await userEvent.click(create)
+    await userEvent.fill(
+      screen.getByRole('textbox', { name: 'Key label' }),
+      'Private'
+    )
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Generate secret key' })
+    )
+    await expect.element(screen.getByText(/Save secret for/)).toBeVisible()
+    auth.invalidate()
+    await expect.element(screen.getByText('Admin role required')).toBeVisible()
+    await expect.element(create).not.toBeInTheDocument()
+    await expect
+      .element(screen.getByText(/sk_live_ui_sdk_/))
+      .not.toBeInTheDocument()
+  })
+
+  it.each(['Cancel', 'Generate secret key'])(
+    'resets every field when reopened after %s',
+    async (action) => {
+      const screen = await render(<SettingsApiKeys />)
+      const create = screen.getByRole('button', { name: 'Create API key' })
+      const label = screen.getByRole('textbox', { name: 'Key label' })
+      const expiration = screen.getByRole('combobox', { name: /expiration/i })
+      await userEvent.click(create)
+      await userEvent.fill(label, 'Temporary')
+      await userEvent.click(expiration)
+      await userEvent.click(
+        screen.getByRole('option', { name: 'No expiration' })
+      )
+      await expect.element(expiration).toHaveTextContent('No expiration')
+      screen
+        .getByRole('treeitem', { name: /Manage webhooks/ })
+        .element()
+        .focus()
+      await userEvent.keyboard(' ')
+      await expect
+        .element(screen.getByText('Permission scopes (2 selected)'))
+        .toBeVisible()
+      await userEvent.click(screen.getByRole('button', { name: action }))
+      await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
+      await userEvent.click(create)
+      await expect.element(label).toHaveValue('')
+      await expect.element(expiration).toHaveTextContent('90 days')
+      await expect
+        .element(screen.getByText('Permission scopes (1 selected)'))
+        .toBeVisible()
+    }
+  )
+
+  it.each(['missing', 'denied', 'success'])(
+    'reports the actual clipboard result (%s) without exposing the key',
+    async (mode) => {
+      const screen = await render(
+        <>
+          <Toaster />
+          <SettingsApiKeys />
+        </>
+      )
+      await userEvent.click(
+        screen.getByRole('button', { name: 'Create API key' })
+      )
+      await userEvent.fill(
+        screen.getByRole('textbox', { name: 'Key label' }),
+        'Copy test'
+      )
+      await userEvent.click(
+        screen.getByRole('button', { name: 'Generate secret key' })
+      )
+      const secret = screen.getByText(/^sk_live_ui_sdk_/)
+      await expect.element(secret).toBeVisible()
+      const token = secret.element().textContent
+      const writeText = vi
+        .spyOn(navigator.clipboard, 'writeText')
+        .mockResolvedValue(undefined)
+      if (mode === 'missing') {
+        const prototype: { clipboard?: Clipboard } = Navigator.prototype
+        vi.spyOn(prototype, 'clipboard', 'get').mockReturnValue(undefined)
+      } else if (mode === 'denied') {
+        writeText.mockRejectedValue(new Error('Clipboard rejected ' + token))
+      }
+      await userEvent.click(screen.getByRole('button', { name: 'Copy secret' }))
+      if (mode !== 'missing') expect(writeText).toHaveBeenCalledWith(token)
+      const copied = screen.getByText('Copied API key to clipboard')
+      if (mode === 'success') {
+        await expect.element(copied).toBeVisible()
+      } else {
+        await expect
+          .element(screen.getByText(/copy it manually/i).first())
+          .toBeVisible()
+        await expect.element(copied).not.toBeInTheDocument()
+        await expect.element(secret).toBeVisible()
+      }
+      expect(screen.getByText(/sk_live_ui_sdk_/).all()).toHaveLength(1)
+    }
+  )
 
   it('restores focus to the same row after cancelling revocation', async () => {
     const screen = await render(<SettingsApiKeys />)

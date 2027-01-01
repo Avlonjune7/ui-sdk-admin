@@ -17,9 +17,9 @@ pnpm install
 pnpm dev
 ```
 
-在终端显示的本地地址打开应用。顶栏可以切换明暗主题、跟随系统，或打开外观抽屉调整侧栏、布局和文字方向。
+在终端显示的地址打开应用。界面使用 Geist Sans，中文回退到系统字体，代码使用 Geist Mono。主题默认跟随系统，顶栏和命令面板可即时切换浅色、深色或跟随系统。账户菜单统一放在顶栏头像下。
 
-在 **Settings → Appearance** 选择 Geist Sans、Manrope 或 System，点击 **Update preferences** 保存。默认使用 Geist Sans，原有的 `inter` 偏好自动回退到它。可变字体随应用打包，由浏览器按需加载。中文使用系统回退字体，代码块使用 Geist Mono。
+桌面侧栏初次显示为图标栏，点击展开按钮或按 `Ctrl+B` / `⌘B` 切换，并记住展开状态。移动端使用抽屉导航。默认从左到右，下游需要 RTL 时将 [index.html](./index.html) 的 `<html dir="ltr">` 改为 `dir="rtl"`。
 
 ## 验证和构建
 
@@ -39,6 +39,16 @@ pnpm check
 - 路由、表格和状态使用 TanStack Router、Table、Query 与 Zustand，HTTP 请求层采用零依赖原生 `fetch` 封装（[api-client.ts](./src/lib/api-client.ts)）。仅与 `VITE_API_BASE_URL` 同源的请求自动携带会话 Token，未配置时使用页面源。表单使用 React Hook Form 与 Zod，图表与图标使用 Recharts 和 Lucide。
 - 本地联调与生产鉴权开关见 [.env.example](./.env.example)：开发服默认将 `/api` 代理至 `VITE_API_PROXY_TARGET`（默认 `http://127.0.0.1:8080`）；设置 `VITE_AUTH_REQUIRED=true` 可开启 `/_authenticated` 路由登录守卫。API Keys 仅在守卫关闭且无会话时提供匿名管理演示，登录后管理操作要求管理员角色。
 - 换色从 [主题变量](./src/styles/theme.css) 开始。字体、圆角、状态色和 RTL 约定见 [DESIGN.md](./DESIGN.md)，源码入口与开发约束见 [AGENTS.md](./AGENTS.md)。
+
+## 已复制旧版的项目如何迁移
+
+- 删除 `ConfigDrawer`、`NavUser` 和 `/settings/appearance` 的引用，旧书签会进入 404 页。移除字体、布局和方向 Provider。旧 `font`、`layout_variant`、`layout_collapsible`、`dir` Cookie 已停用，保留 `vite-ui-theme` 和 `sidebar_state`。
+- `DialogContent`、`SheetContent`、`AlertDialogContent` 移除 `onCloseAutoFocus`。默认交给 SDK 恢复焦点，指定目标用 `finalFocus={() => target.current}`，要保留当前焦点用 `finalFocus="none"`。
+- `SelectDropdown` 用 `value={field.value}` 和 `onValueChange={field.onChange}` 受控，删除 `defaultValue`。原 `SelectFieldLabel` 改为 `SelectLabel`，选项组标题用 `SelectGroupLabel`。
+- 导航项使用 `link: { to: '/tasks/$taskId', params: { taskId } }` 等类型化目标。设置页入口在 [settings-links.ts](./src/components/layout/data/settings-links.ts) 维护。裁剪页面后先运行 `pnpm exec vite build` 重生成路由树，再用 `pnpm check` 排查遗留链接。
+- `useTableUrlState` 从第 1 页开始，使用单列排序，移除 `defaultPage` 和 `defaultSort`。列筛选明确填写 `type: 'array'` 或 `type: 'string'`。批删使用 `DataTableMultiDeleteDialog` 并传入 `entityName`。
+- 任务编辑组件改名为 `TasksMutateDialog`。弹窗状态改用 `useState<DialogType | null>(null)`，关闭时显式传 `null`。CSV 下载函数从 `@/lib/download-csv` 导入。
+- 登录时调用 `auth.setSession(user, token)` 一次更新身份。会话变化会清空 Query 缓存并中断继承该会话的请求。Query 或 Mutation 收到当前会话的 401 时会回到登录页。显式指定凭证的请求由调用方处理。
 
 ## 致谢与许可
 

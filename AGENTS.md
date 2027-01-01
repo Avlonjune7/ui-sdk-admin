@@ -12,18 +12,18 @@
 
 ## 关键源码入口
 
-- **应用挂载与全局 Query 错误拦截**：[src/main.tsx](./src/main.tsx)
+- [src/main.tsx](./src/main.tsx) 挂载应用和路由。[src/lib/session-query.ts](./src/lib/session-query.ts) 处理会话到期、缓存隔离和当前会话的 Query / Mutation 401。
 - **原生 `fetch` 请求客户端与错误归一化**：[src/lib/api-client.ts](./src/lib/api-client.ts)、[src/lib/handle-server-error.ts](./src/lib/handle-server-error.ts)（仅 API 同源请求自动继承会话 Bearer Token，`token: null` 移除 Authorization，透传 `AbortSignal`，兼容 RFC 7807 与 Go JSON 错误体）
-- **认证状态、安全回跳、路由守卫与最小 RBAC**：[src/stores/auth-store.ts](./src/stores/auth-store.ts)（Cookie 会话与角色持久化及损坏自愈）、[src/lib/redirect.ts](./src/lib/redirect.ts)（站内单斜杠/同源回跳白名单及 Query/Hash 结构化解析）、[src/routes/_authenticated/route.tsx](./src/routes/_authenticated/route.tsx)（`VITE_AUTH_REQUIRED=true` 启用未登录重定向）、[src/components/can.tsx](./src/components/can.tsx)（`<Can roles={...}>`、侧栏与 `⌘K` 命令面板共用角色判断，受限项需要 Token 和匹配的用户角色）
-- **根路由与全局 `<Toaster />`**：[src/routes/__root.tsx](./src/routes/__root.tsx)
+- **认证状态、安全回跳、路由守卫与最小 RBAC**：[src/stores/auth-store.ts](./src/stores/auth-store.ts)（Cookie 会话与角色持久化及损坏自愈）、[src/lib/redirect.ts](./src/lib/redirect.ts)（站内单斜杠/同源回跳白名单及 Query/Hash 结构化解析）、[src/routes/\_authenticated/route.tsx](./src/routes/_authenticated/route.tsx)（`VITE_AUTH_REQUIRED=true` 启用未登录重定向）、[src/components/can.tsx](./src/components/can.tsx)（`<Can roles={...}>`、侧栏与 `⌘K` 命令面板共用角色判断，受限项需要 Token 和匹配的用户角色）
+- **根路由与全局 `<Toaster />`**：[src/routes/\_\_root.tsx](./src/routes/__root.tsx)
 - **全局样式与 `@layer ui-sdk` 置顶声明**：[src/styles/index.css](./src/styles/index.css)
 - **主题色板 SSOT**：[src/styles/theme.css](./src/styles/theme.css)
 - **UI SDK 基础组件层**：`src/components/ui/*` 与 [src/components/password-input.tsx](./src/components/password-input.tsx)（交互原语从 `@ui-sdk/react/*` 子路径导入，含 `Label`、`PasswordInput`、`Combobox`、`NumberInput`、`FileInput`、`Tree`、`Breadcrumb`、`SegmentedControl`、`Progress`、`Meter`、`Timeline`、`Stepper`、`HoverCard`、`Toolbar`、`useShortcut` 等原语及基于 Recharts 的 [src/components/ui/chart.tsx](./src/components/ui/chart.tsx) 语义容器）
-- **全局状态与偏好 Context**：`src/context/*`（`theme-provider.tsx`、`direction-provider.tsx`、`layout-provider.tsx`、`font-provider.tsx`、`search-provider.tsx`）
+- 主题与搜索使用 `src/context/{theme,search}-provider.tsx`。字体由主题 CSS 指定，方向由 `<html dir>` 指定。
 - **核心共享业务组件**：
-  - 顶栏与通用操作片段：[src/components/layout/header.tsx](./src/components/layout/header.tsx)、[src/components/layout/header-actions.tsx](./src/components/layout/header-actions.tsx)（多页面共用的无包裹层搜索/主题/通知中心/配置/账户操作组）、[src/components/notification-bell.tsx](./src/components/notification-bell.tsx)（未读计数、全部/未读筛选与已读管理 Popover）
-  - 模态框关闭回焦适配：[src/lib/resolve-final-focus.ts](./src/lib/resolve-final-focus.ts)（`Dialog`、`Sheet`、`AlertDialog` 共用 `finalFocus` / `onCloseAutoFocus` 桥接）
-  - 外观/布局/方向抽屉：[src/components/config-drawer.tsx](./src/components/config-drawer.tsx)
+  - 顶栏与通用操作片段：[src/components/layout/header.tsx](./src/components/layout/header.tsx)、[src/components/layout/header-actions.tsx](./src/components/layout/header-actions.tsx)（多页面共用的无包裹层搜索/主题/通知中心/账户操作组）、[src/components/notification-bell.tsx](./src/components/notification-bell.tsx)（未读计数、全部/未读筛选与已读管理 Popover）
+  - 导航目标由 [types.ts](./src/components/layout/types.ts) 约束。侧栏、设置页和头像菜单共用 [settings-links.ts](./src/components/layout/data/settings-links.ts)。新增动态链接同时传入路由模板和 `params`。
+  - 弹窗关闭回焦使用 UI SDK 原生 `finalFocus`。旧接口迁移见 [README.md](./README.md)。
   - 全局命令面板：[src/components/command-menu.tsx](./src/components/command-menu.tsx)
   - 日期与日期范围选择器（`Date` ↔ ISO `"YYYY-MM-DD"` 桥接，按业务场域传 `min` / `max` 及快捷预设区间）：[src/components/date-picker.tsx](./src/components/date-picker.tsx)、[src/components/date-range-picker.tsx](./src/components/date-range-picker.tsx)
   - 破坏性操作确认框（`AlertDialog` + `data-agent-confirm` 人工确认门禁）：[src/components/confirm-dialog.tsx](./src/components/confirm-dialog.tsx)

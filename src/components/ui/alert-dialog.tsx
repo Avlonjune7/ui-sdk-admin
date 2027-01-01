@@ -2,21 +2,12 @@
 
 import * as React from 'react'
 import * as AlertDialogPrimitive from '@ui-sdk/react/alert-dialog'
-import { resolveFinalFocus } from '@/lib/resolve-final-focus'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 
-function AlertDialog({
-  ...props
-}: React.ComponentProps<typeof AlertDialogPrimitive.AlertDialog>) {
-  return <AlertDialogPrimitive.AlertDialog {...props} />
-}
+const AlertDialog = AlertDialogPrimitive.AlertDialog
 
-function AlertDialogTrigger({
-  ...props
-}: React.ComponentProps<typeof AlertDialogPrimitive.AlertDialogTrigger>) {
-  return <AlertDialogPrimitive.AlertDialogTrigger {...props} />
-}
+const AlertDialogTrigger = AlertDialogPrimitive.AlertDialogTrigger
 
 function AlertDialogOverlay({
   className,
@@ -35,21 +26,14 @@ function AlertDialogOverlay({
 
 function AlertDialogContent({
   className,
-  finalFocus,
-  onCloseAutoFocus,
   ...props
-}: React.ComponentProps<typeof AlertDialogPrimitive.AlertDialogContent> & {
-  onCloseAutoFocus?: (event: Event) => void
-}) {
-  const resolvedFinalFocus = resolveFinalFocus(finalFocus, onCloseAutoFocus)
-
+}: React.ComponentProps<typeof AlertDialogPrimitive.AlertDialogContent>) {
   return (
     <>
       <AlertDialogOverlay />
       <AlertDialogPrimitive.AlertDialogContent
-        finalFocus={resolvedFinalFocus}
         className={cn(
-          'fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-2xl border bg-popover p-6 text-popover-foreground shadow-floating duration-200 outline-none sm:max-w-lg data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:fill-mode-forwards data-closed:zoom-out-95',
+          'fixed top-[50%] left-[50%] z-50 grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 overflow-y-auto overscroll-contain rounded-2xl border bg-popover p-6 text-popover-foreground shadow-floating duration-200 outline-none sm:max-w-lg data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:fill-mode-forwards data-closed:zoom-out-95',
           className
         )}
         {...props}

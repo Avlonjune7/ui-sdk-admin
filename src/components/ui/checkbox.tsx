@@ -34,3 +34,4 @@ function Checkbox({
 }
 
 export { Checkbox }
+export { CheckboxGroup } from '@ui-sdk/react/checkbox'

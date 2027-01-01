@@ -42,6 +42,26 @@ describe('DisplayForm', () => {
 
     await expect.element(screen.getByText(NONE_SELECTED)).toBeVisible()
     expect(showSubmittedData).not.toHaveBeenCalled()
+    const group = screen.getByRole('group', { name: 'Sidebar' })
+    const description = screen.getByText(/Select the items you want/)
+    const message = screen.getByText(NONE_SELECTED)
+    await expect
+      .element(group)
+      .toHaveAttribute(
+        'aria-describedby',
+        `${description.element().id} ${message.element().id}`
+      )
+    for (const checkbox of screen.getByRole('checkbox').elements()) {
+      expect(checkbox).not.toHaveAttribute('aria-describedby')
+    }
+    const home = screen.getByRole('checkbox', { name: 'Home' })
+    home.element().focus()
+    await userEvent.keyboard(' ')
+    await expect.element(home).toBeChecked()
+    await expect.element(message).not.toBeInTheDocument()
+    await expect
+      .element(group)
+      .toHaveAttribute('aria-describedby', description.element().id)
   })
 
   it('submits the checked items', async () => {

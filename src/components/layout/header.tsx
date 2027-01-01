@@ -1,6 +1,5 @@
 import { useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
-import { useOptionalLayout } from '@/context/layout-provider'
 import { Separator } from '@/components/ui/separator'
 import { SidebarTrigger, useSidebar } from '@/components/ui/sidebar'
 
@@ -16,10 +15,7 @@ export function Header({
   ref,
   ...props
 }: HeaderProps) {
-  const { isMobile, open } = useSidebar()
-  const layout = useOptionalLayout()
-  const collapsible = layout?.collapsible ?? 'icon'
-  const showHeaderTrigger = isMobile || (!open && collapsible === 'offcanvas')
+  const { isMobile } = useSidebar()
   const headerRef = useRef<HTMLElement>(null)
   useImperativeHandle(ref, () => headerRef.current!, [])
   const [scrolled, setScrolled] = useState(false)
@@ -63,7 +59,7 @@ export function Header({
             'after:absolute after:inset-0 after:-z-10 after:bg-background/20 after:backdrop-blur-lg'
         )}
       >
-        {showHeaderTrigger && (
+        {isMobile && (
           <>
             <SidebarTrigger className='size-8 text-muted-foreground hover:text-foreground max-md:scale-110' />
             {children ? (

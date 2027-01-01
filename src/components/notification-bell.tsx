@@ -21,6 +21,8 @@ import {
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { EmptyState } from '@/components/empty-state'
+import { settingsLinks } from './layout/data/settings-links'
+import { type NavTarget } from './layout/types'
 
 type NotificationCategory = 'task' | 'quota' | 'security' | 'release'
 
@@ -30,7 +32,7 @@ type NotificationItem = {
   description: string
   timestamp: string
   category: NotificationCategory
-  href: string
+  link: NavTarget
   unread: boolean
 }
 
@@ -42,7 +44,7 @@ const DEFAULT_NOTIFICATIONS: NotificationItem[] = [
       'TASK-1002 · Migrate bulk selection bar to native UI SDK Toolbar',
     timestamp: '12m ago',
     category: 'task',
-    href: '/tasks/TASK-1002',
+    link: { to: '/tasks/$taskId', params: { taskId: 'TASK-1002' } },
     unread: true,
   },
   {
@@ -51,7 +53,7 @@ const DEFAULT_NOTIFICATIONS: NotificationItem[] = [
     description: '46.2 GB of 50 GB used in current billing cycle.',
     timestamp: '1h ago',
     category: 'quota',
-    href: '/settings/billing',
+    link: settingsLinks.billing.link,
     unread: true,
   },
   {
@@ -60,7 +62,7 @@ const DEFAULT_NOTIFICATIONS: NotificationItem[] = [
     description: 'Key sk_live_••••9f2a was rotated by Alice Chen.',
     timestamp: '3h ago',
     category: 'security',
-    href: '/settings/api-keys',
+    link: settingsLinks.apiKeys.link,
     unread: true,
   },
   {
@@ -69,7 +71,7 @@ const DEFAULT_NOTIFICATIONS: NotificationItem[] = [
     description: '99.98% gateway uptime verified across all regions.',
     timestamp: '1d ago',
     category: 'release',
-    href: '/',
+    link: { to: '/' },
     unread: false,
   },
 ]

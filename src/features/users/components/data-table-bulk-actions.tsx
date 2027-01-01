@@ -12,10 +12,10 @@ import {
 import {
   type DataTableFeatures,
   DataTableBulkActionButton,
+  DataTableMultiDeleteDialog,
   DataTableBulkActions as BulkActionsToolbar,
 } from '@/components/data-table'
 import { type User } from '../data/schema'
-import { UsersMultiDeleteDialog } from './users-multi-delete-dialog'
 
 type DataTableBulkActionsProps<TData extends RowData> = {
   table: Table<DataTableFeatures, TData>
@@ -149,7 +149,8 @@ export function DataTableBulkActions<TData extends RowData>({
         </Tooltip>
       </BulkActionsToolbar>
 
-      <UsersMultiDeleteDialog
+      <DataTableMultiDeleteDialog
+        entityName='user'
         table={table}
         open={showDeleteConfirm}
         onOpenChange={setShowDeleteConfirm}

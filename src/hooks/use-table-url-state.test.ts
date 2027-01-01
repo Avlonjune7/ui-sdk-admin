@@ -1,4 +1,4 @@
-import { type Mock, describe, expect, it, vi } from 'vitest'
+import { type Mock, assert, describe, expect, it, vi } from 'vitest'
 import { renderHook } from 'vitest-browser-react'
 import { type NavigateFn, useTableUrlState } from '@/hooks/use-table-url-state'
 
@@ -27,7 +27,6 @@ describe('useTableUrlState', () => {
       useTableUrlState({
         search: { page: 3, pageSize: 25 },
         navigate,
-        pagination: { defaultPage: 1, defaultPageSize: 10 },
       })
     )
 
@@ -43,7 +42,6 @@ describe('useTableUrlState', () => {
       useTableUrlState({
         search: {},
         navigate,
-        pagination: { defaultPage: 1, defaultPageSize: 10 },
       })
     )
 
@@ -59,7 +57,6 @@ describe('useTableUrlState', () => {
       useTableUrlState({
         search: { page: 0 },
         navigate,
-        pagination: { defaultPage: 1, defaultPageSize: 10 },
       })
     )
 
@@ -73,7 +70,6 @@ describe('useTableUrlState', () => {
       useTableUrlState({
         search: prev,
         navigate,
-        pagination: { defaultPage: 1, defaultPageSize: 10 },
       })
     )
 
@@ -98,7 +94,6 @@ describe('useTableUrlState', () => {
       useTableUrlState({
         search: { ...prev, page: 1, pageSize: 10 },
         navigate,
-        pagination: { defaultPage: 1, defaultPageSize: 10 },
       })
     )
 
@@ -125,7 +120,6 @@ describe('useTableUrlState', () => {
         pagination: {
           pageKey: 'p',
           pageSizeKey: 'ps',
-          defaultPage: 1,
           defaultPageSize: 10,
         },
       })
@@ -143,7 +137,6 @@ describe('useTableUrlState', () => {
       useTableUrlState({
         search: { page: 2, filter: 'hello' },
         navigate,
-        pagination: { defaultPage: 1, defaultPageSize: 10 },
         globalFilter: { enabled: true, key: 'filter' },
       })
     )
@@ -166,7 +159,6 @@ describe('useTableUrlState', () => {
       useTableUrlState({
         search: { filter: 'x' },
         navigate,
-        pagination: { defaultPage: 1, defaultPageSize: 10 },
         globalFilter: { enabled: true, key: 'filter' },
       })
     )
@@ -186,7 +178,6 @@ describe('useTableUrlState', () => {
       useTableUrlState({
         search: {},
         navigate,
-        pagination: { defaultPage: 1, defaultPageSize: 10 },
         globalFilter: { enabled: true, key: 'filter', trim: false },
       })
     )
@@ -206,7 +197,6 @@ describe('useTableUrlState', () => {
       useTableUrlState({
         search: { filter: 'ignored' },
         navigate,
-        pagination: { defaultPage: 1, defaultPageSize: 10 },
         globalFilter: { enabled: false },
       })
     )
@@ -221,7 +211,6 @@ describe('useTableUrlState', () => {
       useTableUrlState({
         search: { status: ['todo', 'done'], priority: ['high'] },
         navigate,
-        pagination: { defaultPage: 1, defaultPageSize: 10 },
         columnFilters: [
           { columnId: 'status', searchKey: 'status', type: 'array' },
           { columnId: 'priority', searchKey: 'priority', type: 'array' },
@@ -241,7 +230,6 @@ describe('useTableUrlState', () => {
       useTableUrlState({
         search: { q: '  find me  ' },
         navigate,
-        pagination: { defaultPage: 1, defaultPageSize: 10 },
         columnFilters: [{ columnId: 'title', searchKey: 'q', type: 'string' }],
       })
     )
@@ -258,7 +246,6 @@ describe('useTableUrlState', () => {
       useTableUrlState({
         search: prev,
         navigate,
-        pagination: { defaultPage: 1, defaultPageSize: 10 },
         columnFilters: [
           { columnId: 'status', searchKey: 'status', type: 'array' },
           { columnId: 'priority', searchKey: 'priority', type: 'array' },
@@ -338,7 +325,6 @@ describe('useTableUrlState', () => {
       useTableUrlState({
         search: { page: 5 },
         navigate,
-        pagination: { defaultPage: 1, defaultPageSize: 10 },
       })
     )
 
@@ -362,7 +348,6 @@ describe('useTableUrlState', () => {
       useTableUrlState({
         search: { page: 9 },
         navigate,
-        pagination: { defaultPage: 1, defaultPageSize: 10 },
       })
     )
 
@@ -382,7 +367,6 @@ describe('useTableUrlState', () => {
       useTableUrlState({
         search: { page: 2 },
         navigate,
-        pagination: { defaultPage: 1, defaultPageSize: 10 },
       })
     )
 
@@ -399,7 +383,6 @@ describe('useTableUrlState', () => {
       useTableUrlState({
         search: { tag: 'a|b' },
         navigate,
-        pagination: { defaultPage: 1, defaultPageSize: 10 },
         columnFilters: [
           {
             columnId: 'tag',
@@ -432,7 +415,6 @@ describe('useTableUrlState', () => {
         useTableUrlState({
           search,
           navigate,
-          pagination: { defaultPage: 1, defaultPageSize: 10 },
           globalFilter: { enabled: true, key: 'filter' },
           columnFilters: [
             { columnId: 'username', searchKey: 'username', type: 'string' },
@@ -542,7 +524,6 @@ describe('useTableUrlState', () => {
           useTableUrlState({
             search: search ?? {},
             navigate,
-            pagination: { defaultPage: 1, defaultPageSize: 10 },
             globalFilter: { enabled: true, key: 'filter' },
             columnFilters,
           }),
@@ -601,7 +582,6 @@ describe('useTableUrlState', () => {
           useTableUrlState({
             search: search ?? {},
             navigate,
-            pagination: { defaultPage: 1, defaultPageSize: 10 },
             globalFilter: { enabled: true, key: 'filter' },
             columnFilters: [
               { columnId: 'username', searchKey: 'username', type: 'string' },
@@ -711,6 +691,36 @@ describe('useTableUrlState', () => {
   })
 
   describe('sorting URL synchronization', () => {
+    it('keeps only the URL sort column locally and after reload', async () => {
+      const navigate = vi.fn() as Mock<NavigateFn>
+      const sorting = { sortByKey: 'by', sortOrderKey: 'order' }
+      const initial = { page: 2, filter: 'a' }
+      const { result, act } = await renderHook(() =>
+        useTableUrlState({ search: initial, navigate, sorting })
+      )
+      const primary = { id: 'email', desc: true }
+      const secondary = { id: 'username', desc: false }
+      await act(() => result.current.onSortingChange([primary, secondary]))
+      expect(result.current.sorting).toEqual([primary])
+      const search = applyLastSearchFn(navigate, initial)
+      assert.isDefined(search)
+      expect(search).toEqual({
+        page: undefined,
+        filter: 'a',
+        by: 'email',
+        order: 'desc',
+      })
+      const reloaded = await renderHook(() =>
+        useTableUrlState({ search, navigate, sorting })
+      )
+      expect(reloaded.result.current.sorting).toEqual(result.current.sorting)
+      await act(() =>
+        result.current.onSortingChange((prev) => [...prev, secondary])
+      )
+      expect(result.current.sorting).toEqual([primary])
+      expect(navigate).toHaveBeenCalledTimes(1)
+    })
+
     it('reads sortBy and sortOrder from search and writes changes back while resetting page', async () => {
       const navigate = vi.fn() as Mock<NavigateFn>
       const initialSearch = { page: 3, sortBy: 'username', sortOrder: 'desc' }

@@ -11,11 +11,7 @@ function Tooltip({
   return <TooltipPrimitive.Tooltip delay={delay} {...props} />
 }
 
-function TooltipTrigger({
-  ...props
-}: React.ComponentProps<typeof TooltipPrimitive.TooltipTrigger>) {
-  return <TooltipPrimitive.TooltipTrigger {...props} />
-}
+const TooltipTrigger = TooltipPrimitive.TooltipTrigger
 
 function TooltipContent({
   className,

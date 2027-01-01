@@ -108,7 +108,7 @@ export function UsersInviteDialog({
                 <FormItem>
                   <FormLabel>Role</FormLabel>
                   <SelectDropdown
-                    defaultValue={field.value}
+                    value={field.value}
                     onValueChange={field.onChange}
                     placeholder='Select a role'
                     items={roleItems}

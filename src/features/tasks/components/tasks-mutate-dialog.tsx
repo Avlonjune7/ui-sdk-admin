@@ -22,12 +22,13 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { SelectDropdown } from '@/components/select-dropdown'
 import { labels, priorities, statuses } from '../data/data'
 import { type Task } from '../data/schema'
 
-type TaskMutateDrawerProps = {
+type TaskMutateDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
   onOpenChangeComplete?: (open: boolean) => void
@@ -46,14 +47,14 @@ type TaskForm = z.infer<typeof formSchema>
 
 const statusItems = statuses.map(({ label, value }) => ({ label, value }))
 
-export function TasksMutateDrawer({
+export function TasksMutateDialog({
   open,
   onOpenChange,
   onOpenChangeComplete,
   currentRow,
   defaultStatus,
   onSave,
-}: TaskMutateDrawerProps) {
+}: TaskMutateDialogProps) {
   const isUpdate = !!currentRow
   const formId = useId()
   const defaultValues = {
@@ -99,7 +100,7 @@ export function TasksMutateDrawer({
           <form
             id={formId}
             onSubmit={form.handleSubmit(onSubmit)}
-            className='max-h-[70vh] space-y-5 overflow-y-auto px-0.5 py-1'
+            className='space-y-5'
           >
             <FormField
               control={form.control}
@@ -121,7 +122,7 @@ export function TasksMutateDrawer({
                 <FormItem>
                   <FormLabel>Status</FormLabel>
                   <SelectDropdown
-                    defaultValue={field.value}
+                    value={field.value}
                     onValueChange={field.onChange}
                     placeholder='Select dropdown'
                     items={statusItems}
@@ -143,17 +144,10 @@ export function TasksMutateDrawer({
                       className='flex flex-col gap-1.5'
                     >
                       {labels.map((item) => (
-                        <FormItem
-                          key={item.value}
-                          className='flex items-center'
-                        >
-                          <FormControl>
-                            <RadioGroupItem value={item.value} />
-                          </FormControl>
-                          <FormLabel className='font-normal'>
-                            {item.label}
-                          </FormLabel>
-                        </FormItem>
+                        <Label key={item.value} className='font-normal'>
+                          <RadioGroupItem value={item.value} />
+                          {item.label}
+                        </Label>
                       ))}
                     </RadioGroup>
                   </FormControl>
@@ -174,17 +168,10 @@ export function TasksMutateDrawer({
                       className='flex flex-col gap-1.5'
                     >
                       {priorities.map((item) => (
-                        <FormItem
-                          key={item.value}
-                          className='flex items-center'
-                        >
-                          <FormControl>
-                            <RadioGroupItem value={item.value} />
-                          </FormControl>
-                          <FormLabel className='font-normal'>
-                            {item.label}
-                          </FormLabel>
-                        </FormItem>
+                        <Label key={item.value} className='font-normal'>
+                          <RadioGroupItem value={item.value} />
+                          {item.label}
+                        </Label>
                       ))}
                     </RadioGroup>
                   </FormControl>

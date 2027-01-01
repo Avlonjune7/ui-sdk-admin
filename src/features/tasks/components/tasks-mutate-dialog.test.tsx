@@ -4,7 +4,7 @@ import { render } from 'vitest-browser-react'
 import { userEvent } from 'vitest/browser'
 import { showSubmittedData } from '@/lib/show-submitted-data'
 import { type Task } from '../data/schema'
-import { TasksMutateDrawer } from './tasks-mutate-drawer'
+import { TasksMutateDialog } from './tasks-mutate-dialog'
 
 vi.mock('@/lib/show-submitted-data', () => ({ showSubmittedData: vi.fn() }))
 
@@ -16,12 +16,12 @@ const MOCK_TASK = {
   priority: 'medium',
 } as const satisfies Task
 
-describe('TasksMutateDrawer', () => {
+describe('TasksMutateDialog', () => {
   beforeEach(() => vi.clearAllMocks())
 
   it('renders create title and description', async () => {
     const { getByRole, getByText } = await render(
-      <TasksMutateDrawer open onOpenChange={vi.fn()} />
+      <TasksMutateDialog open onOpenChange={vi.fn()} />
     )
 
     const title = getByRole('heading', {
@@ -36,7 +36,7 @@ describe('TasksMutateDrawer', () => {
 
   it('renders edit title, description, and prefilled title', async () => {
     const { getByRole, getByText } = await render(
-      <TasksMutateDrawer open onOpenChange={vi.fn()} currentRow={MOCK_TASK} />
+      <TasksMutateDialog open onOpenChange={vi.fn()} currentRow={MOCK_TASK} />
     )
 
     const title = getByRole('heading', {
@@ -68,7 +68,7 @@ describe('TasksMutateDrawer', () => {
 
   it('retains drafts across row refreshes but resets when the task changes', async () => {
     const edit = (task: Task) => (
-      <TasksMutateDrawer open onOpenChange={vi.fn()} currentRow={task} />
+      <TasksMutateDialog open onOpenChange={vi.fn()} currentRow={task} />
     )
     const screen = await render(edit(MOCK_TASK))
     const title = screen.getByRole('textbox', { name: 'Title' })
@@ -83,7 +83,7 @@ describe('TasksMutateDrawer', () => {
 
   it('shows validation messages when submitting an empty form', async () => {
     const { getByRole, getByText } = await render(
-      <TasksMutateDrawer open onOpenChange={vi.fn()} />
+      <TasksMutateDialog open onOpenChange={vi.fn()} />
     )
 
     const saveButton = getByRole('button', { name: /Save changes/i })
@@ -93,18 +93,25 @@ describe('TasksMutateDrawer', () => {
     await expect
       .element(getByText(/Please select a status.$/i))
       .toBeInTheDocument()
-    await expect
-      .element(getByText(/Please select a label.$/i))
-      .toBeInTheDocument()
-    await expect
-      .element(getByText(/Please choose a priority.$/i))
-      .toBeInTheDocument()
+    for (const [name, error] of [
+      ['Label', 'Please select a label.'],
+      ['Priority', 'Please choose a priority.'],
+    ] as const) {
+      const message = getByText(error)
+      await expect.element(message).toBeVisible()
+      await expect
+        .element(getByRole('radiogroup', { name }))
+        .toHaveAttribute('aria-describedby', message.element().id)
+    }
+    for (const radio of getByRole('radio').elements()) {
+      expect(radio).not.toHaveAttribute('aria-describedby')
+    }
   })
 
   it('submits create form and shows submitted data', async () => {
     const onOpenChange = vi.fn()
     const { getByRole } = await render(
-      <TasksMutateDrawer open onOpenChange={onOpenChange} />
+      <TasksMutateDialog open onOpenChange={onOpenChange} />
     )
 
     const titleInput = getByRole('textbox', { name: /Title/i })
@@ -135,7 +142,7 @@ describe('TasksMutateDrawer', () => {
   it('closes when Close is clicked', async () => {
     const onOpenChange = vi.fn()
     const { getByRole } = await render(
-      <TasksMutateDrawer open onOpenChange={onOpenChange} />
+      <TasksMutateDialog open onOpenChange={onOpenChange} />
     )
 
     const closeButtons = getByRole('dialog')
@@ -158,7 +165,7 @@ describe('TasksMutateDrawer', () => {
           <button type='button' onClick={() => setOpen(true)}>
             Reopen
           </button>
-          <TasksMutateDrawer open={open} onOpenChange={setOpen} />
+          <TasksMutateDialog open={open} onOpenChange={setOpen} />
         </>
       )
     }
@@ -208,7 +215,7 @@ describe('TasksMutateDrawer', () => {
           <button type='button' onClick={() => setOpen(true)}>
             Reopen
           </button>
-          <TasksMutateDrawer
+          <TasksMutateDialog
             currentRow={task}
             open={open}
             onOpenChange={setOpen}
@@ -256,7 +263,7 @@ describe('TasksMutateDrawer', () => {
       priority: 'critical',
     }
     const { getByRole } = await render(
-      <TasksMutateDrawer
+      <TasksMutateDialog
         open
         onOpenChange={vi.fn()}
         currentRow={criticalTask}

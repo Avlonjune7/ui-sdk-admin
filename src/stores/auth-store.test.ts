@@ -96,6 +96,7 @@ describe('useAuthStore', () => {
 
     expect(reloadedStore.getState().auth.user).toBeNull()
     expect(reloadedStore.getState().auth.accessToken).toBe('')
+    expect(reloadedStore.getState().auth.invalidated).toBe(true)
     expect(getCookie('ui_sdk_auth_user')).toBeUndefined()
     expect(getCookie('thisisjustarandomstring')).toBeUndefined()
   })

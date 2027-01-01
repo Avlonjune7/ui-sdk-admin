@@ -43,20 +43,23 @@ export function DataTableMultiDeleteDialog<TData extends RowData>({
   }
 
   const handleDelete = () => {
+    if (!selectedRows.length) return
     if (value.trim() !== CONFIRM_WORD) {
       toast.error(`Please type "${CONFIRM_WORD}" to confirm.`)
       return
     }
 
+    const ids = selectedRows.map((row) => row.id)
     handleOpenChange(false)
+    table.setRowSelection((previous) => {
+      const next = { ...previous }
+      for (const id of ids) delete next[id]
+      return next
+    })
 
     toast.promise(sleep(2000), {
       loading: `Deleting ${entityNamePlural}...`,
-      success: () => {
-        setValue('')
-        table.resetRowSelection()
-        return `Deleted ${selectedRows.length} ${noun}`
-      },
+      success: `Deleted ${ids.length} ${noun}`,
       error: 'Error',
     })
   }
@@ -66,7 +69,7 @@ export function DataTableMultiDeleteDialog<TData extends RowData>({
       open={open}
       onOpenChange={handleOpenChange}
       form={formId}
-      disabled={value.trim() !== CONFIRM_WORD}
+      disabled={!selectedRows.length || value.trim() !== CONFIRM_WORD}
       title={
         <span className='text-destructive'>
           <AlertTriangle

@@ -114,6 +114,9 @@ describe('TasksTable', () => {
 
       await sortBy('Title', 'Asc')
       await expect
+        .element(page.getByRole('columnheader', { name: /Title/ }))
+        .toHaveAttribute('aria-sort', 'ascending')
+      await expect
         .poll(() => getColumnTexts(container, 'Title'))
         .toEqual([
           'Add tests',
@@ -129,6 +132,9 @@ describe('TasksTable', () => {
         ])
 
       await sortBy('Title', 'Desc')
+      await expect
+        .element(page.getByRole('columnheader', { name: /Title/ }))
+        .toHaveAttribute('aria-sort', 'descending')
       await expect
         .poll(() => getColumnTexts(container, 'Title'))
         .toEqual([
@@ -431,6 +437,11 @@ describe('TasksTable', () => {
 
       await expect.element(page.getByText('Page 2 of 3').first()).toBeVisible()
       await expect
+        .element(
+          page.getByRole('button', { name: 'Go to page 2', exact: true })
+        )
+        .toHaveAttribute('aria-current', 'page')
+      await expect
         .poll(() => getColumnTexts(container, 'Title')?.[0])
         .toBe('task 11')
 
@@ -438,6 +449,11 @@ describe('TasksTable', () => {
         page.getByRole('button', { name: 'Go to next page' })
       )
       await expect.element(page.getByText('Page 3 of 3').first()).toBeVisible()
+      await expect
+        .element(
+          page.getByRole('button', { name: 'Go to page 3', exact: true })
+        )
+        .toHaveAttribute('aria-current', 'page')
       await expect
         .poll(() => getColumnTexts(container, 'Title'))
         .toHaveLength(5)

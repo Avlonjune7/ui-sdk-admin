@@ -12,16 +12,14 @@ import { clearCookies } from '@/test-utils/cookies'
 import { afterEach, expect, it } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { page, userEvent } from 'vitest/browser'
-import { setCookie } from '@/lib/cookies'
+import { getCookie, setCookie } from '@/lib/cookies'
 import { ThemeProvider } from '@/context/theme-provider'
 import { AuthenticatedLayout } from './authenticated-layout'
 import { Header } from './header'
 
 const agent = createAgent()
 
-async function renderLayout(collapsible: 'icon' | 'offcanvas') {
-  setCookie('layout_collapsible', collapsible)
-  setCookie('sidebar_state', 'true')
+async function renderLayout() {
   const root = createRootRoute({
     component: () => (
       <ThemeProvider>
@@ -62,49 +60,43 @@ afterEach(async () => {
 })
 
 it.each(['ltr', 'rtl'])(
-  'hands focus between the sidebar and header and skips hidden links in Full layout (%s)',
+  'starts compact, ignores removed preferences and remembers an explicit toggle (%s)',
   async (direction) => {
     await page.viewport(1280, 900)
     document.documentElement.dir = direction
-    const screen = await renderLayout('offcanvas')
-    const sidebarTrigger = screen.container.querySelector<HTMLElement>(
-      '[data-sidebar="trigger"]'
-    )!
-    const headerTrigger = screen
-      .getByRole('banner')
-      .getByRole('button', { name: 'Toggle Sidebar' })
-    const tasks = screen.getByRole('link', { name: 'Tasks' }).element()
-    sidebarTrigger.focus()
-    await userEvent.keyboard('{Enter}')
-    await expect.element(headerTrigger).toHaveFocus()
+    setCookie('layout_collapsible', 'offcanvas')
+    setCookie('layout_variant', 'floating')
+    const screen = await renderLayout()
+    const sidebar = screen.container.querySelector('[data-slot="sidebar"]')!
+    expect(sidebar.getAttribute('data-variant')).toBe('sidebar')
+    expect(sidebar.getAttribute('data-collapsible')).toBe('icon')
+    expect(sidebar.querySelector('[data-sidebar="footer"]')).toBeNull()
     const triggers = agent
       .snapshot()
       .filter((entry) => !entry.offPage && entry.label === 'Toggle Sidebar')
     expect(triggers).toHaveLength(1)
-    tasks.focus()
-    await expect.element(headerTrigger).toHaveFocus()
-    screen.getByRole('link', { name: 'Skip to Main' }).element().focus()
-    await userEvent.tab()
-    await expect.element(headerTrigger).toHaveFocus()
-    await userEvent.keyboard(' ')
-    await expect.element(sidebarTrigger).toHaveFocus()
-
-    tasks.focus()
-    await userEvent.keyboard('{Control>}b{/Control}')
-    await expect.element(headerTrigger).toHaveFocus()
-    const action = screen.getByRole('button', { name: 'Page action' })
-    action.element().focus()
-    await userEvent.keyboard('{Control>}b{/Control}')
-    await expect
-      .element(sidebarTrigger)
-      .toHaveAttribute('aria-expanded', 'true')
-    await expect.element(action).toHaveFocus()
+    const trigger = sidebar.querySelector<HTMLElement>(
+      '[data-sidebar="trigger"]'
+    )!
+    trigger.focus()
+    await userEvent.keyboard('{Enter}')
+    await expect.element(trigger).toHaveAttribute('aria-expanded', 'true')
+    await expect.element(trigger).toHaveFocus()
+    expect(getCookie('sidebar_state')).toBe('true')
+    await screen.unmount()
+    const restored = await renderLayout()
+    expect(
+      restored.container
+        .querySelector('[data-slot="sidebar"]')
+        ?.getAttribute('data-state')
+    ).toBe('expanded')
   }
 )
 
 it('keeps links focusable in the compact rail', async () => {
   await page.viewport(1280, 900)
-  const screen = await renderLayout('icon')
+  setCookie('sidebar_state', 'true')
+  const screen = await renderLayout()
   const tasks = screen.getByRole('link', { name: 'Tasks' })
   tasks.element().focus()
   await userEvent.keyboard('{Control>}b{/Control}')
@@ -118,16 +110,16 @@ it('keeps links focusable in the compact rail', async () => {
   await expect.element(screen.getByRole('link', { name: 'Apps' })).toHaveFocus()
 })
 
-it('closes the mobile sidebar after navigating from its account menu', async () => {
+it('closes the mobile sidebar after navigating to account settings', async () => {
   await page.viewport(390, 844)
-  const screen = await renderLayout('offcanvas')
+  const screen = await renderLayout()
   const toggle = screen
     .getByRole('banner')
     .getByRole('button', { name: 'Toggle Sidebar' })
   await toggle.click()
   const sheet = screen.getByRole('dialog', { name: 'Sidebar' })
-  await sheet.getByRole('button', { name: /satnaingdev@/ }).click()
-  await sheet.getByRole('menuitem', { name: 'Account' }).click()
+  await sheet.getByRole('button', { name: 'Settings' }).click()
+  await sheet.getByRole('link', { name: 'Account' }).click()
   await expect.element(sheet).not.toBeInTheDocument()
   await expect
     .element(screen.getByRole('heading', { name: 'Account settings' }))

@@ -115,11 +115,12 @@ export function DataTablePagination<TData extends RowData>({
                 <span className='px-1 text-sm text-muted-foreground'>...</span>
               ) : (
                 <Button
+                  aria-label={`Go to page ${pageNumber}`}
+                  aria-current={currentPage === pageNumber ? 'page' : undefined}
                   variant={currentPage === pageNumber ? 'default' : 'outline'}
                   className='h-8 min-w-8 px-2'
                   onClick={() => table.setPageIndex((pageNumber as number) - 1)}
                 >
-                  <span className='sr-only'>Go to page {pageNumber}</span>
                   {pageNumber}
                 </Button>
               )}

@@ -1,7 +1,8 @@
 import { createAgent } from '@ui-sdk/react/agent'
+import '@/styles/index.css'
 import { describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
-import { userEvent } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 import { NotificationBell } from './notification-bell'
 
 const agent = createAgent()
@@ -51,9 +52,42 @@ describe('NotificationBell', () => {
     expect(onSelect).toHaveBeenCalledWith(
       expect.objectContaining({
         id: 'notif-task-1002',
-        href: '/tasks/TASK-1002',
+        link: { to: '/tasks/$taskId', params: { taskId: 'TASK-1002' } },
         unread: false,
       })
     )
   })
 })
+
+it.each(['ltr', 'rtl'])(
+  'keeps notification actions reachable in a small viewport (%s)',
+  async (dir) => {
+    const oldDir = document.documentElement.dir
+    try {
+      await page.viewport(320, 360)
+      document.documentElement.dir = dir
+      const screen = await render(<NotificationBell />)
+      await screen.getByRole('button', { name: 'Open notifications' }).click()
+      const mark = screen.getByRole('button', { name: 'Mark all as read' })
+      await expect.element(mark).toBeVisible()
+      const popup = mark.element().closest('[popover]')!
+      await Promise.all(
+        popup.getAnimations().map((animation) => animation.finished)
+      )
+      const rect = popup.getBoundingClientRect()
+      expect(rect.left).toBeGreaterThanOrEqual(0)
+      expect(rect.right).toBeLessThanOrEqual(window.innerWidth)
+      expect(rect.bottom).toBeLessThanOrEqual(window.innerHeight)
+      expect(popup.scrollWidth).toBe(popup.clientWidth)
+      await mark.click()
+      await expect.element(screen.getByText('No unread updates')).toBeVisible()
+      await screen
+        .getByRole('button', { name: /Monthly SLA report ready/ })
+        .click()
+      await expect.element(mark).not.toBeInTheDocument()
+    } finally {
+      document.documentElement.dir = oldDir
+      await page.viewport(1280, 900)
+    }
+  }
+)

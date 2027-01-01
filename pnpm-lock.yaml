@@ -191,9 +191,6 @@ importers:
       '@fontsource-variable/geist-mono':
         specifier: 6.0.1
         version: 6.0.1
-      '@fontsource-variable/manrope':
-        specifier: 6.0.0
-        version: 6.0.0
       '@hookform/resolvers':
         specifier: ^7.0.29
         version: 7.0.29(@standard-schema/spec@1.0.0)(ajv-formats@2.1.1(ajv@8.21.0))(ajv@8.21.0)(react-hook-form@7.72.1(react@19.2.5))(zod@4.6.6)
@@ -644,9 +641,6 @@ packages:
 
   '@fontsource-variable/geist@6.0.1':
     resolution: {integrity: sha512-4/ativG71vj54y7bqfHT6PvSzTmKAIQSg8h9ESi0PeSIdCzwrlrcGW/H9P3yE9UkJ3V1ef6U5XSqrZyKzYzgYw==}
-
-  '@fontsource-variable/manrope@6.0.0':
-    resolution: {integrity: sha512-O4giCPekPifcPoOHtKctNVySRelMBhV90JWQr5hWvU/nwRndJ2vl18owMAxeGh4mn2FY2L4+nEyBKLt2wxm9nQ==}
 
   '@hookform/resolvers@7.0.29':
     resolution: {integrity: sha512-KEN4TeWiDHMLP/cQpMFgzV5RtR2zbzanbhQJufNsB9Dmp/RlgfEt4Jr6y/T+TpZniV3ovsScsEBzOzhI0VIH7w==}
@@ -2987,8 +2981,6 @@ snapshots:
   '@fontsource-variable/geist-mono@6.0.1': {}
 
   '@fontsource-variable/geist@6.0.1': {}
-
-  '@fontsource-variable/manrope@6.0.0': {}
 
   '@hookform/resolvers@7.0.29(@standard-schema/spec@1.0.0)(ajv-formats@2.1.1(ajv@8.21.0))(ajv@8.21.0)(react-hook-form@7.72.1(react@19.2.5))(zod@4.6.6)':
     dependencies:

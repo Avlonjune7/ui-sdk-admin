@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { Menu } from 'lucide-react'
+import { useSessionUser } from '@/stores/auth-store'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -8,17 +9,15 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { activeOptions, getVisibleLinks } from './nav-utils'
+import { type NavLink } from './types'
 
 type TopNavProps = React.HTMLAttributes<HTMLElement> & {
-  links: {
-    title: string
-    href: string
-    isActive: boolean
-    disabled?: boolean
-  }[]
+  links: NavLink[]
 }
 
 export function TopNav({ className, links, ...props }: TopNavProps) {
+  const visibleLinks = getVisibleLinks(links, useSessionUser())
   return (
     <>
       <DropdownMenu modal={false}>
@@ -35,14 +34,14 @@ export function TopNav({ className, links, ...props }: TopNavProps) {
           <span className='sr-only'>Toggle navigation menu</span>
         </DropdownMenuTrigger>
         <DropdownMenuContent side='bottom' align='start'>
-          {links.map(({ title, href, isActive, disabled }) => (
+          {visibleLinks.map(({ title, link }) => (
             <DropdownMenuItem
-              key={`${title}-${href}`}
+              key={title}
               render={
                 <Link
-                  to={href}
-                  className={!isActive ? 'text-muted-foreground' : ''}
-                  disabled={disabled}
+                  {...link}
+                  activeOptions={activeOptions}
+                  inactiveProps={{ className: 'text-muted-foreground' }}
                 />
               }
             >
@@ -59,12 +58,13 @@ export function TopNav({ className, links, ...props }: TopNavProps) {
         )}
         {...props}
       >
-        {links.map(({ title, href, isActive, disabled }) => (
+        {visibleLinks.map(({ title, link }) => (
           <Link
-            key={`${title}-${href}`}
-            to={href}
-            disabled={disabled}
-            className={`text-sm font-medium transition-colors hover:text-primary ${isActive ? '' : 'text-muted-foreground'}`}
+            key={title}
+            {...link}
+            activeOptions={activeOptions}
+            inactiveProps={{ className: 'text-muted-foreground' }}
+            className='text-sm font-medium transition-colors hover:text-primary'
           >
             {title}
           </Link>

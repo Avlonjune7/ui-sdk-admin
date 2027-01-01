@@ -5,17 +5,9 @@ import * as MenuPrimitive from '@ui-sdk/react/menu'
 import { CheckIcon, ChevronRightIcon, CircleIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
-function DropdownMenu({
-  ...props
-}: React.ComponentProps<typeof MenuPrimitive.Menu>) {
-  return <MenuPrimitive.Menu {...props} />
-}
+const DropdownMenu = MenuPrimitive.Menu
 
-function DropdownMenuTrigger({
-  ...props
-}: React.ComponentProps<typeof MenuPrimitive.MenuTrigger>) {
-  return <MenuPrimitive.MenuTrigger {...props} />
-}
+const DropdownMenuTrigger = MenuPrimitive.MenuTrigger
 
 function DropdownMenuContent({
   align = 'start',
@@ -40,11 +32,7 @@ function DropdownMenuContent({
   )
 }
 
-function DropdownMenuGroup({
-  ...props
-}: React.ComponentProps<typeof MenuPrimitive.MenuGroup>) {
-  return <MenuPrimitive.MenuGroup {...props} />
-}
+const DropdownMenuGroup = MenuPrimitive.MenuGroup
 
 function DropdownMenuItem({
   className,
@@ -108,11 +96,7 @@ function DropdownMenuCheckboxItem({
   )
 }
 
-function DropdownMenuRadioGroup({
-  ...props
-}: React.ComponentProps<typeof MenuPrimitive.MenuRadioGroup>) {
-  return <MenuPrimitive.MenuRadioGroup {...props} />
-}
+const DropdownMenuRadioGroup = MenuPrimitive.MenuRadioGroup
 
 function DropdownMenuRadioItem({
   className,
@@ -191,11 +175,7 @@ function DropdownMenuShortcut({
   )
 }
 
-function DropdownMenuSub({
-  ...props
-}: React.ComponentProps<typeof MenuPrimitive.MenuSub>) {
-  return <MenuPrimitive.MenuSub {...props} />
-}
+const DropdownMenuSub = MenuPrimitive.MenuSub
 
 function DropdownMenuSubTrigger({
   className,

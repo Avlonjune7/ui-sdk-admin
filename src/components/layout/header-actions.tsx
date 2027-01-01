@@ -1,5 +1,4 @@
 import { useNavigate } from '@tanstack/react-router'
-import { ConfigDrawer } from '@/components/config-drawer'
 import { NotificationBell } from '@/components/notification-bell'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
@@ -20,10 +19,9 @@ export function HeaderActions({
       <ThemeSwitch />
       <NotificationBell
         onSelectNotification={(item) => {
-          void navigate({ to: item.href })
+          void navigate(item.link)
         }}
       />
-      <ConfigDrawer />
       <ProfileDropdown />
     </>
   )

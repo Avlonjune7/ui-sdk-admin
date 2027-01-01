@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
     <link
@@ -53,32 +53,9 @@
     <script>
       ;(function () {
         try {
-          var parts = document.cookie.split(';')
-          var read = function (name) {
-            var prefix = name + '='
-            for (var i = 0; i < parts.length; i++) {
-              var trimmed = parts[i].trim()
-              if (trimmed.indexOf(prefix) === 0) {
-                var raw = trimmed.slice(prefix.length)
-                try {
-                  return decodeURIComponent(raw)
-                } catch {
-                  return raw
-                }
-              }
-            }
-            return ''
-          }
           var root = document.documentElement
-          var font = read('font')
-          root.classList.add(
-            font === 'manrope' || font === 'system'
-              ? 'font-' + font
-              : 'font-geist'
-          )
-          var dir = read('dir')
-          if (dir === 'rtl' || dir === 'ltr') root.setAttribute('dir', dir)
-          var saved = read('vite-ui-theme')
+          var match = document.cookie.match(/(?:^|;\s*)vite-ui-theme=([^;]*)/)
+          var saved = match && decodeURIComponent(match[1])
           var isDark =
             saved === 'dark' ||
             ((!saved || saved === 'system') &&

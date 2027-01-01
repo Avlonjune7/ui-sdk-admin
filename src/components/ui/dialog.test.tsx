@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ComponentProps } from 'react'
 import { describe, expect, it } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { page, userEvent } from 'vitest/browser'
@@ -25,9 +25,9 @@ import {
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from './sheet'
 
 function StateDialog({
-  onCloseAutoFocus,
+  finalFocus,
 }: {
-  onCloseAutoFocus?: (event: Event) => void
+  finalFocus?: ComponentProps<typeof DialogContent>['finalFocus']
 }) {
   const [open, setOpen] = useState(false)
   return (
@@ -35,9 +35,11 @@ function StateDialog({
       <button type='button' onClick={() => setOpen(true)}>
         Open
       </button>
-      <button type='button'>Elsewhere</button>
+      <button type='button' id='elsewhere'>
+        Elsewhere
+      </button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent onCloseAutoFocus={onCloseAutoFocus}>
+        <DialogContent finalFocus={finalFocus}>
           <DialogTitle>Title</DialogTitle>
           <DialogDescription>Description</DialogDescription>
           <button type='button' onClick={() => setOpen(false)}>
@@ -108,15 +110,8 @@ describe('DialogContent focus return', () => {
       .toHaveFocus()
   })
 
-  it("lets the caller's onCloseAutoFocus preventDefault win", async () => {
-    await render(
-      <StateDialog
-        onCloseAutoFocus={(event) => {
-          event.preventDefault()
-          page.getByRole('button', { name: 'Elsewhere' }).element().focus()
-        }}
-      />
-    )
+  it("respects the caller's finalFocus target", async () => {
+    await render(<StateDialog finalFocus='#elsewhere' />)
     await openWithKeyboard('Open')
     await userEvent.keyboard('{Escape}')
     await closed()

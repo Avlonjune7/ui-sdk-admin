@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Check, CreditCard, Download, Sparkles } from 'lucide-react'
+import { triggerCsvDownload } from '@/lib/download-csv'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -50,7 +51,6 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { toast } from '@/components/ui/toast'
-import { triggerCsvDownload } from '@/features/dashboard/data/dashboard-data'
 import { ContentSection } from '../components/content-section'
 
 type PlanId = 'starter' | 'pro' | 'enterprise'

@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 
 const Select = SelectPrimitive.Select
 
-function SelectFieldLabel({
+function SelectLabel({
   className,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.SelectLabel>) {
@@ -108,8 +108,6 @@ function SelectGroupLabel({
   )
 }
 
-const SelectLabel = SelectGroupLabel
-
 function SelectItem({
   className,
   children,
@@ -150,7 +148,6 @@ function SelectSeparator({
 export {
   Select,
   SelectContent,
-  SelectFieldLabel,
   SelectGroup,
   SelectGroupLabel,
   SelectItem,

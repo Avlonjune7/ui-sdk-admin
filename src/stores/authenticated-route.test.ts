@@ -49,6 +49,20 @@ describe('/_authenticated route guard', () => {
     })
   })
 
+  it('rejects an expired session before an idle timer has fired', () => {
+    vi.stubEnv('VITE_AUTH_REQUIRED', 'true')
+    useAuthStore.getState().auth.setSession(
+      {
+        accountNo: 'A',
+        email: 'a@example.org',
+        role: ['admin'],
+        exp: Date.now() - 1,
+      },
+      'expired'
+    )
+    expect(() => runBeforeLoad('/tasks')).toThrow()
+  })
+
   it('allows navigation when accessToken is present and VITE_AUTH_REQUIRED=true', () => {
     vi.stubEnv('VITE_AUTH_REQUIRED', 'true')
     useAuthStore.getState().auth.setAccessToken('valid-jwt')

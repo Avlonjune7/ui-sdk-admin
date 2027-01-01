@@ -1,4 +1,5 @@
 import { Download } from 'lucide-react'
+import { triggerCsvDownload } from '@/lib/download-csv'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -24,7 +25,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { toast } from '@/components/ui/toast'
-import { MONTHLY_REPORTS, triggerCsvDownload } from '../data/dashboard-data'
+import { MONTHLY_REPORTS } from '../data/dashboard-data'
 
 const SLA_METERS = [
   {

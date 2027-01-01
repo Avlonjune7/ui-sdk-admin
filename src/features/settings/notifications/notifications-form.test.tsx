@@ -77,9 +77,21 @@ describe('NotificationsForm', () => {
     await expect.element(message).toBeVisible()
     expect(showSubmittedData).not.toHaveBeenCalled()
 
-    await userEvent.click(
-      screen.getByRole('radio', { name: 'Nothing', exact: true })
-    )
+    const group = screen.getByRole('radiogroup', { name: 'Notify me about...' })
+    await expect
+      .element(group)
+      .toHaveAttribute('aria-describedby', message.element().id)
+    for (const radio of screen.getByRole('radio').elements()) {
+      expect(radio).not.toHaveAttribute('aria-describedby')
+    }
+    screen.getByRole('radio', { name: 'All new messages' }).element().focus()
+    await userEvent.keyboard('{ArrowDown}')
+    await expect
+      .element(
+        screen.getByRole('radio', { name: 'Direct messages and mentions' })
+      )
+      .toBeChecked()
+    await expect.element(group).not.toHaveAttribute('aria-describedby')
 
     await expect.element(message).not.toBeInTheDocument()
   })

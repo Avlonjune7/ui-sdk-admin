@@ -1,59 +1,43 @@
-import { type ComponentProps } from 'react'
-import { LayoutDashboard, Settings, Users } from 'lucide-react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { type ReactNode } from 'react'
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+  RouterProvider,
+  createRoute,
+} from '@tanstack/react-router'
+import { afterEach, describe, expect, it } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { page } from 'vitest/browser'
 import { useAuthStore } from '@/stores/auth-store'
 import { SidebarProvider } from '@/components/ui/sidebar'
+import { ProfileDropdown } from '../profile-dropdown'
+import { sidebarData } from './data/sidebar-data'
 import { NavGroup } from './nav-group'
 
-const mockLocation = vi.hoisted(() => ({
-  current: new URL('http://app.test/'),
-}))
-
-vi.mock('@tanstack/react-router', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@tanstack/react-router')>()
-  return {
-    ...actual,
-    Link: ({ to, ...props }: ComponentProps<'a'> & { to?: string }) => (
-      <a href={to} {...props} />
-    ),
-    useLocation: ({
-      select,
-    }: {
-      select?: (location: Record<string, string>) => unknown
-    } = {}) => {
-      const { pathname, search, hash } = mockLocation.current
-      const location = {
-        pathname,
-        searchStr: search,
-        hash: hash.slice(1),
-        href: pathname + search + hash,
-      }
-      return select ? select(location) : location
-    },
-  }
-})
+function renderRouter(url: string, navigation: ReactNode) {
+  const root = createRootRoute({ component: () => navigation })
+  const routes = [
+    '/',
+    '/users',
+    '/settings',
+    '/settings/account',
+    '/errors/$error',
+  ].map((path) => createRoute({ getParentRoute: () => root, path }))
+  const router = createRouter({
+    routeTree: root.addChildren(routes),
+    history: createMemoryHistory({ initialEntries: [url] }),
+  })
+  return render(<RouterProvider router={router} />)
+}
 
 function renderNav(url: string, { collapsed = false } = {}) {
-  mockLocation.current = new URL(url, 'http://app.test')
-  return render(
+  return renderRouter(
+    url,
     <SidebarProvider defaultOpen={!collapsed}>
-      <NavGroup
-        title='General'
-        items={[
-          { title: 'Dashboard', url: '/', icon: LayoutDashboard },
-          { title: 'Users', url: '/users', icon: Users },
-          {
-            title: 'Settings',
-            icon: Settings,
-            items: [
-              { title: 'Profile', url: '/settings' },
-              { title: 'Account', url: '/settings/account' },
-            ],
-          },
-        ]}
-      />
+      {sidebarData.navGroups.map((group) => (
+        <NavGroup key={group.title} {...group} />
+      ))}
     </SidebarProvider>
   )
 }
@@ -76,19 +60,41 @@ describe('NavGroup active item', () => {
       .toHaveAttribute('data-active', 'false')
   })
 
-  it('opens the group and marks the child active when the URL has a hash', async () => {
-    await page.viewport(1440, 900)
-    const screen = await renderNav('/settings/account#content')
+  it.each(['/settings/account#content', '/settings/account/?x=1#content'])(
+    'opens the group and marks only the active child on %s',
+    async (url) => {
+      await page.viewport(1440, 900)
+      const screen = await renderNav(url)
 
-    await expect
-      .element(screen.getByRole('button', { name: 'Settings' }))
-      .toHaveAttribute('aria-expanded', 'true')
-    await expect
-      .element(screen.getByRole('link', { name: 'Account' }))
-      .toHaveAttribute('data-active', 'true')
-    await expect
-      .element(screen.getByRole('link', { name: 'Profile' }))
-      .toHaveAttribute('data-active', 'false')
+      await expect
+        .element(screen.getByRole('button', { name: 'Settings' }))
+        .toHaveAttribute('aria-expanded', 'true')
+      await expect
+        .element(screen.getByRole('link', { name: 'Account' }))
+        .toHaveAttribute('data-active', 'true')
+      await expect
+        .element(screen.getByRole('link', { name: 'Account' }))
+        .toHaveAttribute('aria-current', 'page')
+      await expect
+        .element(screen.getByRole('link', { name: 'Profile' }))
+        .not.toHaveAttribute('aria-current')
+      await expect
+        .element(screen.getByRole('link', { name: 'Profile' }))
+        .toHaveAttribute('data-active', 'false')
+    }
+  )
+
+  it('matches dynamic route parameters when navigating between error examples', async () => {
+    const screen = await renderNav('/errors/forbidden?from=home#detail')
+    const forbidden = screen.getByRole('link', { name: 'Forbidden' })
+    const missing = screen.getByRole('link', { name: 'Not Found' })
+    await expect.element(forbidden).toHaveAttribute('data-active', 'true')
+    await expect.element(missing).toHaveAttribute('href', '/errors/not-found')
+    await missing.click()
+    await expect.element(missing).toHaveAttribute('aria-current', 'page')
+    await expect.element(missing).toHaveAttribute('data-active', 'true')
+    await expect.element(forbidden).not.toHaveAttribute('aria-current')
+    await expect.element(forbidden).toHaveAttribute('data-active', 'false')
   })
 
   it('does not mark the open group trigger active', async () => {
@@ -130,25 +136,28 @@ describe('NavGroup active item', () => {
   )
 
   it('hides role-restricted items and groups when the user lacks the role', async () => {
-    mockLocation.current = new URL('/', 'http://app.test')
     const navigation = (
       <SidebarProvider defaultOpen>
         <NavGroup
           title='Admin'
           items={[
-            { title: 'Dashboard', url: '/' },
-            { title: 'Audit Log', url: '/audit', roles: ['superadmin'] },
+            { title: 'Dashboard', link: { to: '/' } },
+            {
+              title: 'Audit Log',
+              link: { to: '/users' },
+              roles: ['superadmin'],
+            },
           ]}
         />
         <NavGroup
           title='Restricted'
           roles={['superadmin']}
-          items={[{ title: 'Reports', url: '/reports' }]}
+          items={[{ title: 'Reports', link: { to: '/tasks' } }]}
         />
       </SidebarProvider>
     )
 
-    const screen = await render(navigation)
+    const screen = await renderRouter('/', navigation)
     expect(screen.container.textContent).not.toContain('Restricted')
     expect(screen.container.textContent).not.toContain('Reports')
     await expect
@@ -182,4 +191,33 @@ describe('NavGroup active item', () => {
       .element(screen.getByRole('link', { name: 'Dashboard' }))
       .toBeVisible()
   })
+})
+
+it('shows the account shortcuts and switches from the demo profile to the session user', async () => {
+  const screen = await renderRouter(
+    '/settings/account?x=1#content',
+    <ProfileDropdown />
+  )
+  await screen.getByRole('button', { name: 'Open user menu' }).click()
+  await expect.element(screen.getByText('satnaingdev@gmail.com')).toBeVisible()
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'Account' }))
+    .toHaveAttribute('aria-current', 'page')
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'Profile' }))
+    .not.toHaveAttribute('aria-current')
+  for (const name of ['Notifications', 'Billing', 'API Keys', 'Sign out']) {
+    await expect.element(screen.getByRole('menuitem', { name })).toBeVisible()
+  }
+  useAuthStore.getState().auth.setUser({
+    accountNo: 'ACC-1',
+    email: 'root@example.com',
+    role: ['superadmin'],
+    exp: Date.now() + 60_000,
+  })
+  useAuthStore.getState().auth.setAccessToken('session')
+  await expect.element(screen.getByText('root@example.com')).toBeVisible()
+  await expect
+    .element(screen.getByText('satnaingdev@gmail.com'))
+    .not.toBeInTheDocument()
 })

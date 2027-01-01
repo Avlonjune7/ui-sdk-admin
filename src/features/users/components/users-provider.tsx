@@ -1,5 +1,4 @@
 import React, { useState } from 'react'
-import useDialogState from '@/hooks/use-dialog-state'
 import { type User } from '../data/schema'
 
 type UsersDialogType = 'invite' | 'add' | 'edit' | 'delete'
@@ -14,7 +13,7 @@ type UsersContextType = {
 const UsersContext = React.createContext<UsersContextType | null>(null)
 
 export function UsersProvider({ children }: { children: React.ReactNode }) {
-  const [open, setOpen] = useDialogState<UsersDialogType>(null)
+  const [open, setOpen] = useState<UsersDialogType | null>(null)
   const [currentRow, setCurrentRow] = useState<User | null>(null)
 
   return (

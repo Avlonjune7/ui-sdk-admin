@@ -1,21 +1,14 @@
 import {
   Construction,
-  CreditCard,
-  KeyRound,
   LayoutDashboard,
-  Monitor,
   Bug,
   ListTodo,
   FileX,
   HelpCircle,
   Lock,
-  Bell,
   Package,
-  Palette,
   ServerOff,
   Settings,
-  Wrench,
-  UserCog,
   UserX,
   Users,
   MessagesSquare,
@@ -23,12 +16,9 @@ import {
   Command,
 } from 'lucide-react'
 import { type SidebarData } from '../types'
+import { settingsLinks } from './settings-links'
 
 export const sidebarData: SidebarData = {
-  user: {
-    name: 'satnaing',
-    email: 'satnaingdev@gmail.com',
-  },
   brand: {
     name: 'UI SDK Admin',
     logo: Command,
@@ -40,28 +30,28 @@ export const sidebarData: SidebarData = {
       items: [
         {
           title: 'Dashboard',
-          url: '/',
+          link: { to: '/' },
           icon: LayoutDashboard,
         },
         {
           title: 'Tasks',
-          url: '/tasks',
+          link: { to: '/tasks' },
           icon: ListTodo,
         },
         {
           title: 'Apps',
-          url: '/apps',
+          link: { to: '/apps' },
           icon: Package,
         },
         {
           title: 'Chats',
-          url: '/chats',
+          link: { to: '/chats' },
           badge: '3',
           icon: MessagesSquare,
         },
         {
           title: 'Users',
-          url: '/users',
+          link: { to: '/users' },
           icon: Users,
         },
       ],
@@ -75,23 +65,23 @@ export const sidebarData: SidebarData = {
           items: [
             {
               title: 'Sign In',
-              url: '/sign-in',
+              link: { to: '/sign-in' },
             },
             {
               title: 'Sign In (2 Col)',
-              url: '/sign-in-2',
+              link: { to: '/sign-in-2' },
             },
             {
               title: 'Sign Up',
-              url: '/sign-up',
+              link: { to: '/sign-up' },
             },
             {
               title: 'Forgot Password',
-              url: '/forgot-password',
+              link: { to: '/forgot-password' },
             },
             {
               title: 'OTP',
-              url: '/otp',
+              link: { to: '/otp' },
             },
           ],
         },
@@ -101,27 +91,33 @@ export const sidebarData: SidebarData = {
           items: [
             {
               title: 'Unauthorized',
-              url: '/errors/unauthorized',
+              link: { to: '/errors/$error', params: { error: 'unauthorized' } },
               icon: Lock,
             },
             {
               title: 'Forbidden',
-              url: '/errors/forbidden',
+              link: { to: '/errors/$error', params: { error: 'forbidden' } },
               icon: UserX,
             },
             {
               title: 'Not Found',
-              url: '/errors/not-found',
+              link: { to: '/errors/$error', params: { error: 'not-found' } },
               icon: FileX,
             },
             {
               title: 'Internal Server Error',
-              url: '/errors/internal-server-error',
+              link: {
+                to: '/errors/$error',
+                params: { error: 'internal-server-error' },
+              },
               icon: ServerOff,
             },
             {
               title: 'Maintenance Error',
-              url: '/errors/maintenance-error',
+              link: {
+                to: '/errors/$error',
+                params: { error: 'maintenance-error' },
+              },
               icon: Construction,
             },
           ],
@@ -134,47 +130,11 @@ export const sidebarData: SidebarData = {
         {
           title: 'Settings',
           icon: Settings,
-          items: [
-            {
-              title: 'Profile',
-              url: '/settings',
-              icon: UserCog,
-            },
-            {
-              title: 'Account',
-              url: '/settings/account',
-              icon: Wrench,
-            },
-            {
-              title: 'Appearance',
-              url: '/settings/appearance',
-              icon: Palette,
-            },
-            {
-              title: 'Notifications',
-              url: '/settings/notifications',
-              icon: Bell,
-            },
-            {
-              title: 'Display',
-              url: '/settings/display',
-              icon: Monitor,
-            },
-            {
-              title: 'Billing',
-              url: '/settings/billing',
-              icon: CreditCard,
-            },
-            {
-              title: 'API Keys',
-              url: '/settings/api-keys',
-              icon: KeyRound,
-            },
-          ],
+          items: Object.values(settingsLinks),
         },
         {
           title: 'Help Center',
-          url: '/help-center',
+          link: { to: '/help-center' },
           icon: HelpCircle,
         },
       ],

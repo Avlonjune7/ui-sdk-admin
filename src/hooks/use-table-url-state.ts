@@ -22,7 +22,6 @@ type UseTableUrlStateParams = {
   pagination?: {
     pageKey?: string
     pageSizeKey?: string
-    defaultPage?: number
     defaultPageSize?: number
   }
   globalFilter?: {
@@ -33,38 +32,31 @@ type UseTableUrlStateParams = {
   sorting?: {
     sortByKey?: string
     sortOrderKey?: string
-    defaultSort?: { id: string; desc?: boolean }
   }
-  columnFilters?: Array<
-    | {
-        columnId: string
-        searchKey: string
-        type?: 'string'
-        // Optional transformers for custom types
-        serialize?: (value: unknown) => unknown
-        deserialize?: (value: unknown) => unknown
-      }
-    | {
-        columnId: string
-        searchKey: string
-        type: 'array'
-        serialize?: (value: unknown) => unknown
-        deserialize?: (value: unknown) => unknown
-      }
-  >
+  columnFilters?: ColumnFilterConfig[]
 }
 
-type ColumnFilterConfig = NonNullable<
-  UseTableUrlStateParams['columnFilters']
->[number]
+type ColumnFilterConfig = {
+  columnId: string
+  searchKey: string
+  type: 'array' | 'string'
+  serialize?: (value: unknown) => unknown
+  deserialize?: (value: unknown) => unknown
+}
 
-// A column's filter value as the URL holds it: undefined when empty
-function filterUrlValue(cfg: ColumnFilterConfig, filters: ColumnFiltersState) {
-  const value = filters.find((f) => f.id === cfg.columnId)?.value
+function singleSort(id: unknown, desc: boolean): SortingState {
+  return typeof id === 'string' && id.trim() ? [{ id: id.trim(), desc }] : []
+}
+
+function filterValue(cfg: ColumnFilterConfig, value: unknown) {
   if (cfg.type === 'string') {
     return typeof value === 'string' && value.trim() !== '' ? value : undefined
   }
   return Array.isArray(value) && value.length > 0 ? value : undefined
+}
+
+function filterUrlValue(cfg: ColumnFilterConfig, filters: ColumnFiltersState) {
+  return filterValue(cfg, filters.find((f) => f.id === cfg.columnId)?.value)
 }
 
 // Local state that follows the URL when it changes from outside (Back,
@@ -130,16 +122,14 @@ export function useTableUrlState(
     columnFilters: columnFiltersCfg = [],
   } = params
 
-  const pageKey = paginationCfg?.pageKey ?? ('page' as string)
-  const pageSizeKey = paginationCfg?.pageSizeKey ?? ('pageSize' as string)
-  const defaultPage = paginationCfg?.defaultPage ?? 1
+  const pageKey = paginationCfg?.pageKey ?? 'page'
+  const pageSizeKey = paginationCfg?.pageSizeKey ?? 'pageSize'
   const defaultPageSize = paginationCfg?.defaultPageSize ?? 10
 
-  const sortByKey = sortingCfg?.sortByKey ?? ('sortBy' as string)
-  const sortOrderKey = sortingCfg?.sortOrderKey ?? ('sortOrder' as string)
-  const defaultSort = sortingCfg?.defaultSort
+  const sortByKey = sortingCfg?.sortByKey ?? 'sortBy'
+  const sortOrderKey = sortingCfg?.sortOrderKey ?? 'sortOrder'
 
-  const globalFilterKey = globalFilterCfg?.key ?? ('filter' as string)
+  const globalFilterKey = globalFilterCfg?.key ?? 'filter'
   const globalFilterEnabled = globalFilterCfg?.enabled ?? true
   const trimGlobal = globalFilterCfg?.trim ?? true
 
@@ -147,20 +137,12 @@ export function useTableUrlState(
   const urlColumnFilters: ColumnFiltersState = useMemo(() => {
     const collected: ColumnFiltersState = []
     for (const cfg of columnFiltersCfg) {
-      const raw = (search as SearchRecord)[cfg.searchKey]
-      const deserialize = cfg.deserialize ?? ((v: unknown) => v)
-      if (cfg.type === 'string') {
-        const value = (deserialize(raw) as string) ?? ''
-        if (typeof value === 'string' && value.trim() !== '') {
-          collected.push({ id: cfg.columnId, value })
-        }
-      } else {
-        // default to array type
-        const value = (deserialize(raw) as unknown[]) ?? []
-        if (Array.isArray(value) && value.length > 0) {
-          collected.push({ id: cfg.columnId, value })
-        }
-      }
+      const raw = search[cfg.searchKey]
+      const value = filterValue(
+        cfg,
+        cfg.deserialize ? cfg.deserialize(raw) : raw
+      )
+      if (value !== undefined) collected.push({ id: cfg.columnId, value })
     }
     return collected
   }, [columnFiltersCfg, search])
@@ -175,13 +157,13 @@ export function useTableUrlState(
   )
 
   const pagination: PaginationState = useMemo(() => {
-    const rawPage = (search as SearchRecord)[pageKey]
-    const rawPageSize = (search as SearchRecord)[pageSizeKey]
-    const pageNum = typeof rawPage === 'number' ? rawPage : defaultPage
+    const rawPage = search[pageKey]
+    const rawPageSize = search[pageSizeKey]
+    const pageNum = typeof rawPage === 'number' ? rawPage : 1
     const pageSizeNum =
       typeof rawPageSize === 'number' ? rawPageSize : defaultPageSize
     return { pageIndex: Math.max(0, pageNum - 1), pageSize: pageSizeNum }
-  }, [search, pageKey, pageSizeKey, defaultPage, defaultPageSize])
+  }, [search, pageKey, pageSizeKey, defaultPageSize])
 
   const onPaginationChange: OnChangeFn<PaginationState> = (updater) => {
     const next = typeof updater === 'function' ? updater(pagination) : updater
@@ -189,15 +171,15 @@ export function useTableUrlState(
     const nextPageSize = next.pageSize
     navigate({
       search: (prev) => ({
-        ...(prev as SearchRecord),
-        [pageKey]: nextPage <= defaultPage ? undefined : nextPage,
+        ...prev,
+        [pageKey]: nextPage <= 1 ? undefined : nextPage,
         [pageSizeKey]:
           nextPageSize === defaultPageSize ? undefined : nextPageSize,
       }),
     })
   }
 
-  const rawGlobalFilter = (search as SearchRecord)[globalFilterKey]
+  const rawGlobalFilter = search[globalFilterKey]
   const toGlobalFilterUrlKey = (value: string) =>
     trimGlobal ? value.trim() : value
   const [globalFilter, setGlobalFilter] = useUrlBackedState(
@@ -218,7 +200,7 @@ export function useTableUrlState(
             // Typing replaces the history entry, so one Back leaves the search
             replace: toGlobalFilterUrlKey(globalFilter) !== '',
             search: (prev) => ({
-              ...(prev as SearchRecord),
+              ...prev,
               [pageKey]: undefined,
               [globalFilterKey]: value ? value : undefined,
             }),
@@ -264,7 +246,7 @@ export function useTableUrlState(
     navigate({
       replace,
       search: (prev) => ({
-        ...(prev as SearchRecord),
+        ...prev,
         ...(resetPage ? { [pageKey]: undefined } : {}),
         ...patch,
       }),
@@ -297,7 +279,7 @@ export function useTableUrlState(
       navigate({
         replace: true,
         search: (prev) => ({
-          ...(prev as SearchRecord),
+          ...prev,
           [pageKey]:
             opts.resetTo === 'last' && pageCount > 0 ? pageCount : undefined,
         }),
@@ -305,17 +287,10 @@ export function useTableUrlState(
     }
   }
 
-  const urlSorting: SortingState = useMemo(() => {
-    const rawSortBy = (search as SearchRecord)[sortByKey]
-    const rawSortOrder = (search as SearchRecord)[sortOrderKey]
-    if (typeof rawSortBy === 'string' && rawSortBy.trim() !== '') {
-      return [{ id: rawSortBy.trim(), desc: rawSortOrder === 'desc' }]
-    }
-    if (defaultSort) {
-      return [{ id: defaultSort.id, desc: Boolean(defaultSort.desc) }]
-    }
-    return []
-  }, [search, sortByKey, sortOrderKey, defaultSort])
+  const urlSorting = useMemo(
+    () => singleSort(search[sortByKey], search[sortOrderKey] === 'desc'),
+    [search, sortByKey, sortOrderKey]
+  )
 
   const toSortingUrlKey = (state: SortingState) =>
     state[0] ? `${state[0].id}:${state[0].desc ? 'desc' : 'asc'}` : ''
@@ -323,25 +298,19 @@ export function useTableUrlState(
   const [sorting, setSorting] = useUrlBackedState(urlSorting, toSortingUrlKey)
 
   const onSortingChange: OnChangeFn<SortingState> = (updater) => {
-    const next = typeof updater === 'function' ? updater(sorting) : updater
-    setSorting(next)
+    // The URL can represent one column. Keep local ordering identical on reload.
+    const [first] = typeof updater === 'function' ? updater(sorting) : updater
+    const next = singleSort(first?.id, first?.desc)
     if (toSortingUrlKey(next) === toSortingUrlKey(sorting)) return
+    setSorting(next)
 
-    const first = next[0]
-    const matchesDefault =
-      (!first && !defaultSort) ||
-      (Boolean(first) &&
-        Boolean(defaultSort) &&
-        first.id === defaultSort?.id &&
-        first.desc === Boolean(defaultSort?.desc))
-
+    const [sort] = next
     navigate({
       search: (prev) => ({
-        ...(prev as SearchRecord),
+        ...prev,
         [pageKey]: undefined,
-        [sortByKey]: matchesDefault || !first ? undefined : first.id,
-        [sortOrderKey]:
-          matchesDefault || !first ? undefined : first.desc ? 'desc' : 'asc',
+        [sortByKey]: sort?.id,
+        [sortOrderKey]: sort ? (sort.desc ? 'desc' : 'asc') : undefined,
       }),
     })
   }

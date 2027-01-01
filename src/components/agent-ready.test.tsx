@@ -1,83 +1,41 @@
 import { createAgent } from '@ui-sdk/react/agent'
 import { clearCookies } from '@/test-utils/cookies'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, expect, it } from 'vitest'
 import { render } from 'vitest-browser-react'
-import { DirectionProvider } from '@/context/direction-provider'
-import { FontProvider } from '@/context/font-provider'
-import { LayoutProvider } from '@/context/layout-provider'
 import { ThemeProvider } from '@/context/theme-provider'
-import { SidebarProvider } from '@/components/ui/sidebar'
-import { ConfigDrawer } from './config-drawer'
+import { ThemeSwitch } from './theme-switch'
 
-const agent = createAgent()
+afterEach(() => {
+  clearCookies('vite-ui-theme')
+  document.documentElement.classList.remove('light', 'dark')
+})
 
-describe('UI SDK Agent Bridge', () => {
-  beforeEach(() => {
-    clearCookies()
-    document.documentElement.classList.remove('light', 'dark')
-    document.documentElement.removeAttribute('dir')
+it('exposes the theme menu and named choices to the UI SDK Agent Bridge', async () => {
+  const agent = createAgent()
+  await render(
+    <ThemeProvider defaultTheme='light'>
+      <ThemeSwitch />
+    </ThemeProvider>
+  )
+  const opened = await agent.act({
+    steps: [{ ref: 'Toggle theme', action: 'press' }],
   })
-
-  it('discovers named controls and drives theme and direction via agent.act', async () => {
-    await render(
-      <DirectionProvider>
-        <ThemeProvider>
-          <LayoutProvider>
-            <SidebarProvider defaultOpen>
-              <FontProvider>
-                <ConfigDrawer />
-              </FontProvider>
-            </SidebarProvider>
-          </LayoutProvider>
-        </ThemeProvider>
-      </DirectionProvider>
-    )
-
-    const initialComponents = agent
-      .snapshot()
-      .filter(
-        (entry) =>
-          !entry.offPage &&
-          entry.component !== 'more' &&
-          entry.component !== 'closed'
-      )
-
-    for (const entry of initialComponents) {
+  expect(opened.ok, opened.error?.message).toBe(true)
+  for (const entry of agent.snapshot()) {
+    if (
+      !entry.offPage &&
+      entry.component !== 'more' &&
+      entry.component !== 'closed'
+    ) {
       expect(
         entry.label,
         `${entry.component} ${entry.ref} has no name`
       ).toBeTruthy()
     }
-
-    const openResult = await agent.act({
-      steps: [{ ref: 'Open theme settings', action: 'press' }],
-    })
-    expect(openResult.ok, openResult.error?.message).toBe(true)
-
-    const openComponents = agent
-      .snapshot()
-      .filter(
-        (entry) =>
-          !entry.offPage &&
-          entry.component !== 'more' &&
-          entry.component !== 'closed'
-      )
-
-    for (const entry of openComponents) {
-      expect(
-        entry.label,
-        `${entry.component} ${entry.ref} has no name`
-      ).toBeTruthy()
-    }
-
-    const actResult = await agent.act({
-      steps: [
-        { ref: 'Select theme preference', action: 'setValue', args: ['dark'] },
-        { ref: 'Select site direction', action: 'setValue', args: ['rtl'] },
-      ],
-    })
-    expect(actResult.ok, actResult.error?.message).toBe(true)
-    expect(document.documentElement.classList.contains('dark')).toBe(true)
-    expect(document.documentElement.getAttribute('dir')).toBe('rtl')
+  }
+  const selected = await agent.act({
+    steps: [{ ref: 'Dark', action: 'press' }],
   })
+  expect(selected.ok, selected.error?.message).toBe(true)
+  await expect.element(document.documentElement).toHaveClass('dark')
 })

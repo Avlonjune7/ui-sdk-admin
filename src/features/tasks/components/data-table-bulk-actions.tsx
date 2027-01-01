@@ -18,11 +18,11 @@ import {
 import {
   type DataTableFeatures,
   DataTableBulkActionButton,
+  DataTableMultiDeleteDialog,
   DataTableBulkActions as BulkActionsToolbar,
 } from '@/components/data-table'
 import { priorities, statuses } from '../data/data'
 import { type Task } from '../data/schema'
-import { TasksMultiDeleteDialog } from './tasks-multi-delete-dialog'
 
 type DataTableBulkActionsProps<TData extends RowData> = {
   table: Table<DataTableFeatures, TData>
@@ -203,7 +203,8 @@ export function DataTableBulkActions<TData extends RowData>({
         </Tooltip>
       </BulkActionsToolbar>
 
-      <TasksMultiDeleteDialog
+      <DataTableMultiDeleteDialog
+        entityName='task'
         open={showDeleteConfirm}
         onOpenChange={setShowDeleteConfirm}
         table={table}

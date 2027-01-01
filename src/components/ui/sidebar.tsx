@@ -97,7 +97,7 @@ function SidebarProvider({
   )
 
   React.useLayoutEffect(() => {
-    // Full layout swaps the sidebar and header triggers, even on a shortcut.
+    // Collapsing a group or offcanvas sidebar can remove the focused item.
     const focused = previousFocus.current
     previousFocus.current = null
     if (!focused || (focused.isConnected && !focused.closest('[inert]'))) return

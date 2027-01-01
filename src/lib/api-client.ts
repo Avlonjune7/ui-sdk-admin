@@ -1,4 +1,4 @@
-import { useAuthStore } from '@/stores/auth-store'
+import { getSessionToken, useAuthStore } from '@/stores/auth-store'
 
 type QueryParamPrimitive = string | number | boolean
 type QueryParamValue =
@@ -18,13 +18,21 @@ export class ApiError extends Error {
   readonly status: number
   readonly data: unknown
   readonly code?: string
+  readonly sessionSignal?: AbortSignal
 
-  constructor(status: number, message: string, data?: unknown, code?: string) {
+  constructor(
+    status: number,
+    message: string,
+    data?: unknown,
+    code?: string,
+    sessionSignal?: AbortSignal
+  ) {
     super(message)
     this.name = 'ApiError'
     this.status = status
     this.data = data
     this.code = code
+    this.sessionSignal = sessionSignal
   }
 }
 
@@ -136,14 +144,21 @@ async function request<T>(
     headers.set('Accept', 'application/json')
   }
 
+  let sessionSignal: AbortSignal | undefined
   if (token === null) {
     headers.delete('Authorization')
   } else if (!headers.has('Authorization')) {
     // Only the configured API origin can inherit the session credential.
     const apiOrigin = new URL(base, window.location.origin).origin
     const isApi = new URL(url, document.baseURI).origin === apiOrigin
-    const bearer =
-      token ?? (isApi ? useAuthStore.getState().auth.accessToken : undefined)
+    const auth = useAuthStore.getState().auth
+    const bearer = token ?? (isApi ? getSessionToken(auth) : undefined)
+    if (bearer && token === undefined) {
+      sessionSignal = auth.signal
+      rest.signal = rest.signal
+        ? AbortSignal.any([rest.signal, sessionSignal])
+        : sessionSignal
+    }
     if (bearer) headers.set('Authorization', `Bearer ${bearer}`)
   }
 
@@ -198,7 +213,12 @@ async function request<T>(
       response.status,
       extractApiErrorMessage(data, 'Something went wrong!'),
       data,
-      code
+      code,
+      // A cross-origin redirect may have stripped the session credential.
+      !response.url ||
+        new URL(response.url).origin === new URL(url, document.baseURI).origin
+        ? sessionSignal
+        : undefined
     )
   }
 

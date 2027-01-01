@@ -3,6 +3,15 @@ import { render } from 'vitest-browser-react'
 import { page } from 'vitest/browser'
 import { Badge } from '@/components/ui/badge'
 import { Calendar } from '@/components/ui/calendar'
+import { Checkbox } from '@/components/ui/checkbox'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Toaster, toast } from '@/components/ui/toast'
 import { callTypes } from '@/features/users/data/data'
@@ -18,6 +27,46 @@ function luminance(color: string) {
 }
 
 describe('Rendered theme', () => {
+  it('uses Geist for the interface and Geist Mono for code', async () => {
+    const screen = await render(<code>token</code>)
+    expect(getComputedStyle(document.body).fontFamily).toContain(
+      'Geist Variable'
+    )
+    expect(
+      getComputedStyle(screen.getByText('token').element()).fontFamily
+    ).toContain('Geist Mono Variable')
+  })
+
+  it('centers selection controls vertically in table headers and body rows', async () => {
+    const { container } = await render(
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>
+              <Checkbox aria-label='All' />
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow>
+            <TableCell>
+              <Checkbox aria-label='Row' />
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    )
+    const checks = container.querySelectorAll('[role="checkbox"]')
+    expect(checks).toHaveLength(2)
+    for (const control of checks) {
+      const box = control.getBoundingClientRect()
+      const cell = control.closest('th,td')!.getBoundingClientRect()
+      expect(
+        Math.abs(box.top + box.height / 2 - cell.top - cell.height / 2)
+      ).toBeLessThanOrEqual(0.5)
+    }
+  })
+
   it.each(['light', 'dark'])(
     'keeps all user status labels legible in %s mode',
     async (theme) => {
@@ -120,16 +169,15 @@ describe('Rendered theme', () => {
     }
   })
 
-  it('resolves self-contained dark semantic tokens inside [data-theme-preview="dark"] on a light page', async () => {
+  it('keeps dark cards and primary text legible', async () => {
     const screen = await render(
       <div className='light bg-background text-foreground'>
         <div
-          data-testid='dark-preview-card'
-          data-theme-preview='dark'
-          className='bg-card text-card-foreground'
+          data-testid='dark-card'
+          className='dark bg-card text-card-foreground'
         >
           <span
-            data-testid='dark-preview-pill'
+            data-testid='dark-pill'
             className='bg-primary text-primary-foreground'
           >
             Preview
@@ -138,8 +186,8 @@ describe('Rendered theme', () => {
       </div>
     )
 
-    const card = screen.getByTestId('dark-preview-card').element()
-    const pill = screen.getByTestId('dark-preview-pill').element()
+    const card = screen.getByTestId('dark-card').element()
+    const pill = screen.getByTestId('dark-pill').element()
     const cardStyles = getComputedStyle(card)
     const pillStyles = getComputedStyle(pill)
 

@@ -3,26 +3,13 @@
 import * as React from 'react'
 import * as SheetPrimitive from '@ui-sdk/react/dialog'
 import { XIcon } from 'lucide-react'
-import { resolveFinalFocus } from '@/lib/resolve-final-focus'
 import { cn } from '@/lib/utils'
 
-function Sheet({
-  ...props
-}: React.ComponentProps<typeof SheetPrimitive.Dialog>) {
-  return <SheetPrimitive.Dialog {...props} />
-}
+const Sheet = SheetPrimitive.Dialog
 
-function SheetTrigger({
-  ...props
-}: React.ComponentProps<typeof SheetPrimitive.DialogTrigger>) {
-  return <SheetPrimitive.DialogTrigger {...props} />
-}
+const SheetTrigger = SheetPrimitive.DialogTrigger
 
-function SheetClose({
-  ...props
-}: React.ComponentProps<typeof SheetPrimitive.DialogClose>) {
-  return <SheetPrimitive.DialogClose {...props} />
-}
+const SheetClose = SheetPrimitive.DialogClose
 
 function SheetOverlay({
   className,
@@ -44,15 +31,11 @@ function SheetContent({
   children,
   side = 'right',
   showCloseButton = true,
-  finalFocus,
-  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.DialogContent> & {
   side?: 'top' | 'right' | 'bottom' | 'left'
   showCloseButton?: boolean
-  onCloseAutoFocus?: (event: Event) => void
 }) {
-  const resolvedFinalFocus = resolveFinalFocus(finalFocus, onCloseAutoFocus)
   const closeButton = showCloseButton ? (
     <SheetPrimitive.DialogClose className='absolute inset-e-4 top-4 rounded-full opacity-70 ring-offset-popover transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none'>
       <XIcon className='size-4' />
@@ -65,7 +48,6 @@ function SheetContent({
       <SheetOverlay />
       <SheetPrimitive.DialogContent
         data-side={side}
-        finalFocus={resolvedFinalFocus}
         className={cn(
           'fixed z-50 flex flex-col gap-4 bg-popover text-popover-foreground shadow-floating transition ease-in-out outline-none data-open:animate-in data-open:duration-500 data-closed:animate-out data-closed:duration-300 data-closed:fill-mode-forwards',
           side === 'right' &&

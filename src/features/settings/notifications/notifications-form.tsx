@@ -14,6 +14,7 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form'
+import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Switch } from '@/components/ui/switch'
 
@@ -62,31 +63,21 @@ export function NotificationsForm() {
               <FormControl>
                 <RadioGroup
                   onValueChange={field.onChange}
-                  defaultValue={field.value}
+                  value={field.value ?? null}
                   className='flex flex-col gap-2'
                 >
-                  <FormItem className='flex items-center'>
-                    <FormControl>
-                      <RadioGroupItem value='all' />
-                    </FormControl>
-                    <FormLabel className='font-normal'>
-                      All new messages
-                    </FormLabel>
-                  </FormItem>
-                  <FormItem className='flex items-center'>
-                    <FormControl>
-                      <RadioGroupItem value='mentions' />
-                    </FormControl>
-                    <FormLabel className='font-normal'>
-                      Direct messages and mentions
-                    </FormLabel>
-                  </FormItem>
-                  <FormItem className='flex items-center'>
-                    <FormControl>
-                      <RadioGroupItem value='none' />
-                    </FormControl>
-                    <FormLabel className='font-normal'>Nothing</FormLabel>
-                  </FormItem>
+                  <Label className='font-normal'>
+                    <RadioGroupItem value='all' />
+                    All new messages
+                  </Label>
+                  <Label className='font-normal'>
+                    <RadioGroupItem value='mentions' />
+                    Direct messages and mentions
+                  </Label>
+                  <Label className='font-normal'>
+                    <RadioGroupItem value='none' />
+                    Nothing
+                  </Label>
                 </RadioGroup>
               </FormControl>
               <FormMessage />

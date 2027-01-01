@@ -1,5 +1,24 @@
+import { useMatchRoute } from '@tanstack/react-router'
 import { type AuthUser, hasRole } from '@/stores/auth-store'
-import { type NavGroup, type NavItem } from './types'
+import { type NavGroup, type NavItem, type NavLink } from './types'
+
+export const activeOptions = { exact: true, includeSearch: false }
+
+export function useIsNavActive() {
+  const matchRoute = useMatchRoute()
+  return (item: NavItem): boolean => {
+    const matches = ({ link }: NavLink) =>
+      !!matchRoute({ ...link, includeSearch: false })
+    return item.items ? item.items.some(matches) : matches(item)
+  }
+}
+
+export function getVisibleLinks<T extends NavLink>(
+  items: T[],
+  user: AuthUser | null
+) {
+  return items.filter((item) => hasRole(user, item.roles))
+}
 
 export function getVisibleNavItems(
   { roles, items }: NavGroup,
@@ -14,7 +33,7 @@ export function getVisibleNavItems(
       result.push(item)
       continue
     }
-    const subItems = item.items.filter((sub) => hasRole(user, sub.roles))
+    const subItems = getVisibleLinks(item.items, user)
     if (subItems.length > 0) {
       result.push({ ...item, items: subItems })
     }

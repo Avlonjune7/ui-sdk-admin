@@ -3,7 +3,7 @@ import { showSubmittedData } from '@/lib/show-submitted-data'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { useTasksStore } from '../data/tasks-store'
 import { TasksImportDialog } from './tasks-import-dialog'
-import { TasksMutateDrawer } from './tasks-mutate-drawer'
+import { TasksMutateDialog } from './tasks-mutate-dialog'
 import { useTasks } from './tasks-provider'
 
 export function TasksDialogs() {
@@ -35,7 +35,7 @@ export function TasksDialogs() {
 
   return (
     <>
-      <TasksMutateDrawer
+      <TasksMutateDialog
         open={open === 'create'}
         defaultStatus={defaultStatus}
         onSave={(data) => {
@@ -55,7 +55,7 @@ export function TasksDialogs() {
 
       {currentRow && (
         <>
-          <TasksMutateDrawer
+          <TasksMutateDialog
             key={`task-update-${currentRow.id}`}
             open={open === 'update'}
             onOpenChange={(nextOpen) => setOpen(nextOpen ? 'update' : null)}

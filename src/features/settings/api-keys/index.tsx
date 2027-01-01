@@ -94,10 +94,30 @@ const LEAF_SCOPES = new Set([
   'webhooks:manage',
 ])
 
+const DEFAULT_DRAFT = {
+  keyName: '',
+  expiration: '90d',
+  selectedScopes: ['tasks:read'],
+}
+
+async function copySecret(token: string) {
+  try {
+    await navigator.clipboard.writeText(token)
+    toast.success('Copied API key to clipboard')
+  } catch {
+    toast.error(
+      'Could not copy automatically. Select the key and copy it manually.'
+    )
+  }
+}
+
 export function SettingsApiKeys() {
-  const { user, accessToken } = useAuthStore((s) => s.auth)
+  const { user, accessToken, invalidated } = useAuthStore((s) => s.auth)
   const anonymousDemo =
-    !accessToken && !user && import.meta.env.VITE_AUTH_REQUIRED !== 'true'
+    !invalidated &&
+    !accessToken &&
+    !user &&
+    import.meta.env.VITE_AUTH_REQUIRED !== 'true'
 
   // Drop open dialogs and any revealed secret when the account loses access.
   return (
@@ -113,9 +133,8 @@ export function SettingsApiKeys() {
 function ApiKeys({ canManage }: { canManage: boolean }) {
   const [keys, setKeys] = useState<ApiKeyRecord[]>(INITIAL_KEYS)
   const [createOpen, setCreateOpen] = useState(false)
-  const [keyName, setKeyName] = useState('')
-  const [expiration, setExpiration] = useState('90d')
-  const [selectedScopes, setSelectedScopes] = useState<string[]>(['tasks:read'])
+  const [draft, setDraft] = useState(DEFAULT_DRAFT)
+  const { keyName, expiration, selectedScopes } = draft
   const [revealedSecret, setRevealedSecret] = useState<{
     id: string
     name: string
@@ -149,8 +168,6 @@ function ApiKeys({ canManage }: { canManage: boolean }) {
     setKeys((prev) => [record, ...prev])
     setRevealedSecret({ id: record.id, name: trimmedName, token: fullSecret })
     setCreateOpen(false)
-    setKeyName('')
-    setSelectedScopes(['tasks:read'])
     toast.success(`Created API key "${trimmedName}"`)
   }
 
@@ -183,10 +200,7 @@ function ApiKeys({ canManage }: { canManage: boolean }) {
                   type='button'
                   variant='outline'
                   size='sm'
-                  onClick={() => {
-                    void navigator.clipboard?.writeText(revealedSecret.token)
-                    toast.success('Copied API key to clipboard')
-                  }}
+                  onClick={() => copySecret(revealedSecret.token)}
                 >
                   <Copy className='size-3.5' aria-hidden='true' />
                   Copy secret
@@ -217,7 +231,10 @@ function ApiKeys({ canManage }: { canManage: boolean }) {
               <Button
                 type='button'
                 size='sm'
-                onClick={() => setCreateOpen(true)}
+                onClick={() => {
+                  setDraft(DEFAULT_DRAFT)
+                  setCreateOpen(true)
+                }}
               >
                 <Plus className='size-4' aria-hidden='true' />
                 Create API key
@@ -322,7 +339,9 @@ function ApiKeys({ canManage }: { canManage: boolean }) {
                   id='api-key-name'
                   placeholder='e.g. Staging Webhook Worker'
                   value={keyName}
-                  onChange={(e) => setKeyName(e.target.value)}
+                  onChange={(e) =>
+                    setDraft({ ...draft, keyName: e.target.value })
+                  }
                 />
               </div>
 
@@ -332,7 +351,7 @@ function ApiKeys({ canManage }: { canManage: boolean }) {
                   items={EXPIRATION_OPTIONS}
                   value={expiration}
                   onValueChange={(val) => {
-                    if (val) setExpiration(val)
+                    if (val) setDraft({ ...draft, expiration: val })
                   }}
                 >
                   <SelectTrigger
@@ -362,7 +381,9 @@ function ApiKeys({ canManage }: { canManage: boolean }) {
                     checkable
                     defaultExpanded={['tasks', 'users']}
                     checked={selectedScopes}
-                    onCheckedChange={(next) => setSelectedScopes(next)}
+                    onCheckedChange={(next) =>
+                      setDraft({ ...draft, selectedScopes: next })
+                    }
                   >
                     <TreeItem value='tasks'>
                       <TreeItemLabel>

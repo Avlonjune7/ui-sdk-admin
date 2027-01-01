@@ -44,13 +44,13 @@ export function CommandMenu() {
             return (
               <CommandGroup key={group.title} heading={group.title}>
                 {visibleItems.map((navItem) => {
-                  if (navItem.url)
+                  if (navItem.link)
                     return (
                       <CommandItem
-                        key={navItem.url}
+                        key={navItem.title}
                         value={navItem.title}
                         onSelect={() => {
-                          runCommand(() => navigate({ to: navItem.url }))
+                          runCommand(() => navigate(navItem.link))
                         }}
                       >
                         <div className='flex size-4 items-center justify-center'>
@@ -62,10 +62,10 @@ export function CommandMenu() {
 
                   return navItem.items?.map((subItem) => (
                     <CommandItem
-                      key={`${navItem.title}-${subItem.url}`}
-                      value={`${navItem.title}-${subItem.url}`}
+                      key={`${navItem.title}-${subItem.title}`}
+                      value={`${navItem.title}-${subItem.title}`}
                       onSelect={() => {
-                        runCommand(() => navigate({ to: subItem.url }))
+                        runCommand(() => navigate(subItem.link))
                       }}
                     >
                       <div className='flex size-4 items-center justify-center'>

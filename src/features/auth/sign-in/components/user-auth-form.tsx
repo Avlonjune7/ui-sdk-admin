@@ -69,8 +69,7 @@ export function UserAuthForm({
         }
 
         // Set user and access token
-        auth.setUser(mockUser)
-        auth.setAccessToken('mock-access-token')
+        auth.setSession(mockUser, 'mock-access-token')
 
         // Redirect to the validated internal location or default to dashboard
         const target = parseRedirectTarget(redirectTo)

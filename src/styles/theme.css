@@ -1,5 +1,4 @@
-:root,
-[data-theme-preview='light'] {
+:root {
   color-scheme: light;
 
   --radius: 0.5rem;
@@ -54,8 +53,7 @@
   --sidebar-ring: var(--ring);
 }
 
-.dark,
-[data-theme-preview='dark'] {
+.dark {
   color-scheme: dark;
 
   --background: #0a0a0a;
@@ -110,9 +108,7 @@
 }
 
 @theme inline {
-  --font-geist: 'Geist Variable', var(--font-sans);
-  --font-manrope: 'Manrope Variable', var(--font-sans);
-  --font-system: var(--font-sans);
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
 
   --radius-sm: calc(var(--radius) - 4px);

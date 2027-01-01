@@ -1,10 +1,7 @@
 import { createRef } from 'react'
-import { clearCookies } from '@/test-utils/cookies'
 import { expect, it } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { page } from 'vitest/browser'
-import { setCookie } from '@/lib/cookies'
-import { LayoutProvider } from '@/context/layout-provider'
 import { SidebarProvider } from '@/components/ui/sidebar'
 import { Header } from './header'
 
@@ -43,37 +40,17 @@ it('exposes the header ref and only elevates for its own scroll ancestors', asyn
   expect(ref.current).toBeNull()
 })
 
-it('keeps desktop icon-rail trigger out of Header and only surfaces fallback trigger for offcanvas or mobile', async () => {
-  clearCookies()
+it('shows the header toggle only on mobile', async () => {
   await page.viewport(1280, 900)
-
-  const iconCollapsed = await render(
-    <LayoutProvider>
-      <SidebarProvider defaultOpen={false}>
-        <Header>
-          <span>Topbar content</span>
-        </Header>
-      </SidebarProvider>
-    </LayoutProvider>
+  const screen = await render(
+    <SidebarProvider defaultOpen={false}>
+      <Header />
+    </SidebarProvider>
   )
-  await expect
-    .element(iconCollapsed.getByRole('button', { name: 'Toggle Sidebar' }))
-    .not.toBeInTheDocument()
-  await iconCollapsed.unmount()
-
-  setCookie('layout_collapsible', 'offcanvas')
-  const offcanvasCollapsed = await render(
-    <LayoutProvider>
-      <SidebarProvider defaultOpen={false}>
-        <Header>
-          <span>Topbar content</span>
-        </Header>
-      </SidebarProvider>
-    </LayoutProvider>
-  )
-  await expect
-    .element(offcanvasCollapsed.getByRole('button', { name: 'Toggle Sidebar' }))
-    .toBeVisible()
-  await offcanvasCollapsed.unmount()
-  clearCookies()
+  const toggle = screen.getByRole('button', { name: 'Toggle Sidebar' })
+  await expect.element(toggle).not.toBeInTheDocument()
+  await page.viewport(390, 844)
+  await expect.element(toggle).toBeVisible()
+  await page.viewport(1280, 900)
+  await expect.element(toggle).not.toBeInTheDocument()
 })
