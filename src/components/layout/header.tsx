@@ -1,6 +1,5 @@
 import { useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
-import { Separator } from '@/components/ui/separator'
 import { SidebarTrigger, useSidebar } from '@/components/ui/sidebar'
 
 type HeaderProps = React.HTMLAttributes<HTMLElement> & {
@@ -60,12 +59,7 @@ export function Header({
         )}
       >
         {isMobile && (
-          <>
-            <SidebarTrigger className='size-8 text-muted-foreground hover:text-foreground max-md:scale-110' />
-            {children ? (
-              <Separator orientation='vertical' className='h-5' />
-            ) : null}
-          </>
+          <SidebarTrigger className='size-8 text-muted-foreground hover:text-foreground max-md:scale-110' />
         )}
         {children}
       </div>
