@@ -175,318 +175,311 @@ function ApiKeys({ canManage }: { canManage: boolean }) {
     <ContentSection
       title='API Keys'
       desc='Create scoped secret tokens for programmatic access and webhook automation.'
-      maxWidthClassName='lg:max-w-3xl'
+      cards
     >
-      <div className='grid grid-cols-1 gap-cards'>
-        {revealedSecret && (
-          <Alert
-            data-agent-hidden
-            className='border-warning/40 bg-warning-soft/50'
-          >
-            <ShieldAlert className='size-4 text-warning-strong' />
-            <AlertTitle className='text-warning-strong'>
-              Save secret for &ldquo;{revealedSecret.name}&rdquo; now
-            </AlertTitle>
-            <AlertDescription className='mt-2 space-y-3'>
-              <p className='text-xs text-foreground'>
-                This token is shown only once and is hidden from automated
-                agents. Store it in your secret manager before dismissing.
-              </p>
-              <div className='flex flex-wrap items-center gap-2'>
-                <code className='rounded-lg border bg-card px-2.5 py-1.5 font-mono text-xs wrap-anywhere text-foreground select-all'>
-                  {revealedSecret.token}
-                </code>
-                <Button
-                  type='button'
-                  variant='secondary'
-                  size='sm'
-                  onClick={() => copySecret(revealedSecret.token)}
-                >
-                  <Copy className='size-3.5' aria-hidden='true' />
-                  Copy secret
-                </Button>
-                <Button
-                  type='button'
-                  variant='ghost'
-                  size='sm'
-                  onClick={() => setRevealedSecret(null)}
-                >
-                  Dismiss
-                </Button>
-              </div>
-            </AlertDescription>
-          </Alert>
-        )}
-
-        <Card>
-          <CardHeader className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
-            <div>
-              <CardTitle>Active Keys</CardTitle>
-              <CardDescription>
-                Tokens authenticate via Bearer header against{' '}
-                <code className='font-mono text-xs'>/api/*</code> endpoints.
-              </CardDescription>
-            </div>
-            {canManage ? (
+      {revealedSecret && (
+        <Alert
+          data-agent-hidden
+          className='border-warning/40 bg-warning-soft/50'
+        >
+          <ShieldAlert className='size-4 text-warning-strong' />
+          <AlertTitle className='text-warning-strong'>
+            Save secret for &ldquo;{revealedSecret.name}&rdquo; now
+          </AlertTitle>
+          <AlertDescription className='mt-2 space-y-3'>
+            <p className='text-xs text-foreground'>
+              This token is shown only once and is hidden from automated agents.
+              Store it in your secret manager before dismissing.
+            </p>
+            <div className='flex flex-wrap items-center gap-2'>
+              <code className='rounded-lg border bg-card px-2.5 py-1.5 font-mono text-xs wrap-anywhere text-foreground select-all'>
+                {revealedSecret.token}
+              </code>
               <Button
                 type='button'
+                variant='secondary'
                 size='sm'
-                onClick={() => {
-                  setDraft(DEFAULT_DRAFT)
-                  setCreateOpen(true)
+                onClick={() => copySecret(revealedSecret.token)}
+              >
+                <Copy className='size-3.5' aria-hidden='true' />
+                Copy secret
+              </Button>
+              <Button
+                type='button'
+                variant='ghost'
+                size='sm'
+                onClick={() => setRevealedSecret(null)}
+              >
+                Dismiss
+              </Button>
+            </div>
+          </AlertDescription>
+        </Alert>
+      )}
+
+      <Card>
+        <CardHeader className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
+          <div>
+            <CardTitle>Active Keys</CardTitle>
+            <CardDescription>
+              Tokens authenticate via Bearer header against{' '}
+              <code className='font-mono text-xs'>/api/*</code> endpoints.
+            </CardDescription>
+          </div>
+          {canManage ? (
+            <Button
+              type='button'
+              size='sm'
+              onClick={() => {
+                setDraft(DEFAULT_DRAFT)
+                setCreateOpen(true)
+              }}
+            >
+              <Plus className='size-4' aria-hidden='true' />
+              Create API key
+            </Button>
+          ) : (
+            <Badge variant='outline'>Admin role required</Badge>
+          )}
+        </CardHeader>
+        <CardContent>
+          {keys.length === 0 ? (
+            <EmptyState
+              icon={<KeyRound />}
+              title='No active API keys'
+              description='Generate a scoped key to integrate CLI scripts or CI workflows.'
+            />
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Name</TableHead>
+                  <TableHead>Token</TableHead>
+                  <TableHead>Scopes</TableHead>
+                  <TableHead>Expires</TableHead>
+                  <TableHead>Last Used</TableHead>
+                  <TableHead className='text-end'>Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {keys.map((item) => (
+                  <TableRow key={item.id}>
+                    <TableCell className='font-medium'>{item.name}</TableCell>
+                    <TableCell>
+                      <code className='font-mono text-xs text-muted-foreground'>
+                        {item.maskedToken}
+                      </code>
+                    </TableCell>
+                    <TableCell>
+                      <div className='flex flex-wrap gap-1'>
+                        {item.scopes.map((scope) => (
+                          <Badge
+                            key={scope}
+                            variant='secondary'
+                            className='px-1.5 py-0 font-mono text-[11px]'
+                          >
+                            {scope}
+                          </Badge>
+                        ))}
+                      </div>
+                    </TableCell>
+                    <TableCell className='text-xs text-muted-foreground tabular-nums'>
+                      {item.expires}
+                    </TableCell>
+                    <TableCell className='text-xs text-muted-foreground tabular-nums'>
+                      {item.lastUsed}
+                    </TableCell>
+                    <TableCell className='text-end'>
+                      {canManage && (
+                        <Button
+                          type='button'
+                          variant='ghost'
+                          size='icon'
+                          className='text-destructive hover:text-destructive'
+                          aria-label={`Revoke ${item.name}`}
+                          onClick={() => {
+                            setRevokeTarget(item)
+                            setRevokeOpen(true)
+                          }}
+                        >
+                          <Trash2 className='size-4' aria-hidden='true' />
+                        </Button>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+
+      <Dialog open={createOpen} onOpenChange={setCreateOpen}>
+        <DialogContent className='sm:max-w-md'>
+          <DialogHeader className='text-start'>
+            <DialogTitle>Create Scoped API Key</DialogTitle>
+            <DialogDescription>
+              Assign least-privilege permission scopes for this integration.
+            </DialogDescription>
+          </DialogHeader>
+
+          <form
+            id='create-api-key-form'
+            onSubmit={handleCreateKey}
+            className='space-y-4 py-1'
+          >
+            <div className='space-y-1.5'>
+              <Label htmlFor='api-key-name'>Key label</Label>
+              <Input
+                id='api-key-name'
+                placeholder='e.g. Staging Webhook Worker'
+                value={keyName}
+                onChange={(e) =>
+                  setDraft({ ...draft, keyName: e.target.value })
+                }
+              />
+            </div>
+
+            <div className='space-y-1.5'>
+              <Label htmlFor='api-key-expiration'>Expiration</Label>
+              <Select
+                items={EXPIRATION_OPTIONS}
+                value={expiration}
+                onValueChange={(val) => {
+                  if (val) setDraft({ ...draft, expiration: val })
                 }}
               >
-                <Plus className='size-4' aria-hidden='true' />
-                Create API key
-              </Button>
-            ) : (
-              <Badge variant='outline'>Admin role required</Badge>
-            )}
-          </CardHeader>
-          <CardContent>
-            {keys.length === 0 ? (
-              <EmptyState
-                icon={<KeyRound />}
-                title='No active API keys'
-                description='Generate a scoped key to integrate CLI scripts or CI workflows.'
-              />
-            ) : (
-              <div className='overflow-hidden rounded-xl border'>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Name</TableHead>
-                      <TableHead>Token</TableHead>
-                      <TableHead>Scopes</TableHead>
-                      <TableHead>Expires</TableHead>
-                      <TableHead>Last Used</TableHead>
-                      <TableHead className='text-end'>Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {keys.map((item) => (
-                      <TableRow key={item.id}>
-                        <TableCell className='font-medium'>
-                          {item.name}
-                        </TableCell>
-                        <TableCell>
-                          <code className='font-mono text-xs text-muted-foreground'>
-                            {item.maskedToken}
-                          </code>
-                        </TableCell>
-                        <TableCell>
-                          <div className='flex flex-wrap gap-1'>
-                            {item.scopes.map((scope) => (
-                              <Badge
-                                key={scope}
-                                variant='secondary'
-                                className='px-1.5 py-0 font-mono text-[11px]'
-                              >
-                                {scope}
-                              </Badge>
-                            ))}
-                          </div>
-                        </TableCell>
-                        <TableCell className='text-xs text-muted-foreground tabular-nums'>
-                          {item.expires}
-                        </TableCell>
-                        <TableCell className='text-xs text-muted-foreground tabular-nums'>
-                          {item.lastUsed}
-                        </TableCell>
-                        <TableCell className='text-end'>
-                          {canManage && (
-                            <Button
-                              type='button'
-                              variant='ghost'
-                              size='icon'
-                              className='size-8 text-destructive hover:text-destructive'
-                              aria-label={`Revoke ${item.name}`}
-                              onClick={() => {
-                                setRevokeTarget(item)
-                                setRevokeOpen(true)
-                              }}
-                            >
-                              <Trash2 className='size-4' aria-hidden='true' />
-                            </Button>
-                          )}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-          <DialogContent className='sm:max-w-md'>
-            <DialogHeader className='text-start'>
-              <DialogTitle>Create Scoped API Key</DialogTitle>
-              <DialogDescription>
-                Assign least-privilege permission scopes for this integration.
-              </DialogDescription>
-            </DialogHeader>
-
-            <form
-              id='create-api-key-form'
-              onSubmit={handleCreateKey}
-              className='space-y-4 py-1'
-            >
-              <div className='space-y-1.5'>
-                <Label htmlFor='api-key-name'>Key label</Label>
-                <Input
-                  id='api-key-name'
-                  placeholder='e.g. Staging Webhook Worker'
-                  value={keyName}
-                  onChange={(e) =>
-                    setDraft({ ...draft, keyName: e.target.value })
-                  }
-                />
-              </div>
-
-              <div className='space-y-1.5'>
-                <Label htmlFor='api-key-expiration'>Expiration</Label>
-                <Select
-                  items={EXPIRATION_OPTIONS}
-                  value={expiration}
-                  onValueChange={(val) => {
-                    if (val) setDraft({ ...draft, expiration: val })
-                  }}
+                <SelectTrigger
+                  id='api-key-expiration'
+                  aria-label='Key expiration'
+                  className='w-full'
                 >
-                  <SelectTrigger
-                    id='api-key-expiration'
-                    aria-label='Key expiration'
-                    className='w-full'
-                  >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {EXPIRATION_OPTIONS.map((opt) => (
-                      <SelectItem key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {EXPIRATION_OPTIONS.map((opt) => (
+                    <SelectItem key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className='space-y-1.5'>
+              <span className='text-sm leading-none font-medium'>
+                Permission scopes ({leafCheckedScopes.length} selected)
+              </span>
+              <div className='rounded-xl border bg-muted/25 p-2'>
+                <Tree
+                  aria-label='API key permission scopes'
+                  checkable
+                  defaultExpanded={['tasks', 'users']}
+                  checked={selectedScopes}
+                  onCheckedChange={(next) =>
+                    setDraft({ ...draft, selectedScopes: next })
+                  }
+                >
+                  <TreeItem value='tasks'>
+                    <TreeItemLabel>
+                      <TreeItemIndicator />
+                      <TreeItemCheckbox />
+                      <span>Tasks</span>
+                    </TreeItemLabel>
+                    <TreeGroup>
+                      <TreeItem value='tasks:read'>
+                        <TreeItemLabel>
+                          <TreeItemCheckbox />
+                          <span>Read tasks (tasks:read)</span>
+                        </TreeItemLabel>
+                      </TreeItem>
+                      <TreeItem value='tasks:write'>
+                        <TreeItemLabel>
+                          <TreeItemCheckbox />
+                          <span>Mutate tasks (tasks:write)</span>
+                        </TreeItemLabel>
+                      </TreeItem>
+                    </TreeGroup>
+                  </TreeItem>
+
+                  <TreeItem value='users'>
+                    <TreeItemLabel>
+                      <TreeItemIndicator />
+                      <TreeItemCheckbox />
+                      <span>Users</span>
+                    </TreeItemLabel>
+                    <TreeGroup>
+                      <TreeItem value='users:read'>
+                        <TreeItemLabel>
+                          <TreeItemCheckbox />
+                          <span>Read users (users:read)</span>
+                        </TreeItemLabel>
+                      </TreeItem>
+                      <TreeItem value='users:write'>
+                        <TreeItemLabel>
+                          <TreeItemCheckbox />
+                          <span>Manage users (users:write)</span>
+                        </TreeItemLabel>
+                      </TreeItem>
+                    </TreeGroup>
+                  </TreeItem>
+
+                  <TreeItem value='webhooks:manage'>
+                    <TreeItemLabel>
+                      <TreeItemCheckbox />
+                      <span>Manage webhooks (webhooks:manage)</span>
+                    </TreeItemLabel>
+                  </TreeItem>
+                </Tree>
               </div>
+            </div>
+          </form>
 
-              <div className='space-y-1.5'>
-                <span className='text-sm leading-none font-medium'>
-                  Permission scopes ({leafCheckedScopes.length} selected)
-                </span>
-                <div className='rounded-xl border bg-muted/25 p-2'>
-                  <Tree
-                    aria-label='API key permission scopes'
-                    checkable
-                    defaultExpanded={['tasks', 'users']}
-                    checked={selectedScopes}
-                    onCheckedChange={(next) =>
-                      setDraft({ ...draft, selectedScopes: next })
-                    }
-                  >
-                    <TreeItem value='tasks'>
-                      <TreeItemLabel>
-                        <TreeItemIndicator />
-                        <TreeItemCheckbox />
-                        <span>Tasks</span>
-                      </TreeItemLabel>
-                      <TreeGroup>
-                        <TreeItem value='tasks:read'>
-                          <TreeItemLabel>
-                            <TreeItemCheckbox />
-                            <span>Read tasks (tasks:read)</span>
-                          </TreeItemLabel>
-                        </TreeItem>
-                        <TreeItem value='tasks:write'>
-                          <TreeItemLabel>
-                            <TreeItemCheckbox />
-                            <span>Mutate tasks (tasks:write)</span>
-                          </TreeItemLabel>
-                        </TreeItem>
-                      </TreeGroup>
-                    </TreeItem>
+          <DialogFooter className='gap-2'>
+            <DialogClose render={<Button variant='secondary' />}>
+              Cancel
+            </DialogClose>
+            <Button
+              form='create-api-key-form'
+              type='submit'
+              disabled={!keyName.trim() || leafCheckedScopes.length === 0}
+            >
+              Generate secret key
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
-                    <TreeItem value='users'>
-                      <TreeItemLabel>
-                        <TreeItemIndicator />
-                        <TreeItemCheckbox />
-                        <span>Users</span>
-                      </TreeItemLabel>
-                      <TreeGroup>
-                        <TreeItem value='users:read'>
-                          <TreeItemLabel>
-                            <TreeItemCheckbox />
-                            <span>Read users (users:read)</span>
-                          </TreeItemLabel>
-                        </TreeItem>
-                        <TreeItem value='users:write'>
-                          <TreeItemLabel>
-                            <TreeItemCheckbox />
-                            <span>Manage users (users:write)</span>
-                          </TreeItemLabel>
-                        </TreeItem>
-                      </TreeGroup>
-                    </TreeItem>
-
-                    <TreeItem value='webhooks:manage'>
-                      <TreeItemLabel>
-                        <TreeItemCheckbox />
-                        <span>Manage webhooks (webhooks:manage)</span>
-                      </TreeItemLabel>
-                    </TreeItem>
-                  </Tree>
-                </div>
-              </div>
-            </form>
-
-            <DialogFooter className='gap-2'>
-              <DialogClose render={<Button variant='secondary' />}>
-                Cancel
-              </DialogClose>
-              <Button
-                form='create-api-key-form'
-                type='submit'
-                disabled={!keyName.trim() || leafCheckedScopes.length === 0}
-              >
-                Generate secret key
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-
-        {revokeTarget && (
-          <ConfirmDialog
-            destructive
-            agentConfirm={`Revokes API key ${revokeTarget.name} immediately`}
-            open={revokeOpen}
-            onOpenChange={setRevokeOpen}
-            onOpenChangeComplete={(nextOpen) => {
-              if (!nextOpen && !revokeOpen) setRevokeTarget(null)
-            }}
-            handleConfirm={() => {
-              setKeys((prev) => prev.filter((k) => k.id !== revokeTarget.id))
-              if (revealedSecret?.id === revokeTarget.id)
-                setRevealedSecret(null)
-              toast.success(`Revoked API key "${revokeTarget.name}"`)
-              setRevokeOpen(false)
-            }}
-            className='max-w-md'
-            title={`Revoke "${revokeTarget.name}"?`}
-            desc={
-              <>
-                Any service authenticating with{' '}
-                <code className='font-mono text-xs'>
-                  {revokeTarget.maskedToken}
-                </code>{' '}
-                will immediately start receiving{' '}
-                <code className='font-mono text-xs'>401 Unauthorized</code>.
-              </>
-            }
-            confirmText='Revoke key'
-          />
-        )}
-      </div>
+      {revokeTarget && (
+        <ConfirmDialog
+          destructive
+          agentConfirm={`Revokes API key ${revokeTarget.name} immediately`}
+          open={revokeOpen}
+          onOpenChange={setRevokeOpen}
+          onOpenChangeComplete={(nextOpen) => {
+            if (!nextOpen && !revokeOpen) setRevokeTarget(null)
+          }}
+          handleConfirm={() => {
+            setKeys((prev) => prev.filter((k) => k.id !== revokeTarget.id))
+            if (revealedSecret?.id === revokeTarget.id) setRevealedSecret(null)
+            toast.success(`Revoked API key "${revokeTarget.name}"`)
+            setRevokeOpen(false)
+          }}
+          className='max-w-md'
+          title={`Revoke "${revokeTarget.name}"?`}
+          desc={
+            <>
+              Any service authenticating with{' '}
+              <code className='font-mono text-xs'>
+                {revokeTarget.maskedToken}
+              </code>{' '}
+              will immediately start receiving{' '}
+              <code className='font-mono text-xs'>401 Unauthorized</code>.
+            </>
+          }
+          confirmText='Revoke key'
+        />
+      )}
     </ContentSection>
   )
 }

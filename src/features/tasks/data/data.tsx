@@ -28,35 +28,35 @@ export const labels = [
 export const statuses = [
   {
     label: 'Backlog',
-    value: 'backlog' as const,
-    className: 'border-transparent bg-inactive text-muted-foreground',
+    value: 'backlog',
+    variant: 'inactive',
     icon: HelpCircle,
   },
   {
     label: 'Todo',
-    value: 'todo' as const,
-    className: 'border-transparent bg-warning-soft text-warning-strong',
+    value: 'todo',
+    variant: 'warning',
     icon: Circle,
   },
   {
     label: 'In Progress',
-    value: 'in progress' as const,
-    className: 'border-transparent bg-warning-soft text-warning-strong',
+    value: 'in progress',
+    variant: 'warning',
     icon: Timer,
   },
   {
     label: 'Done',
-    value: 'done' as const,
-    className: 'border-transparent bg-success-soft text-success-strong',
+    value: 'done',
+    variant: 'success',
     icon: CheckCircle,
   },
   {
     label: 'Canceled',
-    value: 'canceled' as const,
-    className: 'border-transparent bg-inactive text-muted-foreground',
+    value: 'canceled',
+    variant: 'inactive',
     icon: CircleOff,
   },
-]
+] as const
 
 export const priorities = [
   {

@@ -1,11 +1,13 @@
 import { type ReactNode } from 'react'
 import { Inbox } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
 
 type EmptyStateProps = {
   icon?: ReactNode
   title?: string
   description?: string
+  onResetFilters?: () => void
   action?: ReactNode
   className?: string
 }
@@ -13,8 +15,13 @@ type EmptyStateProps = {
 export function EmptyState({
   icon,
   title = 'No results.',
-  description,
-  action,
+  onResetFilters,
+  description = onResetFilters && 'Try adjusting or clearing your filters.',
+  action = onResetFilters && (
+    <Button variant='secondary' size='sm' onClick={onResetFilters}>
+      Reset filters
+    </Button>
+  ),
   className,
 }: EmptyStateProps) {
   return (

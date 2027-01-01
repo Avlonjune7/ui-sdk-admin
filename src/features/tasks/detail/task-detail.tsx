@@ -59,8 +59,7 @@ import {
 import { toast } from '@/components/ui/toast'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { EmptyState } from '@/components/empty-state'
-import { Header } from '@/components/layout/header'
-import { HeaderActions } from '@/components/layout/header-actions'
+import { AppHeader } from '@/components/layout/app-header'
 import { Main } from '@/components/layout/main'
 import { TasksMutateDialog } from '../components/tasks-mutate-dialog'
 import { labels, priorities, statuses } from '../data/data'
@@ -104,9 +103,7 @@ function TaskDetailContent({ taskId }: { taskId: string }) {
   if (!task) {
     return (
       <>
-        <Header fixed>
-          <HeaderActions />
-        </Header>
+        <AppHeader fixed />
         <Main className='flex flex-1 flex-col justify-center'>
           <EmptyState
             title={`Task ${taskId} not found`}
@@ -143,9 +140,7 @@ function TaskDetailContent({ taskId }: { taskId: string }) {
 
   return (
     <>
-      <Header fixed>
-        <HeaderActions />
-      </Header>
+      <AppHeader fixed />
 
       <Main className='flex flex-1 flex-col gap-section'>
         <div className='flex flex-wrap items-center justify-between gap-3'>
@@ -191,7 +186,7 @@ function TaskDetailContent({ taskId }: { taskId: string }) {
               {task.id}
             </span>
             {statusMeta && (
-              <Badge variant='outline' className={statusMeta.className}>
+              <Badge variant={statusMeta.variant}>
                 <statusMeta.icon aria-hidden='true' />
                 {statusMeta.label}
               </Badge>

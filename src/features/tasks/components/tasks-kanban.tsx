@@ -103,16 +103,7 @@ export function TasksKanban({ data }: { data: Task[] }) {
         <div className='rounded-xl border bg-card'>
           <EmptyState
             description='No tasks match your current board filters.'
-            action={
-              <Button
-                type='button'
-                variant='secondary'
-                size='sm'
-                onClick={resetFilters}
-              >
-                Reset filters
-              </Button>
-            }
+            onResetFilters={resetFilters}
           />
         </div>
       ) : (

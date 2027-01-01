@@ -1,21 +1,24 @@
+import { type ComponentProps } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { NotificationBell } from '@/components/notification-bell'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
+import { Header } from './header'
+import { TopNav } from './top-nav'
+import { type NavLink } from './types'
 
-type HeaderActionsProps = {
-  searchClassName?: string
+type AppHeaderProps = Omit<ComponentProps<typeof Header>, 'children'> & {
+  links?: NavLink[]
 }
 
-export function HeaderActions({
-  searchClassName = 'me-auto',
-}: HeaderActionsProps) {
+export function AppHeader({ links, ...props }: AppHeaderProps) {
   const navigate = useNavigate()
 
   return (
-    <>
-      <Search className={searchClassName} />
+    <Header {...props}>
+      {links && <TopNav links={links} className='me-auto' />}
+      <Search className={links ? '' : 'me-auto'} />
       <ThemeSwitch />
       <NotificationBell
         onSelectNotification={(item) => {
@@ -23,6 +26,6 @@ export function HeaderActions({
         }}
       />
       <ProfileDropdown />
-    </>
+    </Header>
   )
 }

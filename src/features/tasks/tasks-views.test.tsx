@@ -16,13 +16,8 @@ import { TaskDetail } from './detail/task-detail'
 import { Tasks } from './index'
 import { taskSearchSchema } from './task-search'
 
-vi.mock('@/components/layout/header', () => ({
-  Header: ({ children }: { children: React.ReactNode }) => (
-    <header>{children}</header>
-  ),
-}))
-vi.mock('@/components/layout/header-actions', () => ({
-  HeaderActions: () => null,
+vi.mock('@/components/layout/app-header', () => ({
+  AppHeader: () => <header />,
 }))
 
 let approveDestructive = false

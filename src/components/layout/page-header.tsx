@@ -18,7 +18,7 @@ export function PageHeader({ title, description, children }: PageHeaderProps) {
       {children && (
         <div
           data-slot='page-actions'
-          className='flex max-w-full shrink-0 flex-wrap items-center gap-2 @max-[560px]/content:w-full'
+          className='flex max-w-full shrink-0 flex-wrap items-center gap-2'
         >
           {children}
         </div>

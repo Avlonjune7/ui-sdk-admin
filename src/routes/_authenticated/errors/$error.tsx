@@ -1,6 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { Header } from '@/components/layout/header'
-import { HeaderActions } from '@/components/layout/header-actions'
+import { AppHeader } from '@/components/layout/app-header'
 import { Main } from '@/components/layout/main'
 import { ForbiddenError } from '@/features/errors/forbidden'
 import { GeneralError } from '@/features/errors/general-error'
@@ -27,9 +26,7 @@ function RouteComponent() {
 
   return (
     <>
-      <Header fixed className='border-b'>
-        <HeaderActions />
-      </Header>
+      <AppHeader fixed className='border-b' />
       <Main fluid className='flex flex-1 p-0'>
         <ErrorComponent />
       </Main>

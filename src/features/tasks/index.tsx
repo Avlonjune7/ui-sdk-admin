@@ -4,8 +4,7 @@ import {
   SegmentedControl,
   SegmentedControlItem,
 } from '@/components/ui/segmented-control'
-import { Header } from '@/components/layout/header'
-import { HeaderActions } from '@/components/layout/header-actions'
+import { AppHeader } from '@/components/layout/app-header'
 import { Main } from '@/components/layout/main'
 import { PageHeader } from '@/components/layout/page-header'
 import { TasksDialogs } from './components/tasks-dialogs'
@@ -25,9 +24,7 @@ export function Tasks() {
 
   return (
     <TasksProvider>
-      <Header fixed>
-        <HeaderActions />
-      </Header>
+      <AppHeader fixed />
 
       <Main className='flex flex-1 flex-col gap-cards'>
         <PageHeader

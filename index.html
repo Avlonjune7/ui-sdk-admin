@@ -49,7 +49,11 @@
       content="Admin Dashboard UI built with UI SDK, React 19, Tailwind CSS v4, and Vite."
     />
 
-    <meta name="theme-color" content="#ffffff" />
+    <link rel="stylesheet" href="/src/styles/index.css" />
+    <meta name="theme-color" content="" />
+  </head>
+
+  <body>
     <script>
       ;(function () {
         try {
@@ -63,13 +67,12 @@
           root.classList.remove('light', 'dark')
           root.classList.add(isDark ? 'dark' : 'light')
           var meta = document.querySelector("meta[name='theme-color']")
-          if (meta) meta.setAttribute('content', isDark ? '#0a0a0a' : '#ffffff')
+          meta.content = getComputedStyle(root)
+            .getPropertyValue('--background')
+            .trim()
         } catch (_e) {}
       })()
     </script>
-  </head>
-
-  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

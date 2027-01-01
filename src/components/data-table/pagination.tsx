@@ -91,7 +91,8 @@ export function DataTablePagination<TData extends RowData>({
         <div className='flex items-center gap-2 @max-lg/content:gap-1 @max-sm/content:gap-0.5'>
           <Button
             variant='outline'
-            className='size-8 p-0 @max-md/content:hidden'
+            size='icon'
+            className='@max-md/content:hidden'
             onClick={() => table.setPageIndex(0)}
             disabled={!table.getCanPreviousPage()}
           >
@@ -100,7 +101,7 @@ export function DataTablePagination<TData extends RowData>({
           </Button>
           <Button
             variant='outline'
-            className='size-8 p-0'
+            size='icon'
             onClick={() => table.previousPage()}
             disabled={!table.getCanPreviousPage()}
           >
@@ -132,7 +133,7 @@ export function DataTablePagination<TData extends RowData>({
 
           <Button
             variant='outline'
-            className='size-8 p-0'
+            size='icon'
             onClick={() => table.nextPage()}
             disabled={!table.getCanNextPage()}
           >
@@ -141,7 +142,8 @@ export function DataTablePagination<TData extends RowData>({
           </Button>
           <Button
             variant='outline'
-            className='size-8 p-0 @max-md/content:hidden'
+            size='icon'
+            className='@max-md/content:hidden'
             onClick={() => table.setPageIndex(table.getPageCount() - 1)}
             disabled={!table.getCanNextPage()}
           >

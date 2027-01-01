@@ -131,7 +131,7 @@ export const tasksColumns: ColumnDef<DataTableFeatures, Task>[] = [
 
       return (
         <div className='w-25'>
-          <Badge variant='outline' className={status.className}>
+          <Badge variant={status.variant}>
             {status.icon && <status.icon />}
             {status.label}
           </Badge>

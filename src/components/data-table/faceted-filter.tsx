@@ -21,14 +21,16 @@ import {
 import { Separator } from '@/components/ui/separator'
 import { type DataTableFeatures } from './features'
 
+export type FilterOption = {
+  label: string
+  value: string
+  icon?: React.ComponentType<{ className?: string }>
+}
+
 type DataTableFacetedFilterProps<TData extends RowData, TValue> = {
   column?: Column<DataTableFeatures, TData, TValue>
   title?: string
-  options: {
-    label: string
-    value: string
-    icon?: React.ComponentType<{ className?: string }>
-  }[]
+  options: readonly FilterOption[]
 }
 
 export function DataTableFacetedFilter<TData extends RowData, TValue>({

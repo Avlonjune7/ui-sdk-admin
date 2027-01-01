@@ -17,12 +17,10 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { toast } from '@/components/ui/toast'
 import { DateRangePicker, type DateRange } from '@/components/date-range-picker'
+import { AppHeader } from '@/components/layout/app-header'
 import { settingsLinks } from '@/components/layout/data/settings-links'
-import { Header } from '@/components/layout/header'
-import { HeaderActions } from '@/components/layout/header-actions'
 import { Main } from '@/components/layout/main'
 import { PageHeader } from '@/components/layout/page-header'
-import { TopNav } from '@/components/layout/top-nav'
 import { type NavLink } from '@/components/layout/types'
 import { Analytics } from './components/analytics'
 import { ChannelMix } from './components/channel-mix'
@@ -59,10 +57,7 @@ export function Dashboard() {
 
   return (
     <>
-      <Header>
-        <TopNav links={topNav} className='me-auto' />
-        <HeaderActions searchClassName='' />
-      </Header>
+      <AppHeader links={topNav} />
 
       <Main className='space-y-4'>
         <PageHeader

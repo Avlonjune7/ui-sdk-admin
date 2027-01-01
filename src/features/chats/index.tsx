@@ -17,8 +17,7 @@ import { Input, InputGroup } from '@/components/ui/input'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Separator } from '@/components/ui/separator'
 import { EmptyState } from '@/components/empty-state'
-import { Header } from '@/components/layout/header'
-import { HeaderActions } from '@/components/layout/header-actions'
+import { AppHeader } from '@/components/layout/app-header'
 import { Main } from '@/components/layout/main'
 import { ChatComposer } from './components/chat-composer'
 import { NewChat } from './components/new-chat'
@@ -96,11 +95,9 @@ export function Chats() {
 
   return (
     <>
-      <Header>
-        <HeaderActions />
-      </Header>
+      <AppHeader />
 
-      <Main fixed className='relative [@media(max-height:30rem)]:pt-2'>
+      <Main fixed className='relative short:pt-2'>
         <section className='flex h-full min-h-0 gap-cards'>
           <div
             className={cn(

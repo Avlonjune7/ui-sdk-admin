@@ -104,51 +104,46 @@ export function Reports() {
           </Button>
         </CardHeader>
         <CardContent>
-          <div className='overflow-hidden rounded-xl border'>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Month</TableHead>
-                  <TableHead className='text-end'>Orders</TableHead>
-                  <TableHead className='text-end'>Gross Revenue</TableHead>
-                  <TableHead className='text-end'>Refunds</TableHead>
-                  <TableHead className='text-end'>Net Revenue</TableHead>
-                  <TableHead className='text-end'>Status</TableHead>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Month</TableHead>
+                <TableHead className='text-end'>Orders</TableHead>
+                <TableHead className='text-end'>Gross Revenue</TableHead>
+                <TableHead className='text-end'>Refunds</TableHead>
+                <TableHead className='text-end'>Net Revenue</TableHead>
+                <TableHead className='text-end'>Status</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {MONTHLY_REPORTS.map((row) => (
+                <TableRow key={row.month}>
+                  <TableCell className='font-medium'>{row.month}</TableCell>
+                  <TableCell className='text-end tabular-nums'>
+                    {row.orders.toLocaleString()}
+                  </TableCell>
+                  <TableCell className='text-end tabular-nums'>
+                    ${row.grossRevenue.toLocaleString()}
+                  </TableCell>
+                  <TableCell className='text-end text-muted-foreground tabular-nums'>
+                    -${row.refunds.toLocaleString()}
+                  </TableCell>
+                  <TableCell className='text-end font-medium tabular-nums'>
+                    ${row.netRevenue.toLocaleString()}
+                  </TableCell>
+                  <TableCell className='text-end'>
+                    <Badge
+                      variant={
+                        row.status === 'Reconciled' ? 'success' : 'warning'
+                      }
+                    >
+                      {row.status}
+                    </Badge>
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {MONTHLY_REPORTS.map((row) => (
-                  <TableRow key={row.month}>
-                    <TableCell className='font-medium'>{row.month}</TableCell>
-                    <TableCell className='text-end tabular-nums'>
-                      {row.orders.toLocaleString()}
-                    </TableCell>
-                    <TableCell className='text-end tabular-nums'>
-                      ${row.grossRevenue.toLocaleString()}
-                    </TableCell>
-                    <TableCell className='text-end text-muted-foreground tabular-nums'>
-                      -${row.refunds.toLocaleString()}
-                    </TableCell>
-                    <TableCell className='text-end font-medium tabular-nums'>
-                      ${row.netRevenue.toLocaleString()}
-                    </TableCell>
-                    <TableCell className='text-end'>
-                      <Badge
-                        variant='outline'
-                        className={
-                          row.status === 'Reconciled'
-                            ? 'border-transparent bg-success-soft text-success-strong'
-                            : 'border-transparent bg-warning-soft text-warning-strong'
-                        }
-                      >
-                        {row.status}
-                      </Badge>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
         </CardContent>
       </Card>
     </div>

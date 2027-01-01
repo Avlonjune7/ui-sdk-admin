@@ -2,16 +2,12 @@
   color-scheme: light;
 
   --radius: 0.5rem;
+  --radius-action: calc(infinity * 1px);
   --weight-heading: 450;
   --weight-control: 480;
   --background: #ffffff;
   --foreground: #171717;
   --card: var(--background);
-  --card-foreground: var(--foreground);
-  --popover: var(--card);
-  --popover-foreground: var(--foreground);
-  --primary: var(--foreground);
-  --primary-foreground: #ffffff;
   --secondary: #f3f3f3;
   --secondary-foreground: #535353;
   --secondary-hover: #eaeaea;
@@ -19,15 +15,11 @@
   --filter-border: #e1e1e1;
   --muted: var(--secondary);
   --muted-foreground: #5d5d5d;
-  --accent: var(--secondary);
-  --accent-foreground: var(--foreground);
   --border: #ececec;
-  --input: var(--border);
   --control: #898989;
 
   --link: #0070f3;
   --link-strong: #0761d1;
-  --ring: var(--link);
   --success: #0070f3;
   --success-soft: #e5efff;
   --success-strong: #0761d1;
@@ -42,23 +34,8 @@
   --destructive-foreground: var(--destructive-solid-foreground);
   --destructive-soft: #fae3e4;
   --destructive-strong: var(--destructive-solid-hover);
-  --selection: #171717;
   --selection-foreground: #f2f2f2;
-
-  --chart-1: var(--primary);
-  --chart-2: var(--link);
-  --chart-3: var(--muted-foreground);
-  --chart-4: var(--warning);
-  --chart-5: var(--destructive);
-
   --sidebar: #fbfbfb;
-  --sidebar-foreground: var(--foreground);
-  --sidebar-primary: var(--primary);
-  --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: var(--secondary-hover);
-  --sidebar-accent-foreground: var(--accent-foreground);
-  --sidebar-border: var(--border);
-  --sidebar-ring: var(--ring);
 }
 
 .dark {
@@ -67,11 +44,6 @@
   --background: #0a0a0a;
   --foreground: #ededed;
   --card: #171717;
-  --card-foreground: var(--foreground);
-  --popover: var(--card);
-  --popover-foreground: var(--foreground);
-  --primary: var(--foreground);
-  --primary-foreground: var(--background);
   --secondary: #282828;
   --secondary-foreground: #b5b5b5;
   --secondary-hover: #353535;
@@ -79,19 +51,14 @@
   --filter-border: #424242;
   --muted: #222222;
   --muted-foreground: #a1a1a1;
-  --accent: var(--muted);
-  --accent-foreground: var(--foreground);
   --border: #2e2e2e;
-  --input: var(--border);
   --control: #777777;
 
   --link: #52a8ff;
   --link-strong: #80c2ff;
-  --ring: var(--link);
   --success: #52a8ff;
   --success-soft: #121a25;
   --success-strong: var(--success);
-  --warning: #f5a623;
   --warning-soft: #241a0d;
   --warning-strong: var(--warning);
   --inactive: var(--muted);
@@ -99,43 +66,8 @@
   --destructive-foreground: var(--background);
   --destructive-soft: #291416;
   --destructive-strong: var(--destructive);
-  --selection: #ededed;
-  --selection-foreground: #0a0a0a;
-
-  --chart-1: var(--primary);
-  --chart-2: var(--link);
-  --chart-3: var(--muted-foreground);
-  --chart-4: var(--warning);
-  --chart-5: var(--destructive);
-
+  --selection-foreground: var(--background);
   --sidebar: var(--card);
-  --sidebar-foreground: var(--foreground);
-  --sidebar-primary: var(--primary);
-  --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: var(--secondary-hover);
-  --sidebar-accent-foreground: var(--accent-foreground);
-  --sidebar-border: var(--border);
-  --sidebar-ring: var(--ring);
-}
-
-:root,
-.dark {
-  --ui-background: var(--card);
-  --ui-foreground: var(--foreground);
-  --ui-muted: var(--muted);
-  --ui-muted-foreground: var(--muted-foreground);
-  --ui-border: var(--border);
-  --ui-input: var(--control);
-  --ui-primary: var(--primary);
-  --ui-primary-foreground: var(--primary-foreground);
-  --ui-destructive: var(--destructive-strong);
-  --ui-ring: var(--ring);
-  --ui-ring-border: var(--ring);
-  --ui-overlay: rgb(0 0 0 / 0.5);
-  --ui-shadow: var(--shadow-floating);
-  --ui-radius: var(--radius);
-  --ui-font-sans: var(--font-sans);
-  --ui-font-mono: var(--font-mono);
 }
 
 @theme {
@@ -167,7 +99,55 @@
 
   --shadow-floating:
     0 2px 2px rgb(0 0 0 / 0.04), 0 8px 16px -4px rgb(0 0 0 / 0.1);
+}
 
+/* Recompute aliases inside nested dark surfaces as well as at the root. */
+:root,
+.dark {
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: var(--foreground);
+  --primary-foreground: var(--background);
+  --accent: var(--muted);
+  --accent-foreground: var(--foreground);
+  --input: var(--border);
+  --ring: var(--link);
+  --selection: var(--foreground);
+
+  --chart-1: var(--primary);
+  --chart-2: var(--link);
+  --chart-3: var(--muted-foreground);
+  --chart-4: var(--warning);
+  --chart-5: var(--destructive);
+
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--secondary-hover);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+
+  --ui-background: var(--card);
+  --ui-foreground: var(--foreground);
+  --ui-muted: var(--muted);
+  --ui-muted-foreground: var(--muted-foreground);
+  --ui-border: var(--border);
+  --ui-input: var(--control);
+  --ui-primary: var(--primary);
+  --ui-primary-foreground: var(--primary-foreground);
+  --ui-destructive: var(--destructive-strong);
+  --ui-ring: var(--ring);
+  --ui-ring-border: var(--ring);
+  --ui-overlay: rgb(0 0 0 / 0.5);
+  --ui-shadow: var(--shadow-floating);
+  --ui-radius: var(--radius);
+  --ui-font-sans: var(--font-sans);
+  --ui-font-mono: var(--font-mono);
+}
+
+@theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);

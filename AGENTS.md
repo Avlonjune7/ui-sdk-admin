@@ -21,7 +21,7 @@
 - **UI SDK 基础组件层**：`src/components/ui/*` 与 [src/components/password-input.tsx](./src/components/password-input.tsx)（交互原语从 `@ui-sdk/react/*` 子路径导入，含 `Label`、`PasswordInput`、`Combobox`、`NumberInput`、`FileInput`、`Tree`、`Breadcrumb`、`SegmentedControl`、`Progress`、`Meter`、`Timeline`、`Stepper`、`HoverCard`、`Toolbar`、`useShortcut` 等原语及基于 Recharts 的 [src/components/ui/chart.tsx](./src/components/ui/chart.tsx) 语义容器）
 - 主题与搜索使用 `src/context/{theme,search}-provider.tsx`。字体由主题 CSS 指定，方向由 `<html dir>` 指定。
 - **核心共享业务组件**：
-  - 顶栏与通用操作片段：[src/components/layout/header.tsx](./src/components/layout/header.tsx)、[src/components/layout/header-actions.tsx](./src/components/layout/header-actions.tsx)（多页面共用的无包裹层搜索/主题/通知中心/账户操作组）、[src/components/notification-bell.tsx](./src/components/notification-bell.tsx)（未读计数、全部/未读筛选与已读管理 Popover）
+  - 顶栏：[src/components/layout/header.tsx](./src/components/layout/header.tsx) 负责布局，[src/components/layout/app-header.tsx](./src/components/layout/app-header.tsx) 组合可选导航、搜索、主题、[通知中心](./src/components/notification-bell.tsx) 和账户操作。
   - 导航目标由 [types.ts](./src/components/layout/types.ts) 约束。侧栏、设置页和头像菜单共用 [settings-links.ts](./src/components/layout/data/settings-links.ts)。新增动态链接同时传入路由模板和 `params`。
   - 弹窗关闭回焦使用 UI SDK 原生 `finalFocus`。旧接口迁移见 [README.md](./README.md)。
   - 全局命令面板：[src/components/command-menu.tsx](./src/components/command-menu.tsx)

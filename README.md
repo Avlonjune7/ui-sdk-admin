@@ -38,7 +38,7 @@ pnpm check
 - `@ui-sdk/core` 与 `@ui-sdk/react` 提供交互原语、原生 Top Layer 弹层和 Agent 接口。浏览器测试开启 UI SDK 严格校验，并通过 `createAgent` 验证控件名称和操作。
 - 路由、表格和状态使用 TanStack Router、Table、Query 与 Zustand，HTTP 请求层采用零依赖原生 `fetch` 封装（[api-client.ts](./src/lib/api-client.ts)）。仅与 `VITE_API_BASE_URL` 同源的请求自动携带会话 Token，未配置时使用页面源。表单使用 React Hook Form 与 Zod，图表与图标使用 Recharts 和 Lucide。
 - 本地联调与生产鉴权开关见 [.env.example](./.env.example)：开发服默认将 `/api` 代理至 `VITE_API_PROXY_TARGET`（默认 `http://127.0.0.1:8080`）；设置 `VITE_AUTH_REQUIRED=true` 可开启 `/_authenticated` 路由登录守卫。API Keys 仅在守卫关闭且无会话时提供匿名管理演示，登录后管理操作要求管理员角色。
-- 换色从 [主题变量](./src/styles/theme.css) 开始。字体、圆角、状态色和 RTL 约定见 [DESIGN.md](./DESIGN.md)，源码入口与开发约束见 [AGENTS.md](./AGENTS.md)。
+- 复制模板后，集中修改 [theme.css](./src/styles/theme.css) 的明暗色板、`--radius`、`--radius-action`、标题与间距变量。公共组件用法和 RTL 约定见 [DESIGN.md](./DESIGN.md)，源码入口与开发约束见 [AGENTS.md](./AGENTS.md)。
 
 ## 已复制旧版的项目如何迁移
 

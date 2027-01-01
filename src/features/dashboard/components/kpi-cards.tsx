@@ -6,7 +6,6 @@ import {
   TrendingDown,
   TrendingUp,
 } from 'lucide-react'
-import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { type DashboardKpi } from '../data/dashboard-data'
@@ -42,15 +41,10 @@ export function KpiCards({ items }: { items: DashboardKpi[] }) {
                   {kpi.value}
                 </div>
                 <Badge
-                  variant='outline'
-                  className={cn(
-                    'gap-1 border-transparent px-1.25 tabular-nums',
-                    kpi.positive
-                      ? 'bg-success-soft text-success-strong'
-                      : 'bg-destructive-soft text-destructive-strong'
-                  )}
+                  variant={kpi.positive ? 'success' : 'destructive-soft'}
+                  className='px-1.25 tabular-nums'
                 >
-                  <TrendIcon className='size-3' aria-hidden='true' />
+                  <TrendIcon aria-hidden='true' />
                   {kpi.delta}
                 </Badge>
               </div>

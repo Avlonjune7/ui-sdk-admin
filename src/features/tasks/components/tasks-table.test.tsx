@@ -1,4 +1,5 @@
 import { getColumnTexts } from '@/test-utils/data-table'
+import { themeRadius } from '@/test-utils/theme'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { page, userEvent } from 'vitest/browser'
@@ -126,7 +127,7 @@ describe('TasksTable', () => {
       return { fontSize, fontWeight, color }
     }
     expect(typography(sort.element())).toEqual(typography(heading.element()))
-    expect(pageStyle(1).borderRadius).toBe('8px')
+    expect(pageStyle(1).borderRadius).toBe(themeRadius())
     expect(pageStyle(1).fontSize).toBe(pageStyle(2).fontSize)
     expect(pageStyle(1).fontWeight).toBe(pageStyle(2).fontWeight)
   })

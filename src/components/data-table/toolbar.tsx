@@ -2,7 +2,7 @@ import { type ReactTable, type RowData } from '@tanstack/react-table'
 import { X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { DataTableFacetedFilter } from './faceted-filter'
+import { DataTableFacetedFilter, type FilterOption } from './faceted-filter'
 import { type DataTableFeatures } from './features'
 import { DataTableViewOptions } from './view-options'
 
@@ -14,11 +14,7 @@ type DataTableToolbarProps<TData extends RowData> = {
   filters?: {
     columnId: string
     title: string
-    options: {
-      label: string
-      value: string
-      icon?: React.ComponentType<{ className?: string }>
-    }[]
+    options: readonly FilterOption[]
   }[]
 }
 
@@ -36,6 +32,8 @@ export function DataTableToolbar<TData extends RowData>({
   filters = [],
 }: DataTableToolbarProps<TData>) {
   const { columnFilters, globalFilter } = table.state
+  const searchColumn = searchKey ? table.getColumn(searchKey) : undefined
+  const searchValue = searchKey ? searchColumn?.getFilterValue() : globalFilter
   const isFiltered =
     columnFilters.some(
       ({ value }) => typeof value !== 'string' || hasText(value)
@@ -44,27 +42,16 @@ export function DataTableToolbar<TData extends RowData>({
   return (
     <div className='flex items-center justify-between'>
       <div className='flex min-w-0 flex-1 flex-col-reverse items-start gap-2 sm:flex-row sm:flex-wrap sm:items-center'>
-        {searchKey ? (
-          <Input
-            aria-label={searchPlaceholder}
-            placeholder={searchPlaceholder}
-            value={
-              (table.getColumn(searchKey)?.getFilterValue() as string) ?? ''
-            }
-            onChange={(event) =>
-              table.getColumn(searchKey)?.setFilterValue(event.target.value)
-            }
-            className='h-8 w-full sm:w-48 lg:w-62.5'
-          />
-        ) : (
-          <Input
-            aria-label={searchPlaceholder}
-            placeholder={searchPlaceholder}
-            value={globalFilter ?? ''}
-            onChange={(event) => table.setGlobalFilter(event.target.value)}
-            className='h-8 w-full sm:w-48 lg:w-62.5'
-          />
-        )}
+        <Input
+          aria-label={searchPlaceholder}
+          placeholder={searchPlaceholder}
+          value={(searchValue as string) ?? ''}
+          onChange={({ target }) => {
+            if (searchKey) searchColumn?.setFilterValue(target.value)
+            else table.setGlobalFilter(target.value)
+          }}
+          className='h-8 w-full sm:w-48 lg:w-62.5'
+        />
         <div className='flex max-w-full flex-wrap gap-2'>
           {filters.map((filter) => {
             const column = table.getColumn(filter.columnId)

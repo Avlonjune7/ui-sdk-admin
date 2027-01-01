@@ -14,8 +14,8 @@ import { DataTableBulkActions } from './data-table-bulk-actions'
 import { usersColumns as columns } from './users-columns'
 
 const filters = [
-  { columnId: 'status', title: 'Status', options: [...statuses] },
-  { columnId: 'role', title: 'Role', options: [...roles] },
+  { columnId: 'status', title: 'Status', options: statuses },
+  { columnId: 'role', title: 'Role', options: roles },
 ]
 
 type DataTableProps = {

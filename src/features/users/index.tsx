@@ -1,6 +1,5 @@
 import { getRouteApi } from '@tanstack/react-router'
-import { Header } from '@/components/layout/header'
-import { HeaderActions } from '@/components/layout/header-actions'
+import { AppHeader } from '@/components/layout/app-header'
 import { Main } from '@/components/layout/main'
 import { PageHeader } from '@/components/layout/page-header'
 import { UsersDialogs } from './components/users-dialogs'
@@ -17,9 +16,7 @@ export function Users() {
 
   return (
     <UsersProvider>
-      <Header fixed>
-        <HeaderActions />
-      </Header>
+      <AppHeader fixed />
 
       <Main className='flex flex-1 flex-col gap-cards'>
         <PageHeader

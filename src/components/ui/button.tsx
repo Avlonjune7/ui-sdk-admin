@@ -31,7 +31,7 @@ const buttonVariants = cva('shrink-0', {
     {
       variant: ['default', 'secondary', 'destructive'],
       size: ['default', 'sm', 'lg', 'xs'],
-      className: 'rounded-full font-(number:--weight-control)',
+      className: 'rounded-(--radius-action) font-(number:--weight-control)',
     },
     {
       variant: ['default', 'secondary', 'destructive'],

@@ -5,16 +5,12 @@ import { userEvent } from 'vitest/browser'
 import { Toaster } from '@/components/ui/toast'
 import { Dashboard } from './index'
 
-vi.mock('@/components/layout/header', () => ({
-  Header: ({ children }: { children: React.ReactNode }) => (
-    <header>{children}</header>
+vi.mock('@/components/layout/app-header', () => ({
+  AppHeader: () => (
+    <header>
+      <nav aria-label='Primary shortcuts' />
+    </header>
   ),
-}))
-vi.mock('@/components/layout/top-nav', () => ({
-  TopNav: () => <nav aria-label='Primary shortcuts' />,
-}))
-vi.mock('@/components/layout/header-actions', () => ({
-  HeaderActions: () => null,
 }))
 
 const agent = createAgent()

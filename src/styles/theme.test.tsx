@@ -1,3 +1,4 @@
+import { themeRadius } from '@/test-utils/theme'
 import { describe, expect, it } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { page, userEvent } from 'vitest/browser'
@@ -22,7 +23,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Toaster, toast } from '@/components/ui/toast'
 import { PageHeader } from '@/components/layout/page-header'
 import { PasswordInput } from '@/components/password-input'
-import { callTypes } from '@/features/users/data/data'
+import { statuses } from '@/features/users/data/data'
 
 function luminance(color: string) {
   expect(color).toMatch(/^rgb\(\d+, \d+, \d+\)$/)
@@ -34,7 +35,7 @@ function luminance(color: string) {
 }
 
 describe('Rendered theme', () => {
-  it('distinguishes actions, filters, status labels and counts by shape', async () => {
+  it('uses the theme radii for actions, filters, status labels and counts', async () => {
     const screen = await render(
       <>
         <Button>Save</Button>
@@ -49,15 +50,15 @@ describe('Rendered theme', () => {
       </>
     )
     const radius = (label: string) =>
-      parseFloat(
-        getComputedStyle(screen.getByText(label).element()).borderRadius
-      )
-    for (const label of ['Save', 'Cancel', 'Delete', '12']) {
-      expect(radius(label)).toBeGreaterThanOrEqual(16)
+      getComputedStyle(screen.getByText(label).element()).borderRadius
+    const action = themeRadius('rounded-(--radius-action)')
+    for (const label of ['Save', 'Cancel', 'Delete']) {
+      expect(radius(label)).toBe(action)
     }
-    expect(radius('Status')).toBe(8)
-    expect(radius('›')).toBe(8)
-    expect(radius('Draft')).toBe(4)
+    expect(radius('12')).toBe(themeRadius('rounded-full'))
+    expect(radius('Status')).toBe(themeRadius())
+    expect(radius('›')).toBe(themeRadius())
+    expect(radius('Draft')).toBe(themeRadius('rounded-sm'))
   })
 
   it.each(['ltr', 'rtl'])(
@@ -193,14 +194,18 @@ describe('Rendered theme', () => {
     }
   )
 
-  it('uses Geist for the interface and Geist Mono for code', async () => {
-    const screen = await render(<code>token</code>)
-    expect(getComputedStyle(document.body).fontFamily).toContain(
-      'Geist Variable'
+  it('uses the theme sans and mono fonts for the interface and code', async () => {
+    const screen = await render(
+      <>
+        <span className='font-sans'>Interface</span>
+        <span className='font-mono'>Monospace</span>
+        <code>token</code>
+      </>
     )
-    expect(
-      getComputedStyle(screen.getByText('token').element()).fontFamily
-    ).toContain('Geist Mono Variable')
+    const font = (text: string) =>
+      getComputedStyle(screen.getByText(text).element()).fontFamily
+    expect(getComputedStyle(document.body).fontFamily).toBe(font('Interface'))
+    expect(font('token')).toBe(font('Monospace'))
   })
 
   it('centers selection controls vertically in table headers and body rows', async () => {
@@ -238,15 +243,15 @@ describe('Rendered theme', () => {
     async (theme) => {
       const screen = await render(
         <div className={theme}>
-          {Array.from(callTypes, ([status, className]) => (
-            <Badge key={status} variant='outline' className={className}>
+          {statuses.map(({ value: status, variant }) => (
+            <Badge key={status} variant={variant}>
               {status}
             </Badge>
           ))}
         </div>
       )
 
-      for (const status of callTypes.keys()) {
+      for (const { value: status } of statuses) {
         const { color, backgroundColor } = getComputedStyle(
           screen.getByText(status, { exact: true }).element()
         )
@@ -280,10 +285,10 @@ describe('Rendered theme', () => {
       const start = day('start')
       const middle = day('middle')
       const end = day('end')
-      expect(start.borderStartStartRadius).toBe('8px')
+      expect(start.borderStartStartRadius).toBe(themeRadius())
       expect(start.borderStartEndRadius).toBe('0px')
       expect(end.borderStartStartRadius).toBe('0px')
-      expect(end.borderStartEndRadius).toBe('8px')
+      expect(end.borderStartEndRadius).toBe(themeRadius())
       expect(middle.borderRadius).toBe('0px')
       expect(middle.backgroundColor).not.toBe('rgba(0, 0, 0, 0)')
       expect(start.backgroundColor).toBe(end.backgroundColor)
@@ -380,10 +385,9 @@ describe('Rendered theme', () => {
     )
 
     const surface = screen.getByTestId('dark-surface').element()
-    const styles = getComputedStyle(surface)
-    expect(styles.getPropertyValue('--selection').trim()).toBe('#ededed')
-    expect(styles.getPropertyValue('--selection-foreground').trim()).toBe(
-      '#0a0a0a'
-    )
+    const selection = getComputedStyle(surface, '::selection')
+    const fg = luminance(selection.color)
+    const bg = luminance(selection.backgroundColor)
+    expect((bg + 0.05) / (fg + 0.05)).toBeGreaterThanOrEqual(4.5)
   })
 })

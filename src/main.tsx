@@ -7,8 +7,6 @@ import { toast } from '@/components/ui/toast'
 import { ThemeProvider } from './context/theme-provider'
 // Generated Routes
 import { routeTree } from './routeTree.gen'
-// Styles
-import './styles/index.css'
 
 const queryClient = createQueryClient((status) => {
   router.navigate({

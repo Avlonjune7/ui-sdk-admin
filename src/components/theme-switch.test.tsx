@@ -1,5 +1,5 @@
-import { clearCookies } from '@/test-utils/cookies'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { mockSystemTheme } from '@/test-utils/theme'
+import { describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { userEvent } from 'vitest/browser'
 import { getCookie } from '@/lib/cookies'
@@ -16,111 +16,38 @@ async function renderThemeSwitch(defaultTheme: 'light' | 'dark' | 'system') {
   )
 }
 
-function ensureThemeColorMeta(initialContent = 'initial') {
-  let metaThemeColor = document.querySelector(
-    "meta[name='theme-color']"
-  ) as HTMLMetaElement | null
-
-  if (!metaThemeColor) {
-    metaThemeColor = document.createElement('meta')
-    metaThemeColor.setAttribute('name', 'theme-color')
-    document.head.appendChild(metaThemeColor)
-  }
-
-  metaThemeColor.setAttribute('content', initialContent)
-  return metaThemeColor
-}
-
-function mockSystemTheme(resolvedTheme: 'light' | 'dark') {
-  const isDark = resolvedTheme === 'dark'
-
-  return vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => {
-    const matches = query === '(prefers-color-scheme: dark)' ? isDark : false
-
-    return {
-      matches,
-      media: query,
-      onchange: null,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    } as unknown as MediaQueryList
-  })
-}
-
 describe('ThemeSwitch', () => {
-  beforeEach(() => {
-    clearCookies(THEME_STORAGE_KEY)
-    document.querySelector("meta[name='theme-color']")?.remove()
-    document.documentElement.classList.remove('light', 'dark')
-  })
-
-  it('sets the dark theme-color when theme is system and the OS is dark', async () => {
-    mockSystemTheme('dark')
-    const metaThemeColor = ensureThemeColorMeta()
-
+  it('sets the dark theme-color when the OS is dark', async () => {
+    const { expectTheme } = mockSystemTheme('dark', THEME_STORAGE_KEY)
     await renderThemeSwitch('system')
-
-    await vi.waitFor(() =>
-      expect(metaThemeColor.getAttribute('content')).toBe('#0a0a0a')
-    )
+    await expectTheme('dark')
   })
 
-  it('does not re-trigger theme-color update when switching from system to light while system theme is light', async () => {
-    mockSystemTheme('light')
-    const metaThemeColor = ensureThemeColorMeta()
-    const setAttributeSpy = vi.spyOn(metaThemeColor, 'setAttribute')
+  it.each([
+    ['system', 'light'],
+    ['light', 'system'],
+  ] as const)(
+    'does not rewrite theme-color when switching from %s to %s on a light OS',
+    async (from, to) => {
+      const { meta, expectTheme } = mockSystemTheme('light', THEME_STORAGE_KEY)
+      const write = vi.spyOn(meta, 'content', 'set')
+      const screen = await renderThemeSwitch(from)
+      await expectTheme('light')
+      expect(write).toHaveBeenCalled()
+      write.mockClear()
 
-    const screen = await renderThemeSwitch('system')
+      await userEvent.click(
+        screen.getByRole('button', { name: /toggle theme/i })
+      )
+      await userEvent.click(
+        screen.getByRole('menuitemradio', {
+          name: new RegExp('^' + to + '$', 'i'),
+        })
+      )
 
-    await vi.waitFor(() =>
-      expect(metaThemeColor.getAttribute('content')).toBe('#ffffff')
-    )
-    const contentCallsAfterMount = setAttributeSpy.mock.calls.filter(
-      ([key]) => key === 'content'
-    ).length
-
-    await userEvent.click(screen.getByRole('button', { name: /toggle theme/i }))
-    await userEvent.click(
-      screen.getByRole('menuitemradio', { name: /^light$/i })
-    )
-
-    await vi.waitFor(() => expect(getCookie(THEME_STORAGE_KEY)).toBe('light'))
-
-    const contentCallsAfterSwitch = setAttributeSpy.mock.calls.filter(
-      ([key]) => key === 'content'
-    ).length
-
-    expect(contentCallsAfterSwitch).toBe(contentCallsAfterMount)
-  })
-
-  it('does not re-trigger theme-color update when switching from light to system while system theme is light', async () => {
-    mockSystemTheme('light')
-    const metaThemeColor = ensureThemeColorMeta()
-    const setAttributeSpy = vi.spyOn(metaThemeColor, 'setAttribute')
-
-    const screen = await renderThemeSwitch('light')
-
-    await vi.waitFor(() =>
-      expect(metaThemeColor.getAttribute('content')).toBe('#ffffff')
-    )
-    const contentCallsAfterMount = setAttributeSpy.mock.calls.filter(
-      ([key]) => key === 'content'
-    ).length
-
-    await userEvent.click(screen.getByRole('button', { name: /toggle theme/i }))
-    await userEvent.click(
-      screen.getByRole('menuitemradio', { name: /^system$/i })
-    )
-
-    await vi.waitFor(() => expect(getCookie(THEME_STORAGE_KEY)).toBe('system'))
-
-    const contentCallsAfterSwitch = setAttributeSpy.mock.calls.filter(
-      ([key]) => key === 'content'
-    ).length
-
-    expect(contentCallsAfterSwitch).toBe(contentCallsAfterMount)
-  })
+      await vi.waitFor(() => expect(getCookie(THEME_STORAGE_KEY)).toBe(to))
+      await expectTheme('light')
+      expect(write).not.toHaveBeenCalled()
+    }
+  )
 })

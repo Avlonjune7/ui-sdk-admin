@@ -18,6 +18,11 @@ const badgeVariants = cva(
           'rounded-full border-transparent bg-primary text-primary-foreground tabular-nums',
         secondary:
           'border-transparent bg-secondary text-secondary-foreground [a&]:hover:bg-secondary/90',
+        success: 'border-transparent bg-success-soft text-success-strong',
+        warning: 'border-transparent bg-warning-soft text-warning-strong',
+        inactive: 'border-transparent bg-inactive text-muted-foreground',
+        'destructive-soft':
+          'border-transparent bg-destructive-soft text-destructive-strong',
         destructive:
           'border-transparent bg-destructive text-destructive-foreground [a&]:hover:bg-destructive-strong',
         outline:

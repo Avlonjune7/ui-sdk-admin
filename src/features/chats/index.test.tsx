@@ -3,13 +3,8 @@ import { render } from 'vitest-browser-react'
 import { page, userEvent } from 'vitest/browser'
 import { Chats } from './index'
 
-vi.mock('@/components/layout/header', () => ({
-  Header: ({ children }: { children: React.ReactNode }) => (
-    <header>{children}</header>
-  ),
-}))
-vi.mock('@/components/layout/header-actions', () => ({
-  HeaderActions: () => null,
+vi.mock('@/components/layout/app-header', () => ({
+  AppHeader: () => <header />,
 }))
 
 beforeEach(async () => {

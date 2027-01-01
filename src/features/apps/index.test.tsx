@@ -52,13 +52,8 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
   }
 })
 
-vi.mock('@/components/layout/header', () => ({
-  Header: ({ children }: { children: React.ReactNode }) => (
-    <header>{children}</header>
-  ),
-}))
-vi.mock('@/components/layout/header-actions', () => ({
-  HeaderActions: () => null,
+vi.mock('@/components/layout/app-header', () => ({
+  AppHeader: () => <header />,
 }))
 
 const agent = createAgent()

@@ -1,7 +1,6 @@
 import { Outlet } from '@tanstack/react-router'
 import { Separator } from '@/components/ui/separator'
-import { Header } from '@/components/layout/header'
-import { HeaderActions } from '@/components/layout/header-actions'
+import { AppHeader } from '@/components/layout/app-header'
 import { Main } from '@/components/layout/main'
 import { PageHeader } from '@/components/layout/page-header'
 import { SidebarNav } from './components/sidebar-nav'
@@ -9,12 +8,10 @@ import { SidebarNav } from './components/sidebar-nav'
 export function Settings() {
   return (
     <>
-      <Header>
-        <HeaderActions />
-      </Header>
+      <AppHeader />
 
       <Main className='pb-16'>
-        <div className='[@media(max-height:30rem)]:sr-only'>
+        <div className='short:sr-only'>
           <PageHeader
             title='Settings'
             description='Manage your account preferences, workspace billing, and developer API keys.'

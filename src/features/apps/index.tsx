@@ -14,8 +14,7 @@ import {
 } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 import { EmptyState } from '@/components/empty-state'
-import { Header } from '@/components/layout/header'
-import { HeaderActions } from '@/components/layout/header-actions'
+import { AppHeader } from '@/components/layout/app-header'
 import { Main } from '@/components/layout/main'
 import { PageHeader } from '@/components/layout/page-header'
 import { apps } from './data/apps'
@@ -102,14 +101,9 @@ export function Apps() {
 
   return (
     <>
-      <Header>
-        <HeaderActions />
-      </Header>
+      <AppHeader />
 
-      <Main
-        fixed
-        className='[@media(max-height:30rem)]:block [@media(max-height:30rem)]:overflow-y-auto'
-      >
+      <Main fixed className='short:block short:overflow-y-auto'>
         <PageHeader
           title='App Integrations'
           description="Here's a list of your apps for the integration!"
@@ -181,18 +175,10 @@ export function Apps() {
             title='No apps found.'
             description='No integrations match the current search or connection filter.'
             className='my-auto py-16'
-            action={
-              <Button
-                variant='secondary'
-                size='sm'
-                onClick={handleResetFilters}
-              >
-                Reset filters
-              </Button>
-            }
+            onResetFilters={handleResetFilters}
           />
         ) : (
-          <ul className='no-scrollbar grid gap-cards overflow-auto pt-4 pb-16 @2xl/content:grid-cols-2 @5xl/content:grid-cols-3 [@media(height>30rem)]:faded-bottom'>
+          <ul className='no-scrollbar grid gap-cards overflow-auto pt-4 pb-16 not-short:faded-bottom @2xl/content:grid-cols-2 @5xl/content:grid-cols-3'>
             {filteredApps.map((app) => (
               <li key={app.name}>
                 <Card className='h-full p-4 hover:border-control'>
