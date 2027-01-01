@@ -56,7 +56,7 @@ export function SidebarNav() {
             <SelectGroup>
               {items.map((item) => (
                 <SelectItem key={item.link.to} value={item.link.to}>
-                  <div className='flex gap-x-4 px-2 py-1'>
+                  <div className='flex items-center gap-x-4 px-2 py-1'>
                     <span className='scale-125'>
                       <item.icon size={18} />
                     </span>

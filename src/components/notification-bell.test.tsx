@@ -7,6 +7,28 @@ import { NotificationBell } from './notification-bell'
 const agent = createAgent()
 
 describe('NotificationBell', () => {
+  it('centers icons and unread dots on the full message and fits the last row', async () => {
+    await page.viewport(1280, 900)
+    const screen = await render(<NotificationBell />)
+    await screen.getByRole('button', { name: 'Open notifications' }).click()
+    const panel = screen.getByRole('tabpanel')
+    await expect.element(panel).toBeVisible()
+    const center = (element: Element) => {
+      const rect = element.getBoundingClientRect()
+      return rect.top + rect.height / 2
+    }
+    const rows = panel.getByRole('button').elements()
+    expect(rows).toHaveLength(4)
+    for (const row of rows) {
+      expect(center(row.querySelector('svg')!)).toBeCloseTo(center(row), 0)
+      const dot = row.querySelector('[aria-label="Unread"]')
+      if (dot) expect(center(dot)).toBeCloseTo(center(row), 0)
+    }
+    expect(rows.at(-1)!.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      panel.element().getBoundingClientRect().bottom
+    )
+  })
+
   it('filters unread items, marks single or all notifications read, and exposes named controls to UI SDK agent', async () => {
     const onSelect = vi.fn()
     const screen = await render(

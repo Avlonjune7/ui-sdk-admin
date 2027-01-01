@@ -18,7 +18,6 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from '@/components/ui/popover'
-import { ScrollArea } from '@/components/ui/scroll-area'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { EmptyState } from '@/components/empty-state'
 import { settingsLinks } from './layout/data/settings-links'
@@ -142,55 +141,53 @@ export function NotificationBell({
     }
 
     return (
-      <ScrollArea className='max-h-80'>
-        <div className='flex flex-col gap-1 p-1.5'>
-          {list.map((item) => {
-            const meta = CATEGORY_ICON[item.category]
-            const Icon = meta.icon
-            return (
-              <Button
-                key={item.id}
-                type='button'
-                variant='ghost'
-                onClick={() => handleItemClick(item)}
+      <div className='flex flex-col gap-1'>
+        {list.map((item) => {
+          const meta = CATEGORY_ICON[item.category]
+          const Icon = meta.icon
+          return (
+            <Button
+              key={item.id}
+              type='button'
+              variant='ghost'
+              onClick={() => handleItemClick(item)}
+              className={cn(
+                'h-auto w-full gap-3 rounded-lg p-2.5 text-start font-normal whitespace-normal',
+                item.unread && 'bg-muted/50'
+              )}
+            >
+              <span
+                aria-hidden='true'
                 className={cn(
-                  'h-auto w-full items-start justify-start gap-3 rounded-lg px-2.5 py-2.5 text-start font-normal whitespace-normal',
-                  item.unread && 'bg-muted/50'
+                  'flex size-8 shrink-0 items-center justify-center rounded-full',
+                  meta.className
                 )}
               >
+                <Icon className='size-4' />
+              </span>
+              <span className='flex min-w-0 flex-1 flex-col gap-0.5'>
+                <span className='flex items-center justify-between gap-2'>
+                  <span className='truncate text-sm font-medium text-foreground'>
+                    {item.title}
+                  </span>
+                  <span className='shrink-0 text-[11px] text-muted-foreground tabular-nums'>
+                    {item.timestamp}
+                  </span>
+                </span>
+                <span className='line-clamp-2 text-xs text-muted-foreground'>
+                  {item.description}
+                </span>
+              </span>
+              {item.unread && (
                 <span
-                  aria-hidden='true'
-                  className={cn(
-                    'mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full',
-                    meta.className
-                  )}
-                >
-                  <Icon className='size-4' />
-                </span>
-                <span className='flex min-w-0 flex-1 flex-col gap-0.5'>
-                  <span className='flex items-center justify-between gap-2'>
-                    <span className='truncate text-sm font-medium text-foreground'>
-                      {item.title}
-                    </span>
-                    <span className='shrink-0 text-[11px] text-muted-foreground tabular-nums'>
-                      {item.timestamp}
-                    </span>
-                  </span>
-                  <span className='line-clamp-2 text-xs text-muted-foreground'>
-                    {item.description}
-                  </span>
-                </span>
-                {item.unread && (
-                  <span
-                    aria-label='Unread'
-                    className='mt-1.5 size-2 shrink-0 rounded-full bg-link'
-                  />
-                )}
-              </Button>
-            )
-          })}
-        </div>
-      </ScrollArea>
+                  aria-label='Unread'
+                  className='size-2 shrink-0 rounded-full bg-link'
+                />
+              )}
+            </Button>
+          )
+        })}
+      </div>
     )
   }
 
@@ -217,7 +214,7 @@ export function NotificationBell({
           </Badge>
         )}
       </PopoverTrigger>
-      <PopoverContent align='end' className='w-88 p-0 sm:w-96'>
+      <PopoverContent align='end' className='w-88 gap-0 p-0 sm:w-96'>
         <PopoverHeader className='flex-row items-center justify-between border-b px-4 py-3'>
           <div className='space-y-0.5'>
             <PopoverTitle className='text-sm font-semibold'>
@@ -242,24 +239,22 @@ export function NotificationBell({
           </Button>
         </PopoverHeader>
 
-        <Tabs defaultValue='all' className='gap-0'>
-          <div className='border-b px-4 py-2'>
-            <TabsList
-              aria-label='Filter notifications'
-              className='grid h-8 w-full grid-cols-2'
-            >
-              <TabsTrigger value='all' className='text-xs'>
-                All ({items.length})
-              </TabsTrigger>
-              <TabsTrigger value='unread' className='text-xs'>
-                Unread ({unreadCount})
-              </TabsTrigger>
-            </TabsList>
-          </div>
-          <TabsContent value='all' className='mt-0'>
+        <Tabs defaultValue='all' className='min-h-0'>
+          <TabsList
+            aria-label='Filter notifications'
+            className='grid shrink-0 grid-cols-2'
+          >
+            <TabsTrigger value='all' className='justify-center text-xs'>
+              All ({items.length})
+            </TabsTrigger>
+            <TabsTrigger value='unread' className='justify-center text-xs'>
+              Unread ({unreadCount})
+            </TabsTrigger>
+          </TabsList>
+          <TabsContent value='all' className='max-h-88 overflow-y-auto p-2'>
             {renderList(items)}
           </TabsContent>
-          <TabsContent value='unread' className='mt-0'>
+          <TabsContent value='unread' className='max-h-88 overflow-y-auto p-2'>
             {renderList(unreadItems)}
           </TabsContent>
         </Tabs>

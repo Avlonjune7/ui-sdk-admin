@@ -252,6 +252,35 @@ describe('TasksTable', () => {
   })
 
   describe('filtering', () => {
+    it.each(['ltr', 'rtl'])(
+      'keeps reset centered in the visible part of a wide empty table (%s)',
+      async (dir) => {
+        await page.viewport(320, 568)
+        router.setSearch({ filter: 'no matching tasks' })
+        const { container } = await renderTable()
+        const scroller = container.querySelector<HTMLElement>(
+          '[data-slot="table-container"]'
+        )!
+        scroller.dir = dir
+        const reset = page.getByRole('button', { name: 'Reset filters' })
+        await expect.element(reset).toBeVisible()
+        expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth)
+        for (const edge of [0, dir === 'rtl' ? -1 : 1]) {
+          scroller.scrollLeft = edge * scroller.scrollWidth
+          const area = scroller.getBoundingClientRect()
+          const button = reset.element().getBoundingClientRect()
+          expect(button.left + button.width / 2).toBeCloseTo(
+            area.left + area.width / 2,
+            0
+          )
+        }
+        await reset.click()
+        await expect
+          .poll(() => getColumnTexts(container, 'Title'))
+          .toHaveLength(TASKS.length)
+      }
+    )
+
     it('searches titles and ids, ignoring case', async () => {
       const { container } = await renderTable()
       const searchInput = page.getByPlaceholder('Filter by title or ID...')

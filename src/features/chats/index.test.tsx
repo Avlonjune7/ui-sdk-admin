@@ -72,6 +72,21 @@ function trackSubmits() {
 }
 
 describe('Chats page semantics', () => {
+  it('centers inbox avatars even when message previews wrap', async () => {
+    const screen = await render(<Chats />)
+    for (const name of [/Alex John/, /Taylor Grande/]) {
+      const row = screen.getByRole('button', { name }).element()
+      const avatar = row
+        .querySelector('[data-slot="avatar"]')!
+        .getBoundingClientRect()
+      const bounds = row.getBoundingClientRect()
+      expect(avatar.top - bounds.top).toBeCloseTo(
+        bounds.bottom - avatar.bottom,
+        0
+      )
+    }
+  })
+
   it('has one h1, with the empty state heading as an h2', async () => {
     const screen = await render(<Chats />)
 

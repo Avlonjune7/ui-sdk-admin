@@ -34,7 +34,7 @@ export function DataTableGrid<TData extends RowData>({
 }: DataTableGridProps<TData>) {
   const visibleColumns = table.getVisibleLeafColumns()
   return (
-    <div className='overflow-hidden rounded-xl border bg-card'>
+    <div className='@container overflow-hidden rounded-xl border bg-card'>
       <Table className={className}>
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (
@@ -112,6 +112,7 @@ export function DataTableGrid<TData extends RowData>({
             <TableRow>
               <TableCell colSpan={visibleColumns.length} className='p-0'>
                 <EmptyState
+                  className='sticky inset-s-0 w-[100cqi] px-4 whitespace-normal'
                   description={
                     onResetFilters
                       ? 'Try adjusting or clearing your filters.'

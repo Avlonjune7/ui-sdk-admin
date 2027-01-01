@@ -110,7 +110,7 @@ export function Chats() {
           >
             <div className='sticky top-0 z-10 -mx-4 bg-background px-4 pb-3 shadow-xs sm:static sm:z-auto sm:mx-0 sm:p-0 sm:shadow-none'>
               <div className='flex items-center justify-between py-2'>
-                <div className='flex gap-2'>
+                <div className='flex items-center gap-2'>
                   <h1 className='text-2xl font-semibold tracking-tight'>
                     Inbox
                   </h1>
@@ -181,7 +181,7 @@ export function Chats() {
                         type='button'
                         className={cn(
                           'group hover:bg-accent hover:text-accent-foreground',
-                          'flex w-full rounded-md px-2 py-2 text-start text-sm',
+                          'flex w-full items-center gap-2 rounded-md p-2 text-start text-sm',
                           selectedUser?.id === id && 'sm:bg-muted'
                         )}
                         onClick={() => {
@@ -189,21 +189,17 @@ export function Chats() {
                           setMobileOpen(true)
                         }}
                       >
-                        <div className='flex gap-2'>
-                          <Avatar>
-                            <AvatarImage src={profile} alt={username} />
-                            <AvatarFallback>
-                              {getDisplayNameInitials(fullName)}
-                            </AvatarFallback>
-                          </Avatar>
-                          <div>
-                            <span className='col-start-2 row-span-2 font-medium'>
-                              {fullName}
-                            </span>
-                            <span className='col-start-2 row-span-2 row-start-2 line-clamp-2 text-ellipsis text-muted-foreground group-hover:text-accent-foreground/90'>
-                              {lastMsg}
-                            </span>
-                          </div>
+                        <Avatar>
+                          <AvatarImage src={profile} alt={username} />
+                          <AvatarFallback>
+                            {getDisplayNameInitials(fullName)}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className='min-w-0'>
+                          <span className='font-medium'>{fullName}</span>
+                          <span className='line-clamp-2 text-muted-foreground group-hover:text-accent-foreground/90'>
+                            {lastMsg}
+                          </span>
                         </div>
                       </button>
                       <Separator className='my-1' />
