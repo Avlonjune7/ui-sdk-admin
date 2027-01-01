@@ -72,6 +72,14 @@
 }
 
 @layer components {
+  /* The SDK shares --ui-input with form controls, including switches. */
+  button[data-slot]:not([role]),
+  [data-slot='button'],
+  [data-slot='select-trigger'],
+  [data-slot='segmented-control-indicator'] {
+    --ui-input: var(--ui-border);
+  }
+
   :is(button, [role='button']):is(
     :disabled,
     [aria-disabled='true'],

@@ -34,6 +34,9 @@ describe('Rendered theme', () => {
       const screen = await render(
         <div className={theme}>
           <Button>Save</Button>
+          <Button variant='outline'>
+            Search <kbd>Ctrl+K</kbd>
+          </Button>
           <Input aria-label='Name' />
           <span data-testid='surface' className='bg-card text-foreground' />
           <span
@@ -44,7 +47,15 @@ describe('Rendered theme', () => {
       )
       const surface = getComputedStyle(screen.getByTestId('surface').element())
       const action = getComputedStyle(screen.getByTestId('action').element())
-      const button = getComputedStyle(screen.getByRole('button').element())
+      const button = getComputedStyle(
+        screen.getByRole('button', { name: 'Save' }).element()
+      )
+      const search = screen.getByRole('button', { name: /Search/ }).element()
+      for (const item of [search, search.querySelector('kbd')!]) {
+        const style = getComputedStyle(item)
+        expect(style.borderWidth).toBe('1px')
+        expect(style.borderColor).toBe(surface.borderColor)
+      }
       const input = screen.getByRole('textbox').element()
       const field = getComputedStyle(input)
       expect(button.backgroundColor).toBe(action.backgroundColor)
