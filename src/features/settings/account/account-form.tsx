@@ -122,20 +122,16 @@ export function AccountForm() {
                 }}
                 itemToLabel={languageLabel}
               >
-                <div className='relative w-50'>
+                <div className='w-50'>
                   <FormControl>
                     <ComboboxInput
                       placeholder='Select language'
                       onBlur={field.onBlur}
-                      className='pe-8'
                     />
                   </FormControl>
-                  <ComboboxTrigger
-                    aria-label='Show languages'
-                    className='absolute inset-e-1 top-1/2 -translate-y-1/2'
-                  />
+                  <ComboboxTrigger aria-label='Show languages' />
                 </div>
-                <ComboboxContent className='w-50'>
+                <ComboboxContent>
                   <ComboboxEmpty>No language found.</ComboboxEmpty>
                   <ComboboxList>
                     {languages.map((language) => (

@@ -1,5 +1,4 @@
 import { createAgent } from '@ui-sdk/react/agent'
-import '@/styles/index.css'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { page, userEvent } from 'vitest/browser'
@@ -68,6 +67,11 @@ describe('Chats focus order', () => {
 
     const back = screen.getByRole('button', { name: 'Back to conversations' })
     await expect.element(back).toHaveFocus()
+    for (const name of ['More options', 'Add attachment', 'Send']) {
+      await expect
+        .element(screen.getByRole('button', { name, exact: true }))
+        .toBeVisible()
+    }
     const listButtons = [
       ...document.querySelectorAll<HTMLElement>('section button'),
     ].filter((b) => b.closest('[data-slot="scroll-area"]'))

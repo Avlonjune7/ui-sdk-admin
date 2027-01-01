@@ -2,7 +2,6 @@ import { useEffect, useId, useState } from 'react'
 import { Toolbar, ToolbarButton, ToolbarSeparator } from '@ui-sdk/react/toolbar'
 import { type RowData, type Table } from '@tanstack/react-table'
 import { X } from 'lucide-react'
-import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -76,12 +75,7 @@ export function DataTableBulkActions<TData extends RowData>({
         aria-label={`Bulk actions for ${selectedCount} selected ${entityName}${selectedCount > 1 ? 's' : ''}`}
         aria-describedby={descriptionId}
         onKeyDown={handleKeyDown}
-        className={cn(
-          'fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-2xl border bg-popover p-2 text-popover-foreground shadow-floating',
-          'flex items-center gap-x-2',
-          'transition-all delay-100 duration-300 ease-out hover:scale-105',
-          'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
-        )}
+        className='fixed bottom-6 left-1/2 z-50 w-max -translate-x-1/2 gap-x-1 p-1 shadow-floating sm:gap-x-2 sm:p-2'
       >
         <Tooltip>
           <ToolbarButton
@@ -107,7 +101,7 @@ export function DataTableBulkActions<TData extends RowData>({
           </TooltipContent>
         </Tooltip>
 
-        <ToolbarSeparator className='h-5 w-px shrink-0 bg-border' />
+        <ToolbarSeparator className='mx-0' />
 
         <div className='flex items-center gap-x-1 text-sm' id={descriptionId}>
           <Badge
@@ -124,7 +118,7 @@ export function DataTableBulkActions<TData extends RowData>({
           selected
         </div>
 
-        <ToolbarSeparator className='h-5 w-px shrink-0 bg-border' />
+        <ToolbarSeparator className='mx-0' />
 
         {children}
       </Toolbar>

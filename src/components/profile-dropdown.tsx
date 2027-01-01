@@ -35,11 +35,12 @@ export function ProfileDropdown() {
             <Button
               variant='ghost'
               aria-label='Open user menu'
-              className='relative h-8 w-8 rounded-full'
+              size='icon'
+              className='rounded-full'
             />
           }
         >
-          <Avatar className='h-8 w-8'>
+          <Avatar className='rounded-full'>
             <AvatarFallback>{initials}</AvatarFallback>
           </Avatar>
         </DropdownMenuTrigger>

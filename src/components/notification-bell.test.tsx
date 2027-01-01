@@ -1,5 +1,4 @@
 import { createAgent } from '@ui-sdk/react/agent'
-import '@/styles/index.css'
 import { describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { page, userEvent } from 'vitest/browser'

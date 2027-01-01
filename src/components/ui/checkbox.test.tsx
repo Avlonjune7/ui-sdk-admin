@@ -1,4 +1,3 @@
-import '@/styles/index.css'
 import { describe, expect, it } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { Checkbox } from './checkbox'

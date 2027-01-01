@@ -16,7 +16,7 @@ import {
   createStepperController,
 } from '@ui-sdk/react/stepper'
 import { cn } from '@/lib/utils'
-import { buttonVariants } from '@/components/ui/button'
+import { Button } from '@/components/ui/button'
 
 function Stepper({
   className,
@@ -25,7 +25,7 @@ function Stepper({
   return (
     <StepperPrimitive
       data-slot='stepper'
-      className={cn('flex w-full flex-col gap-4', className)}
+      className={cn('flex w-full min-w-0 flex-col gap-4', className)}
       {...props}
     />
   )
@@ -153,38 +153,19 @@ function StepperPanel({
   )
 }
 
-function StepperPrevious({
-  className,
-  ...props
-}: React.ComponentProps<typeof StepperPreviousPrimitive>) {
+function StepperPrevious(
+  props: React.ComponentProps<typeof StepperPreviousPrimitive>
+) {
   return (
     <StepperPreviousPrimitive
-      data-slot='stepper-previous'
-      className={cn(
-        buttonVariants({ variant: 'outline' }),
-        'data-disabled:opacity-50',
-        className
-      )}
+      render={<Button variant='outline' />}
       {...props}
     />
   )
 }
 
-function StepperNext({
-  className,
-  ...props
-}: React.ComponentProps<typeof StepperNextPrimitive>) {
-  return (
-    <StepperNextPrimitive
-      data-slot='stepper-next'
-      className={cn(
-        buttonVariants({ variant: 'default' }),
-        'data-disabled:opacity-50',
-        className
-      )}
-      {...props}
-    />
-  )
+function StepperNext(props: React.ComponentProps<typeof StepperNextPrimitive>) {
+  return <StepperNextPrimitive render={<Button />} {...props} />
 }
 
 export {

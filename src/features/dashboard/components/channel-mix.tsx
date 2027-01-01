@@ -99,21 +99,17 @@ export function ChannelMix({
       <div className='space-y-3'>
         {channels.map((channel) => (
           <Progress key={channel.key} value={channel.share}>
-            <div className='flex items-center justify-between gap-2'>
-              <div className='flex items-center gap-2'>
-                <span
-                  aria-hidden='true'
-                  className='size-2 rounded-full'
-                  style={{ backgroundColor: channel.color }}
-                />
-                <ProgressLabel className='text-xs font-medium'>
-                  {channel.name}
-                </ProgressLabel>
-              </div>
-              <ProgressValue>
-                ${channel.revenue.toLocaleString()} ({channel.share}%)
-              </ProgressValue>
+            <div className='flex items-center gap-2'>
+              <span
+                aria-hidden='true'
+                className='size-2 rounded-full'
+                style={{ backgroundColor: channel.color }}
+              />
+              <ProgressLabel>{channel.name}</ProgressLabel>
             </div>
+            <ProgressValue>
+              ${channel.revenue.toLocaleString()} ({channel.share}%)
+            </ProgressValue>
             <ProgressTrack className='h-1.5'>
               <ProgressIndicator style={{ backgroundColor: channel.color }} />
             </ProgressTrack>

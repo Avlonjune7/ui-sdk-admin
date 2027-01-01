@@ -190,30 +190,24 @@ export function SettingsBilling() {
           </CardHeader>
           <CardContent className='space-y-5'>
             <Meter value={742000} max={1000000}>
-              <div className='flex items-center justify-between gap-2'>
-                <MeterLabel>Monthly API Requests</MeterLabel>
-                <MeterValue>742,000 / 1,000,000 (74.2%)</MeterValue>
-              </div>
+              <MeterLabel>Monthly API Requests</MeterLabel>
+              <MeterValue>742,000 / 1,000,000 (74.2%)</MeterValue>
               <MeterTrack>
-                <MeterIndicator tone='default' />
+                <MeterIndicator />
               </MeterTrack>
             </Meter>
 
             <Meter value={18} max={25}>
-              <div className='flex items-center justify-between gap-2'>
-                <MeterLabel>Active Team Seats</MeterLabel>
-                <MeterValue>18 of 25 seats</MeterValue>
-              </div>
+              <MeterLabel>Active Team Seats</MeterLabel>
+              <MeterValue>18 of 25 seats</MeterValue>
               <MeterTrack>
                 <MeterIndicator tone='success' />
               </MeterTrack>
             </Meter>
 
             <Meter value={46.2} max={50}>
-              <div className='flex items-center justify-between gap-2'>
-                <MeterLabel>Artifact Storage</MeterLabel>
-                <MeterValue>46.2 GB / 50 GB (92.4%)</MeterValue>
-              </div>
+              <MeterLabel>Artifact Storage</MeterLabel>
+              <MeterValue>46.2 GB / 50 GB (92.4%)</MeterValue>
               <MeterTrack>
                 <MeterIndicator tone='warning' />
               </MeterTrack>

@@ -80,17 +80,13 @@ const useFormField = () => {
   }
 }
 
-function FormItem({ className, ...props }: React.ComponentProps<'div'>) {
+function FormItem(props: React.ComponentProps<'div'>) {
   const id = React.useId()
   const [hasDescription, setHasDescription] = React.useState(false)
 
   return (
     <FormItemContext.Provider value={{ id, hasDescription, setHasDescription }}>
-      <div
-        data-slot='form-item'
-        className={cn('grid gap-2', className)}
-        {...props}
-      />
+      <div data-slot='field' {...props} />
     </FormItemContext.Provider>
   )
 }
@@ -103,9 +99,11 @@ function FormLabel({
 
   return (
     <Label
-      data-slot='form-label'
       data-error={!!error}
-      className={cn('data-[error=true]:text-destructive-strong', className)}
+      className={cn(
+        'block font-medium data-[error=true]:text-destructive-strong',
+        className
+      )}
       htmlFor={formItemId}
       {...props}
     />
@@ -135,7 +133,7 @@ function FormControl({
     'div',
     mergeProps(
       {
-        'data-slot': 'form-control',
+        'data-invalid': error ? '' : undefined,
         id: formItemId,
         'aria-describedby': describedBy,
         'aria-invalid': !!error,
@@ -146,7 +144,7 @@ function FormControl({
   )
 }
 
-function FormDescription({ className, ...props }: React.ComponentProps<'p'>) {
+function FormDescription(props: React.ComponentProps<'p'>) {
   const { formDescriptionId, setHasDescription } = useFormField()
 
   React.useLayoutEffect(() => {
@@ -154,17 +152,10 @@ function FormDescription({ className, ...props }: React.ComponentProps<'p'>) {
     return () => setHasDescription(false)
   }, [setHasDescription])
 
-  return (
-    <p
-      data-slot='form-description'
-      id={formDescriptionId}
-      className={cn('text-sm text-muted-foreground', className)}
-      {...props}
-    />
-  )
+  return <p data-slot='field-description' id={formDescriptionId} {...props} />
 }
 
-function FormMessage({ className, ...props }: React.ComponentProps<'p'>) {
+function FormMessage(props: React.ComponentProps<'p'>) {
   const { error, formMessageId } = useFormField()
   const body = error ? String(error?.message ?? '') : props.children
 
@@ -173,12 +164,7 @@ function FormMessage({ className, ...props }: React.ComponentProps<'p'>) {
   }
 
   return (
-    <p
-      data-slot='form-message'
-      id={formMessageId}
-      className={cn('text-sm text-destructive-strong', className)}
-      {...props}
-    >
+    <p data-slot='field-error' id={formMessageId} {...props}>
       {body}
     </p>
   )

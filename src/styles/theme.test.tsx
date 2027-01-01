@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { page } from 'vitest/browser'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
 import { Checkbox } from '@/components/ui/checkbox'
+import { Input } from '@/components/ui/input'
 import {
   Table,
   TableBody,
@@ -15,7 +17,6 @@ import {
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Toaster, toast } from '@/components/ui/toast'
 import { callTypes } from '@/features/users/data/data'
-import './index.css'
 
 function luminance(color: string) {
   expect(color).toMatch(/^rgb\(\d+, \d+, \d+\)$/)
@@ -27,6 +28,41 @@ function luminance(color: string) {
 }
 
 describe('Rendered theme', () => {
+  it.each(['light', 'dark'])(
+    'uses the project palette for SDK buttons, inputs and keyboard focus in %s',
+    async (theme) => {
+      const screen = await render(
+        <div className={theme}>
+          <Button>Save</Button>
+          <Input aria-label='Name' />
+          <span data-testid='surface' className='bg-card text-foreground' />
+          <span
+            data-testid='action'
+            className='bg-primary text-primary-foreground'
+          />
+        </div>
+      )
+      const surface = getComputedStyle(screen.getByTestId('surface').element())
+      const action = getComputedStyle(screen.getByTestId('action').element())
+      const button = getComputedStyle(screen.getByRole('button').element())
+      const input = screen.getByRole('textbox').element()
+      const field = getComputedStyle(input)
+      expect(button.backgroundColor).toBe(action.backgroundColor)
+      expect(button.color).toBe(action.color)
+      expect(field.backgroundColor).toBe(surface.backgroundColor)
+      expect(field.color).toBe(surface.color)
+      const contrast = (color: string) => {
+        const a = luminance(color)
+        const b = luminance(surface.backgroundColor)
+        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+      }
+      expect(contrast(field.borderColor)).toBeGreaterThanOrEqual(3)
+      input.focus()
+      expect(field.outlineStyle).not.toBe('none')
+      expect(contrast(field.outlineColor)).toBeGreaterThanOrEqual(3)
+    }
+  )
+
   it('uses Geist for the interface and Geist Mono for code', async () => {
     const screen = await render(<code>token</code>)
     expect(getComputedStyle(document.body).fontFamily).toContain(
@@ -108,12 +144,16 @@ describe('Rendered theme', () => {
       )
       const grid = screen.getByRole('grid').element()
       const day = (part: string) =>
-        getComputedStyle(grid.querySelector(`span[data-range-${part}="true"]`)!)
+        getComputedStyle(
+          grid.querySelector(`[data-slot="calendar-day"][data-range-${part}]`)!
+        )
       const start = day('start')
       const middle = day('middle')
       const end = day('end')
-      expect(start.borderRadius).toBe('6px')
-      expect(end.borderRadius).toBe('6px')
+      expect(start.borderStartStartRadius).toBe('8px')
+      expect(start.borderStartEndRadius).toBe('0px')
+      expect(end.borderStartStartRadius).toBe('0px')
+      expect(end.borderStartEndRadius).toBe('8px')
       expect(middle.borderRadius).toBe('0px')
       expect(middle.backgroundColor).not.toBe('rgba(0, 0, 0, 0)')
       expect(start.backgroundColor).toBe(end.backgroundColor)
@@ -121,7 +161,7 @@ describe('Rendered theme', () => {
     }
   )
 
-  it('renders disabled tabs at 50% opacity with non-pointer cursor', async () => {
+  it('renders disabled tabs at 50% opacity with the default cursor', async () => {
     const screen = await render(
       <Tabs defaultValue='overview'>
         <TabsList aria-label='Dashboard sections'>
@@ -136,7 +176,7 @@ describe('Rendered theme', () => {
     const disabledTab = screen.getByRole('tab', { name: 'Reports' }).element()
     const styles = getComputedStyle(disabledTab)
     expect(styles.opacity).toBe('0.5')
-    expect(styles.cursor).not.toBe('pointer')
+    expect(styles.cursor).toBe('default')
   })
 
   it('places mobile toasts at bottom-end by default while honoring explicit overrides', async () => {

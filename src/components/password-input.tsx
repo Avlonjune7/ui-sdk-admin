@@ -5,8 +5,6 @@ import {
   PasswordInputToggle,
   type PasswordInputOptions,
 } from '@ui-sdk/react/password-input'
-import { Eye, EyeOff } from 'lucide-react'
-import { cn } from '@/lib/utils'
 
 type PasswordInputProps = Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
@@ -58,25 +56,10 @@ export function PasswordInput({
       disabled={disabled}
       readOnly={readOnly}
       controller={controller}
-      className={cn('relative rounded-md', className)}
+      className={className}
     >
-      <PasswordInputControl
-        ref={ref}
-        className='flex h-9 w-full min-w-0 rounded-md border border-input bg-card px-3 py-1 pe-8 text-base transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive md:text-sm data-disabled:cursor-not-allowed data-disabled:opacity-50'
-        {...controlProps}
-      />
-      <PasswordInputToggle
-        aria-label='Show password'
-        className='absolute inset-e-1 top-1/2 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50'
-      >
-        {(state) =>
-          state.visible ? (
-            <EyeOff size={18} aria-hidden='true' />
-          ) : (
-            <Eye size={18} aria-hidden='true' />
-          )
-        }
-      </PasswordInputToggle>
+      <PasswordInputControl ref={ref} {...controlProps} />
+      <PasswordInputToggle aria-label='Show password' />
     </PasswordInputPrimitive>
   )
 }

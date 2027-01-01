@@ -6,7 +6,7 @@
 
 - [README](./README.md): Quick start, runtime prerequisites, verification commands, and simulated auth overview.
 - [AGENTS](./AGENTS.md): Source entrypoints, UI SDK non-negotiable invariants, RBAC/API client wiring, and single-command check pipeline.
-- [DESIGN](./DESIGN.md): Theme SSOT (`src/styles/theme.css`), Geist typography, `--radius` linear scale, status contrast rules, and RTL conventions.
+- [DESIGN](./DESIGN.md): Theme SSOT (`src/styles/theme.css`), Geist typography, SDK token mapping, status contrast rules, and RTL conventions.
 
 ## Core Modules
 
@@ -15,4 +15,4 @@
 - [Auth & RBAC](./src/stores/auth-store.ts): Persisted auth session store, safe internal redirect parser (`src/lib/redirect.ts`), `hasRole` / `useHasRole` helpers, route guard (`src/routes/_authenticated/route.tsx`), and `<Can>` boundary (`src/components/can.tsx`).
 - [Table & View URL Sync](./src/hooks/use-table-url-state.ts): Two-way URL synchronization for pagination, global/column filters, sorting, and `Tasks` Table/Kanban dual views (`src/features/tasks/index.tsx`) plus master-detail inspector (`src/features/tasks/detail/task-detail.tsx`).
 - [Dashboard & SaaS Settings](./src/features/dashboard/index.tsx): Deterministic multi-period KPIs, theme-aware Recharts wrappers (`src/components/ui/chart.tsx`), `DateRangePicker` (`src/components/date-range-picker.tsx`), `NotificationBell` (`src/components/notification-bell.tsx`), `Billing & Usage` (`src/features/settings/billing/index.tsx`), and `API Keys` (`src/features/settings/api-keys/index.tsx`).
-- [UI SDK Primitives](./src/components/ui/button.tsx): Headless `@ui-sdk/react/*` subpath wrappers (`Dialog`, `Sheet`, `AlertDialog`, `Select`, `Combobox`, `PasswordInput`, `SegmentedControl`, `Progress`, `Meter`, `Timeline`, `Stepper`, `HoverCard`, `Toolbar`, `Label`, `NumberInput`, `FileInput`, `Tree`, `Breadcrumb`, `Tabs`, `Calendar`, `Toast`, `Sidebar`, `useShortcut`).
+- [UI SDK Primitives](./src/components/ui/button.tsx): `@ui-sdk/react/*` subpath components with [official web.css styles](./src/styles/index.css) (`Dialog`, `Sheet`, `AlertDialog`, `Select`, `Combobox`, `PasswordInput`, `SegmentedControl`, `Progress`, `Meter`, `Timeline`, `Stepper`, `HoverCard`, `Toolbar`, `Label`, `NumberInput`, `FileInput`, `Tree`, `Breadcrumb`, `Tabs`, `Calendar`, `Toast`, `Sidebar`, `useShortcut`).

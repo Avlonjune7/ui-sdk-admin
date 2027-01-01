@@ -275,12 +275,10 @@ function TaskDetailContent({ taskId }: { taskId: string }) {
               </CardHeader>
               <CardContent className='space-y-5'>
                 <Progress value={completionPct}>
-                  <div className='flex items-center justify-between gap-2'>
-                    <ProgressLabel>Acceptance checklist</ProgressLabel>
-                    <ProgressValue>
-                      {completedCount} of {subtasks.length} ({completionPct}%)
-                    </ProgressValue>
-                  </div>
+                  <ProgressLabel>Acceptance checklist</ProgressLabel>
+                  <ProgressValue>
+                    {completedCount} of {subtasks.length} ({completionPct}%)
+                  </ProgressValue>
                   <ProgressTrack>
                     <ProgressIndicator />
                   </ProgressTrack>

@@ -72,10 +72,8 @@ export function Reports() {
           <Card key={item.label}>
             <CardContent className='pt-6'>
               <Meter value={item.value} max={item.max}>
-                <div className='flex items-center justify-between gap-2'>
-                  <MeterLabel>{item.label}</MeterLabel>
-                  <MeterValue>{item.display}</MeterValue>
-                </div>
+                <MeterLabel>{item.label}</MeterLabel>
+                <MeterValue>{item.display}</MeterValue>
                 <MeterTrack className='my-1'>
                   <MeterIndicator tone={item.tone} />
                 </MeterTrack>

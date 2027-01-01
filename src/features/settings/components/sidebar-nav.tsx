@@ -1,7 +1,6 @@
 import { useNavigate, Link } from '@tanstack/react-router'
 import { useSessionUser } from '@/stores/auth-store'
 import { cn } from '@/lib/utils'
-import { buttonVariants } from '@/components/ui/button'
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area'
 import {
   Select,
@@ -80,8 +79,9 @@ export function SidebarNav() {
               key={item.link.to}
               {...item.link}
               activeOptions={activeOptions}
+              data-slot='button'
               className={cn(
-                buttonVariants({ variant: 'ghost' }),
+                'border-transparent bg-transparent',
                 selectedItem === item
                   ? 'bg-muted hover:bg-accent'
                   : 'hover:bg-accent hover:underline',

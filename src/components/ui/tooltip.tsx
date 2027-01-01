@@ -1,48 +1,31 @@
 'use client'
 
-import * as React from 'react'
-import * as TooltipPrimitive from '@ui-sdk/react/tooltip'
+import type { ComponentProps } from 'react'
+import {
+  Tooltip as PrimitiveTooltip,
+  TooltipContent as PrimitiveContent,
+} from '@ui-sdk/react/tooltip'
 import { cn } from '@/lib/utils'
 
-function Tooltip({
-  delay = 0,
-  ...props
-}: React.ComponentProps<typeof TooltipPrimitive.Tooltip>) {
-  return <TooltipPrimitive.Tooltip delay={delay} {...props} />
+export { TooltipTrigger } from '@ui-sdk/react/tooltip'
+
+export function Tooltip(props: ComponentProps<typeof PrimitiveTooltip>) {
+  return <PrimitiveTooltip delay={0} {...props} />
 }
 
-const TooltipTrigger = TooltipPrimitive.TooltipTrigger
-
-function TooltipContent({
+export function TooltipContent({
   className,
-  side = 'top',
-  sideOffset = 6,
-  align = 'center',
-  alignOffset = 0,
-  children,
   ...props
-}: Omit<
-  React.ComponentProps<typeof TooltipPrimitive.TooltipContent>,
-  'children'
-> & {
-  children?: React.ReactNode
-}) {
+}: ComponentProps<typeof PrimitiveContent>) {
   return (
-    <TooltipPrimitive.TooltipContent
-      side={side}
-      sideOffset={sideOffset}
-      align={align}
-      alignOffset={alignOffset}
+    <PrimitiveContent
+      side='top'
+      sideOffset={6}
       className={cn(
-        'z-50 inline-flex w-fit max-w-xs origin-(--transform-origin) items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs text-balance text-primary-foreground shadow-floating data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:fill-mode-forwards data-closed:zoom-out-95',
+        'max-w-[min(20rem,var(--available-width))] wrap-anywhere',
         className
       )}
       {...props}
-    >
-      {children}
-      <TooltipPrimitive.TooltipArrow className='z-50 size-2.5 translate-y-[calc(-50%-2px)] rotate-45 rounded-[2px] bg-primary fill-primary data-[side=bottom]:top-1 data-[side=left]:top-1/2! data-[side=left]:-right-[3px] data-[side=left]:-translate-y-1/2 data-[side=right]:top-1/2! data-[side=right]:-left-[3px] data-[side=right]:-translate-y-1/2 data-[side=top]:-bottom-2.5' />
-    </TooltipPrimitive.TooltipContent>
+    />
   )
 }
-
-export { Tooltip, TooltipTrigger, TooltipContent }

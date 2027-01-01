@@ -52,14 +52,10 @@ export function Analytics({
           <CardContent className='space-y-4'>
             {CONVERSION_FUNNEL.map((stage) => (
               <Progress key={stage.label} value={stage.rate}>
-                <div className='flex items-center justify-between gap-2'>
-                  <ProgressLabel className='text-xs font-medium'>
-                    {stage.label}
-                  </ProgressLabel>
-                  <ProgressValue>
-                    {stage.count} ({stage.rate}%)
-                  </ProgressValue>
-                </div>
+                <ProgressLabel>{stage.label}</ProgressLabel>
+                <ProgressValue>
+                  {stage.count} ({stage.rate}%)
+                </ProgressValue>
                 <ProgressTrack>
                   <ProgressIndicator />
                 </ProgressTrack>

@@ -7,12 +7,11 @@ import {
   Outlet,
   RouterProvider,
 } from '@tanstack/react-router'
-import '@/styles/index.css'
 import { clearCookies } from '@/test-utils/cookies'
 import { afterEach, expect, it } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { page, userEvent } from 'vitest/browser'
-import { getCookie, setCookie } from '@/lib/cookies'
+import { getCookie, removeCookie, setCookie } from '@/lib/cookies'
 import { ThemeProvider } from '@/context/theme-provider'
 import { AuthenticatedLayout } from './authenticated-layout'
 import { Header } from './header'
@@ -54,7 +53,7 @@ async function renderLayout() {
 }
 
 afterEach(async () => {
-  clearCookies()
+  clearCookies(/^(sidebar_state|layout_collapsible|layout_variant)$/)
   document.documentElement.dir = 'ltr'
   await page.viewport(1280, 900)
 })
@@ -64,6 +63,7 @@ it.each(['ltr', 'rtl'])(
   async (direction) => {
     await page.viewport(1280, 900)
     document.documentElement.dir = direction
+    removeCookie('sidebar_state')
     setCookie('layout_collapsible', 'offcanvas')
     setCookie('layout_variant', 'floating')
     const screen = await renderLayout()
@@ -71,6 +71,15 @@ it.each(['ltr', 'rtl'])(
     expect(sidebar.getAttribute('data-variant')).toBe('sidebar')
     expect(sidebar.getAttribute('data-collapsible')).toBe('icon')
     expect(sidebar.querySelector('[data-sidebar="footer"]')).toBeNull()
+    const tasks = screen.getByRole('link', { name: 'Tasks' }).element()
+    const button = tasks.getBoundingClientRect()
+    const icon = tasks.querySelector('svg')!.getBoundingClientRect()
+    expect(icon.left + icon.width / 2).toBeCloseTo(
+      button.left + button.width / 2
+    )
+    expect(icon.top + icon.height / 2).toBeCloseTo(
+      button.top + button.height / 2
+    )
     const triggers = agent
       .snapshot()
       .filter((entry) => !entry.offPage && entry.label === 'Toggle Sidebar')

@@ -1,78 +1,17 @@
-'use client'
-
-import * as React from 'react'
-import * as OTPInputPrimitive from '@ui-sdk/react/otp-input'
-import { MinusIcon } from 'lucide-react'
+import type { ComponentProps } from 'react'
+import { OTPInput } from '@ui-sdk/react/otp-input'
 import { cn } from '@/lib/utils'
 
-function InputOTP({
+export {
+  OTPInputGroup as InputOTPGroup,
+  OTPInputSlot as InputOTPSlot,
+  OTPInputSeparator as InputOTPSeparator,
+} from '@ui-sdk/react/otp-input'
+
+export function InputOTP({
   className,
   containerClassName,
   ...props
-}: React.ComponentProps<typeof OTPInputPrimitive.OTPInput> & {
-  containerClassName?: string
-}) {
-  return (
-    <OTPInputPrimitive.OTPInput
-      className={cn(
-        'flex items-center gap-2 has-disabled:opacity-50 data-disabled:cursor-not-allowed data-disabled:opacity-50',
-        containerClassName,
-        className
-      )}
-      {...props}
-    />
-  )
+}: ComponentProps<typeof OTPInput> & { containerClassName?: string }) {
+  return <OTPInput className={cn(containerClassName, className)} {...props} />
 }
-
-function InputOTPGroup({
-  className,
-  ...props
-}: React.ComponentProps<typeof OTPInputPrimitive.OTPInputGroup>) {
-  return (
-    <OTPInputPrimitive.OTPInputGroup
-      className={cn('flex items-center', className)}
-      {...props}
-    />
-  )
-}
-
-function InputOTPSlot({
-  className,
-  ...props
-}: React.ComponentProps<typeof OTPInputPrimitive.OTPInputSlot>) {
-  return (
-    <OTPInputPrimitive.OTPInputSlot
-      className={cn(
-        'relative flex h-9 w-9 items-center justify-center border-y border-e border-input bg-card text-sm transition-all outline-none first:rounded-s-md first:border-s last:rounded-e-md aria-invalid:border-destructive data-active:z-10 data-active:border-ring data-active:ring-2 data-active:ring-ring data-active:aria-invalid:border-destructive',
-        className
-      )}
-      {...props}
-    >
-      {(state) => (
-        <>
-          {state.char}
-          {state.hasFakeCaret && (
-            <div className='pointer-events-none absolute inset-0 flex items-center justify-center'>
-              <div className='h-4 w-px animate-caret-blink bg-foreground duration-1000' />
-            </div>
-          )}
-        </>
-      )}
-    </OTPInputPrimitive.OTPInputSlot>
-  )
-}
-
-function InputOTPSeparator({
-  ...props
-}: React.ComponentProps<typeof OTPInputPrimitive.OTPInputSeparator>) {
-  return (
-    <OTPInputPrimitive.OTPInputSeparator
-      className="flex items-center [&_svg:not([class*='size-'])]:size-4"
-      {...props}
-    >
-      <MinusIcon />
-    </OTPInputPrimitive.OTPInputSeparator>
-  )
-}
-
-export { InputOTP, InputOTPGroup, InputOTPSlot, InputOTPSeparator }

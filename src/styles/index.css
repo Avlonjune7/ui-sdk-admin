@@ -1,5 +1,6 @@
 @import '@ui-sdk/core/layer.css';
 @import 'tailwindcss';
+@import '@ui-sdk/core/web.css' layer(components);
 @import 'tw-animate-css';
 @import '@fontsource-variable/geist';
 @import '@fontsource-variable/geist-mono';
@@ -13,32 +14,14 @@
   }
 }
 
-@custom-variant data-closed {
-  &:where([data-closed]:not([data-closed='false'])) {
-    @slot;
-  }
-}
-
 @custom-variant data-checked {
   &:where([data-checked]:not([data-checked='false'])) {
     @slot;
   }
 }
 
-@custom-variant data-unchecked {
-  &:where([data-unchecked]:not([data-unchecked='false'])) {
-    @slot;
-  }
-}
-
 @custom-variant data-disabled {
   &:where([data-disabled]:not([data-disabled='false'])) {
-    @slot;
-  }
-}
-
-@custom-variant data-pending {
-  &:where([data-pending]:not([data-pending='false'])) {
     @slot;
   }
 }
@@ -78,27 +61,29 @@
     color: var(--selection-foreground);
     background-color: var(--selection);
   }
-  kbd {
-    font-family: inherit;
-  }
 
-  /* Cursor pointer for enabled buttons */
-  button:not(:disabled):not([aria-disabled='true']):not(
-      [data-disabled]:not([data-disabled='false'])
-    ),
-  [role='button']:not(:disabled):not([aria-disabled='true']):not(
-      [data-disabled]:not([data-disabled='false'])
-    ) {
+  :is(button, [role='button']):not(
+    :disabled,
+    [aria-disabled='true'],
+    [data-disabled]:not([data-disabled='false'])
+  ) {
     cursor: pointer;
   }
+}
 
-  /* Prevent focus zoom on mobile devices */
-  @media screen and (max-width: 767px) {
-    input,
-    select,
-    textarea {
-      font-size: 16px !important;
-    }
+@layer components {
+  :is(button, [role='button']):is(
+    :disabled,
+    [aria-disabled='true'],
+    [data-disabled]:not([data-disabled='false'])
+  ) {
+    cursor: default;
+  }
+
+  /* Navigation links and menu items already have hover and active states. */
+  :is(nav, [data-sidebar]) a,
+  a[data-slot] {
+    text-decoration: none;
   }
 }
 

@@ -1,54 +1,43 @@
-import * as React from 'react'
+import { type ComponentProps } from 'react'
 import { Button as ButtonPrimitive } from '@ui-sdk/react/button'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
-const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive data-disabled:pointer-events-none data-disabled:opacity-50 data-pending:pointer-events-none data-pending:opacity-70 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-  {
-    variants: {
-      variant: {
-        default: 'bg-primary text-primary-foreground hover:bg-primary/90',
-        destructive:
-          'bg-destructive text-destructive-foreground hover:bg-destructive-strong focus-visible:ring-offset-2',
-        outline: 'border bg-card hover:bg-accent hover:text-accent-foreground',
-        secondary:
-          'bg-secondary text-secondary-foreground hover:bg-secondary/80',
-        ghost: 'hover:bg-accent hover:text-accent-foreground',
-        link: 'text-link-strong underline-offset-4 hover:underline',
-      },
-      size: {
-        default: 'h-9 px-4 py-2 has-[>svg]:px-3',
-        xs: "h-6 gap-1 rounded-md px-2 text-xs [&_svg:not([class*='size-'])]:size-3",
-        sm: 'h-8 gap-1.5 rounded-md px-3 has-[>svg]:px-2.5',
-        lg: 'h-10 rounded-md px-6 has-[>svg]:px-4',
-        icon: 'size-9',
-        'icon-xs': "size-6 rounded-md [&_svg:not([class*='size-'])]:size-3",
-        'icon-sm': 'size-8 rounded-md',
-        'icon-lg': 'size-10 rounded-md',
-      },
+const buttonVariants = cva('shrink-0', {
+  variants: {
+    variant: {
+      default: '',
+      destructive: '',
+      outline: '',
+      secondary: 'border-transparent bg-secondary hover:bg-secondary/80',
+      ghost: 'border-transparent bg-transparent',
+      link: 'border-transparent bg-transparent text-link-strong underline-offset-4 hover:bg-transparent hover:underline',
     },
-    defaultVariants: {
-      variant: 'default',
-      size: 'default',
+    size: {
+      default: '',
+      xs: 'h-6 gap-1 px-2 text-xs [&>svg]:size-3',
+      sm: 'px-2.5',
+      lg: 'h-10 px-6',
+      icon: 'size-8 p-0',
+      'icon-xs': 'size-6 p-0 [&>svg]:size-3',
+      'icon-sm': 'size-8 p-0',
+      'icon-lg': 'size-10 p-0',
     },
-  }
-)
+  },
+})
 
-function Button({
+export function Button({
   className,
   variant = 'default',
-  size = 'default',
+  size,
   ...props
-}: React.ComponentProps<typeof ButtonPrimitive> &
+}: ComponentProps<typeof ButtonPrimitive> &
   VariantProps<typeof buttonVariants>) {
   return (
     <ButtonPrimitive
-      data-slot='button'
-      className={cn(buttonVariants({ variant, size, className }))}
+      data-variant={variant === 'default' ? 'solid' : variant}
+      className={cn(buttonVariants({ variant, size }), className)}
       {...props}
     />
   )
 }
-
-export { Button, buttonVariants }

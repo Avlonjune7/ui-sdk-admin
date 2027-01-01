@@ -13,7 +13,7 @@ import {
 import { cn, getDisplayNameInitials } from '@/lib/utils'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { Input, InputGroup } from '@/components/ui/input'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Separator } from '@/components/ui/separator'
 import { EmptyState } from '@/components/empty-state'
@@ -127,27 +127,16 @@ export function Chats() {
                 </Button>
               </div>
 
-              <label
-                className={cn(
-                  'focus-within:ring-2 focus-within:ring-ring focus-within:outline-hidden',
-                  'flex h-10 w-full items-center rounded-md border border-input bg-card ps-2'
-                )}
-              >
-                <SearchIcon
-                  size={15}
-                  aria-hidden='true'
-                  className='me-2 shrink-0 stroke-muted-foreground'
-                />
-                <span className='sr-only'>Search</span>
+              <InputGroup className='w-full'>
+                <SearchIcon aria-hidden='true' />
                 <Input
                   ref={searchRef}
-                  type='text'
-                  className='h-full w-full flex-1 border-0 bg-transparent px-0 text-sm shadow-none focus-visible:ring-0'
+                  aria-label='Search'
                   placeholder='Search chat...'
                   value={search}
-                  onChange={(e) => setSearch(e.target.value)}
+                  onValueChange={setSearch}
                 />
-              </label>
+              </InputGroup>
             </div>
 
             <ScrollArea className='-mx-3 h-full overflow-scroll p-3'>

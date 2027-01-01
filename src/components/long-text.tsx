@@ -49,20 +49,17 @@ export function LongText({
       </div>
     )
 
+  const triggerClassName = cn(
+    'block h-auto truncate rounded-xs border-0 bg-transparent p-0 text-start font-normal hover:bg-transparent',
+    className
+  )
   return (
     <>
       <div className='hidden sm:block'>
         <Tooltip>
           <TooltipTrigger
             render={
-              <div
-                ref={setNode}
-                tabIndex={0}
-                className={cn(
-                  'truncate rounded-xs outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                  className
-                )}
-              />
+              <div ref={setNode} tabIndex={0} className={triggerClassName} />
             }
           >
             {children}
@@ -75,15 +72,7 @@ export function LongText({
       <div className='sm:hidden'>
         <Popover>
           <PopoverTrigger
-            render={
-              <div
-                tabIndex={0}
-                className={cn(
-                  'truncate rounded-xs outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                  className
-                )}
-              />
-            }
+            render={<div tabIndex={0} className={triggerClassName} />}
           >
             {children}
           </PopoverTrigger>

@@ -1,6 +1,6 @@
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
-import { userEvent } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 import { Chats } from './index'
 
 vi.mock('@/components/layout/header', () => ({
@@ -8,11 +8,13 @@ vi.mock('@/components/layout/header', () => ({
     <header>{children}</header>
   ),
 }))
-vi.mock('@/components/search', () => ({ Search: () => null }))
-vi.mock('@/components/theme-switch', () => ({ ThemeSwitch: () => null }))
-vi.mock('@/components/profile-dropdown', () => ({
-  ProfileDropdown: () => null,
+vi.mock('@/components/layout/header-actions', () => ({
+  HeaderActions: () => null,
 }))
+
+beforeEach(async () => {
+  await page.viewport(1280, 900)
+})
 
 describe('Chats icon buttons', () => {
   it('names the new message button', async () => {
@@ -29,7 +31,6 @@ describe('Chats icon buttons', () => {
     await userEvent.click(screen.getByRole('button', { name: /Alex John/ }))
 
     for (const name of [
-      'Back to conversations',
       'Start video call',
       'Start voice call',
       'More options',
@@ -40,11 +41,8 @@ describe('Chats icon buttons', () => {
     ]) {
       await expect
         .element(screen.getByRole('button', { name, exact: true }))
-        .toBeInTheDocument()
+        .toBeVisible()
     }
-    await expect
-      .element(screen.getByRole('button', { name: 'Send', exact: true }))
-      .toBeInTheDocument()
   })
 
   it('names the remove button on a picked person in New message', async () => {
@@ -105,28 +103,38 @@ describe('Chats page semantics', () => {
     expect(history.element().textContent).not.toContain('hello Taylor')
   })
 
-  it('does not submit the composer form on Enter or Send', async () => {
-    const screen = await render(<Chats />)
-    await userEvent.click(screen.getByRole('button', { name: /Alex John/ }))
-    const submits = trackSubmits()
+  it.each([
+    { width: 1280, name: 'Send message' },
+    { width: 375, name: 'Send' },
+  ])(
+    'prevents navigation on Enter and $name at $width px',
+    async ({ width, name }) => {
+      await page.viewport(width, 900)
+      const screen = await render(<Chats />)
+      await userEvent.click(screen.getByRole('button', { name: /Alex John/ }))
+      const submits = trackSubmits()
 
-    try {
-      await userEvent.type(
-        screen.getByRole('textbox', { name: 'Chat Text Box' }),
-        'hi{Enter}'
-      )
-      await userEvent.click(
-        screen.getByRole('button', { name: 'Send message', exact: true })
-      )
-      await userEvent.click(
-        screen.getByRole('button', { name: 'Send', exact: true })
-      )
-    } finally {
-      submits.stop()
+      try {
+        await userEvent.type(
+          screen.getByRole('textbox', { name: 'Chat Text Box' }),
+          'hi{Enter}'
+        )
+        const input = screen.getByRole('textbox', { name: 'Chat Text Box' })
+        await expect.element(input).toHaveValue('')
+        await userEvent.fill(input, 'second message')
+        await userEvent.click(screen.getByRole('button', { name, exact: true }))
+        await expect.element(input).toHaveValue('')
+        const history = screen.getByRole('region', {
+          name: 'Conversation history',
+        })
+        expect(history.element().textContent).toContain('second message')
+      } finally {
+        submits.stop()
+      }
+
+      expect(submits.prevented).toEqual([true, true])
     }
-
-    expect(submits.prevented).toEqual([true, true, true])
-  })
+  )
 
   it('makes the remove button on a picked person a plain button', async () => {
     const screen = await render(<Chats />)

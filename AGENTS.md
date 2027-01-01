@@ -36,7 +36,7 @@
 
 1. **禁止回退旧原语包**：严禁引入 `radix-ui`、`@radix-ui/*`、`cmdk`、`input-otp`、`react-day-picker`、`sonner`。新增或查阅组件 API 时，**必须先读** `node_modules/@ui-sdk/react/docs/llms.txt` 与对应的 `node_modules/@ui-sdk/react/docs/components/<name>.md`。
 2. **子路径导入**：所有 UI SDK 组件必须从独立子路径导入（如 `@ui-sdk/react/dialog`、`@ui-sdk/react/select`），严禁从包根或 `@ui-sdk/core/internal/*` 导入。
-3. **样式层置顶**：[src/styles/index.css](./src/styles/index.css) 第一行必须保持 `@import '@ui-sdk/core/layer.css';`（位于 `@import 'tailwindcss';` 之前），确保 Tailwind 工具类优先级始终高于 `ui-sdk` 运行时层。
+3. **样式层序** 保持 [src/styles/index.css](./src/styles/index.css) 前三行依次为 `@import '@ui-sdk/core/layer.css';`、`@import 'tailwindcss';`、`@import '@ui-sdk/core/web.css' layer(components);`，让工具类可以覆盖 SDK 默认样式。保留原语的 `data-slot`，主题统一在 [theme.css](./src/styles/theme.css) 映射 `--ui-*`。浏览器测试通过 [setup.ts](./src/test-utils/setup.ts) 加载同一份样式。
 4. **`render` 替代 `asChild`**：自定义触发器或元素替换统一使用 `render={<Button />}`（无 `asChild`、无 `nativeButton` prop）；非原语封装组件使用 `@ui-sdk/react/primitive` 的 `renderElement` 与 `mergeProps`（参见 [src/components/ui/form.tsx](./src/components/ui/form.tsx) 与 [src/components/ui/sidebar.tsx](./src/components/ui/sidebar.tsx)）。
 5. **无 Provider 与原地 Top Layer 渲染**：
    - 不使用 `TooltipProvider` 或 `DirectionProvider` 原语包裹（方向直接同步于 `<html dir="ltr|rtl">`）。

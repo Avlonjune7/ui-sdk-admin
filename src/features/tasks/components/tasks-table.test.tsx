@@ -545,6 +545,25 @@ describe('TasksTable', () => {
         .not.toBeChecked()
     })
 
+    it('keeps the bulk actions on one row at 320px', async () => {
+      await page.viewport(320, 568)
+      await renderTable()
+      await page.getByRole('checkbox', { name: 'Select all' }).click()
+      const toolbar = page.getByRole('toolbar')
+      const bounds = toolbar.element().getBoundingClientRect()
+      expect(bounds.left).toBeGreaterThanOrEqual(0)
+      expect(bounds.right).toBeLessThanOrEqual(window.innerWidth)
+      const centers = toolbar
+        .getByRole('button')
+        .elements()
+        .map((button) => {
+          const rect = button.getBoundingClientRect()
+          return rect.top + rect.height / 2
+        })
+      expect(centers.length).toBeGreaterThan(1)
+      expect(Math.max(...centers) - Math.min(...centers)).toBeLessThan(1)
+    })
+
     it('shows the bulk actions for the selected rows', async () => {
       await renderTable()
       const rowCheckboxes = page.getByRole('checkbox', { name: /^Select row / })

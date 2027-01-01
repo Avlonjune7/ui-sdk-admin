@@ -7,7 +7,6 @@ import {
   Outlet,
   RouterProvider,
 } from '@tanstack/react-router'
-import '@/styles/index.css'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { userEvent } from 'vitest/browser'

@@ -51,11 +51,11 @@ export function Tasks() {
                 })
               }}
             >
-              <SegmentedControlItem value='table'>
+              <SegmentedControlItem className='gap-1' value='table'>
                 <Table2 aria-hidden='true' />
                 Table
               </SegmentedControlItem>
-              <SegmentedControlItem value='board'>
+              <SegmentedControlItem className='gap-1' value='board'>
                 <Kanban aria-hidden='true' />
                 Board
               </SegmentedControlItem>

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ImagePlus, Paperclip, Plus, Send } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { Input, InputGroup } from '@/components/ui/input'
 
 type ChatComposerProps = {
   onSend: (message: string) => void
@@ -20,14 +20,9 @@ export function ChatComposer({ onSend }: ChatComposerProps) {
 
   return (
     <form className='flex w-full flex-none gap-2' onSubmit={handleSubmit}>
-      <div className='flex flex-1 items-center gap-2 rounded-md border border-input bg-card px-2 py-1 focus-within:ring-2 focus-within:ring-ring focus-within:outline-hidden lg:gap-4'>
+      <InputGroup className='h-10 flex-1 px-1'>
         <div className='flex items-center gap-1'>
-          <Button
-            size='icon'
-            type='button'
-            variant='ghost'
-            className='h-8 rounded-md'
-          >
+          <Button size='icon' type='button' variant='ghost'>
             <Plus size={20} className='stroke-muted-foreground' />
             <span className='sr-only'>Add attachment</span>
           </Button>
@@ -35,7 +30,7 @@ export function ChatComposer({ onSend }: ChatComposerProps) {
             size='icon'
             type='button'
             variant='ghost'
-            className='hidden h-8 rounded-md lg:inline-flex'
+            className='hidden lg:inline-flex'
           >
             <ImagePlus size={20} className='stroke-muted-foreground' />
             <span className='sr-only'>Attach image</span>
@@ -44,22 +39,18 @@ export function ChatComposer({ onSend }: ChatComposerProps) {
             size='icon'
             type='button'
             variant='ghost'
-            className='hidden h-8 rounded-md lg:inline-flex'
+            className='hidden lg:inline-flex'
           >
             <Paperclip size={20} className='stroke-muted-foreground' />
             <span className='sr-only'>Attach file</span>
           </Button>
         </div>
-        <label className='flex-1'>
-          <span className='sr-only'>Chat Text Box</span>
-          <Input
-            type='text'
-            placeholder='Type your messages...'
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            className='h-8 w-full border-0 bg-transparent px-0 shadow-none focus-visible:ring-0'
-          />
-        </label>
+        <Input
+          aria-label='Chat Text Box'
+          placeholder='Type your messages...'
+          value={draft}
+          onValueChange={setDraft}
+        />
         <Button
           type='submit'
           variant='ghost'
@@ -69,8 +60,8 @@ export function ChatComposer({ onSend }: ChatComposerProps) {
           <Send size={20} className='rtl:-scale-x-100' />
           <span className='sr-only'>Send message</span>
         </Button>
-      </div>
-      <Button type='submit' className='h-full sm:hidden'>
+      </InputGroup>
+      <Button type='submit' className='h-10 sm:hidden'>
         <Send size={18} className='rtl:-scale-x-100' /> Send
       </Button>
     </form>

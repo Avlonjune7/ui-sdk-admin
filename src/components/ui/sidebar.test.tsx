@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { page, userEvent } from 'vitest/browser'
+import { removeCookie } from '@/lib/cookies'
 import {
   Sidebar,
   SidebarContent,
@@ -19,6 +20,7 @@ function OpenSidebarButton() {
 }
 
 afterEach(async () => {
+  removeCookie('sidebar_state')
   document.documentElement.dir = 'ltr'
   await page.viewport(1440, 900)
 })

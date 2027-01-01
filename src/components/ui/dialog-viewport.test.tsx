@@ -1,4 +1,3 @@
-import '@/styles/index.css'
 import { afterEach, expect, it } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { page, userEvent } from 'vitest/browser'

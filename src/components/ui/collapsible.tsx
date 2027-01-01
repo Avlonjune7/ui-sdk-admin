@@ -1,13 +1,5 @@
-import {
-  CollapsiblePanel as CollapsiblePanelPrimitive,
-  Collapsible as CollapsiblePrimitive,
-  CollapsibleTrigger as CollapsibleTriggerPrimitive,
+export {
+  Collapsible,
+  CollapsiblePanel as CollapsibleContent,
+  CollapsibleTrigger,
 } from '@ui-sdk/react/collapsible'
-
-const Collapsible = CollapsiblePrimitive
-
-const CollapsibleTrigger = CollapsibleTriggerPrimitive
-
-const CollapsibleContent = CollapsiblePanelPrimitive
-
-export { Collapsible, CollapsibleTrigger, CollapsibleContent }
