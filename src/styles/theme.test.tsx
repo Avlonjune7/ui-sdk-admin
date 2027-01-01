@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { render } from 'vitest-browser-react'
-import { page } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/table'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Toaster, toast } from '@/components/ui/toast'
+import { PasswordInput } from '@/components/password-input'
 import { callTypes } from '@/features/users/data/data'
 
 function luminance(color: string) {
@@ -69,8 +70,58 @@ describe('Rendered theme', () => {
       }
       expect(contrast(field.borderColor)).toBeGreaterThanOrEqual(3)
       input.focus()
-      expect(field.outlineStyle).not.toBe('none')
+      expect(field.outlineStyle).toBe('solid')
+      expect(field.outlineWidth).toBe('2px')
+      expect(field.outlineOffset).toBe('-1px')
       expect(contrast(field.outlineColor)).toBeGreaterThanOrEqual(3)
+    }
+  )
+
+  it('draws one thin outline around the password field and preserves errors', async () => {
+    const screen = await render(<PasswordInput aria-label='Password' />)
+    const input = screen.getByLabelText('Password')
+    const group = screen.container.querySelector(
+      '[data-slot="password-input"]'
+    )!
+    await input.click()
+    const frame = getComputedStyle(group)
+    expect(frame.outline).toBe(`2px solid ${frame.borderColor}`)
+    expect(frame.outlineOffset).toBe('-1px')
+    expect(getComputedStyle(input.element()).outlineStyle).toBe('none')
+    const focusColor = frame.outlineColor
+    await screen.rerender(<PasswordInput aria-label='Password' aria-invalid />)
+    expect(frame.outlineColor).not.toBe(focusColor)
+    expect(frame.outlineColor).toBe(frame.borderColor)
+  })
+
+  it.each(['light', 'dark'])(
+    'keeps destructive buttons red with legible white text in %s',
+    async (theme) => {
+      const screen = await render(
+        <div className={theme}>
+          <Button variant='outline'>Cancel</Button>
+          <Button variant='destructive'>Revoke key</Button>
+        </div>
+      )
+      const revoke = screen.getByRole('button', { name: 'Revoke key' })
+      const style = getComputedStyle(revoke.element())
+      await screen.getByRole('button', { name: 'Cancel' }).click()
+      await userEvent.keyboard('{Tab}')
+      await expect.element(revoke).toHaveFocus()
+      expect(style.outlineWidth).toBe('2px')
+      expect(style.outlineOffset).toBe('2px')
+      const normal = style.backgroundColor
+      const checkContrast = () => {
+        expect(luminance(style.color)).toBe(1)
+        expect(style.backgroundColor).toMatch(/^rgb\(\d+, 0, 0\)$/)
+        expect(
+          1.05 / (luminance(style.backgroundColor) + 0.05)
+        ).toBeGreaterThanOrEqual(4.5)
+      }
+      checkContrast()
+      await revoke.hover()
+      expect(style.backgroundColor).not.toBe(normal)
+      checkContrast()
     }
   )
 
