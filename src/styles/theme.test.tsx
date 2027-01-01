@@ -39,14 +39,20 @@ describe('Rendered theme', () => {
             Search <kbd>Ctrl+K</kbd>
           </Button>
           <Input aria-label='Name' />
-          <span data-testid='surface' className='bg-card text-foreground' />
+          <span
+            data-testid='surface'
+            className='block size-4 bg-card text-foreground'
+          />
           <span
             data-testid='action'
             className='bg-primary text-primary-foreground'
           />
         </div>
       )
-      const surface = getComputedStyle(screen.getByTestId('surface').element())
+      // A previous pointer position can activate the SDK's hover color.
+      const swatch = screen.getByTestId('surface')
+      await swatch.hover()
+      const surface = getComputedStyle(swatch.element())
       const action = getComputedStyle(screen.getByTestId('action').element())
       const button = getComputedStyle(
         screen.getByRole('button', { name: 'Save' }).element()
