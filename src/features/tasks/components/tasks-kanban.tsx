@@ -195,8 +195,9 @@ export function TasksKanban({ data }: { data: Task[] }) {
                                   type='button'
                                   variant='ghost'
                                   size='icon'
+                                  data-task-menu={task.id}
                                   aria-label={`Board actions for ${task.id}`}
-                                  className='size-7'
+                                  className='size-7 scroll-my-20'
                                 />
                               }
                             >

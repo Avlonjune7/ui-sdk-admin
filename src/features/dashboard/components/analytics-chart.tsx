@@ -24,7 +24,11 @@ const trafficConfig = {
 export function AnalyticsChart({ data }: { data: TrafficPoint[] }) {
   return (
     <ChartContainer config={trafficConfig} className='h-72 w-full'>
-      <AreaChart data={data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+      <AreaChart
+        title='Traffic Overview'
+        data={data}
+        margin={{ top: 8, right: 12, left: 0, bottom: 0 }}
+      >
         <CartesianGrid vertical={false} strokeDasharray='3 3' />
         <XAxis
           dataKey='name'

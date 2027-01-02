@@ -122,6 +122,7 @@ export function TasksMutateDialog({
                 <FormItem>
                   <FormLabel>Status</FormLabel>
                   <SelectDropdown
+                    ref={field.ref}
                     value={field.value}
                     onValueChange={field.onChange}
                     placeholder='Select dropdown'
@@ -143,9 +144,12 @@ export function TasksMutateDialog({
                       value={field.value || null}
                       className='flex flex-col gap-1.5'
                     >
-                      {labels.map((item) => (
+                      {labels.map((item, index) => (
                         <Label key={item.value} className='font-normal'>
-                          <RadioGroupItem value={item.value} />
+                          <RadioGroupItem
+                            ref={index === 0 ? field.ref : undefined}
+                            value={item.value}
+                          />
                           {item.label}
                         </Label>
                       ))}
@@ -167,9 +171,12 @@ export function TasksMutateDialog({
                       value={field.value || null}
                       className='flex flex-col gap-1.5'
                     >
-                      {priorities.map((item) => (
+                      {priorities.map((item, index) => (
                         <Label key={item.value} className='font-normal'>
-                          <RadioGroupItem value={item.value} />
+                          <RadioGroupItem
+                            ref={index === 0 ? field.ref : undefined}
+                            value={item.value}
+                          />
                           {item.label}
                         </Label>
                       ))}

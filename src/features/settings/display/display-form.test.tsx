@@ -54,10 +54,10 @@ describe('DisplayForm', () => {
     for (const checkbox of screen.getByRole('checkbox').elements()) {
       expect(checkbox).not.toHaveAttribute('aria-describedby')
     }
-    const home = screen.getByRole('checkbox', { name: 'Home' })
-    home.element().focus()
+    const recents = screen.getByRole('checkbox', { name: 'Recents' })
+    await expect.element(recents).toHaveFocus()
     await userEvent.keyboard(' ')
-    await expect.element(home).toBeChecked()
+    await expect.element(recents).toBeChecked()
     await expect.element(message).not.toBeInTheDocument()
     await expect
       .element(group)

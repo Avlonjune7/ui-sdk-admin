@@ -108,6 +108,7 @@ export function UsersInviteDialog({
                 <FormItem>
                   <FormLabel>Role</FormLabel>
                   <SelectDropdown
+                    ref={field.ref}
                     value={field.value}
                     onValueChange={field.onChange}
                     placeholder='Select a role'

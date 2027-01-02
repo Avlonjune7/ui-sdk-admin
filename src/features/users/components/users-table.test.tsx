@@ -112,9 +112,7 @@ async function sortBy(header: string, direction: 'Asc' | 'Desc') {
 }
 
 async function toggleFacet(filter: string, option: string) {
-  await userEvent.click(
-    page.getByRole('button', { name: filter, exact: false }).first()
-  )
+  await userEvent.click(page.getByRole('combobox', { name: filter }))
   await userEvent.click(
     page.getByRole('option', { name: new RegExp(`^${option}`) })
   )
@@ -380,7 +378,7 @@ describe('UsersTable', () => {
     it('shows how many rows each option has', async () => {
       await render(<Harness data={buildUsers(6)} />)
 
-      await userEvent.click(page.getByRole('button', { name: 'Status' }))
+      await userEvent.click(page.getByRole('combobox', { name: 'Status' }))
       await expect
         .element(page.getByRole('option', { name: /^Active/ }))
         .toHaveTextContent('Active2')
@@ -471,7 +469,9 @@ describe('UsersTable', () => {
     it('changes the page size', async () => {
       const { container } = await render(<Harness data={buildUsers(25)} />)
 
-      await userEvent.click(page.getByRole('combobox'))
+      await userEvent.click(
+        page.getByRole('combobox', { name: 'Rows per page' })
+      )
       await userEvent.click(page.getByRole('option', { name: '20' }))
 
       await expect.element(page.getByText('Page 1 of 2').first()).toBeVisible()
@@ -492,7 +492,9 @@ describe('UsersTable', () => {
       )
 
       await expect.element(page.getByText('Page 2 of 3').first()).toBeVisible()
-      await expect.element(page.getByRole('combobox')).toHaveTextContent('20')
+      await expect
+        .element(page.getByRole('combobox', { name: 'Rows per page' }))
+        .toHaveTextContent('20')
       await expect
         .poll(() => getColumnTexts(container, 'Username')?.[0])
         .toBe('user21')

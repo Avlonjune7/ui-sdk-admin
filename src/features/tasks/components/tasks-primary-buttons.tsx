@@ -9,7 +9,11 @@ export function TasksPrimaryButtons() {
       <Button variant='secondary' onClick={() => setOpen('import')}>
         Import <Download aria-hidden='true' />
       </Button>
-      <Button onClick={() => setOpen('create')}>
+      <Button
+        id='create-task'
+        className='scroll-my-20'
+        onClick={() => setOpen('create')}
+      >
         Create <Plus aria-hidden='true' />
       </Button>
     </>

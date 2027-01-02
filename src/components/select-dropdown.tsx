@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/select'
 
 type SelectDropdownProps = {
+  ref?: React.Ref<HTMLButtonElement>
   onValueChange: (value: string) => void
   value: string | undefined
   placeholder?: string
@@ -22,6 +23,7 @@ type SelectDropdownProps = {
 }
 
 export function SelectDropdown({
+  ref,
   value,
   onValueChange,
   isPending,
@@ -34,6 +36,7 @@ export function SelectDropdown({
   const insideFormField = useHasFormFieldContext()
   const trigger = (
     <SelectTrigger
+      ref={ref}
       disabled={disabled}
       aria-label={ariaLabel}
       className={cn(className)}

@@ -39,7 +39,7 @@ export function ChannelMix({
         config={channelChartConfig}
         className='mx-auto h-48 w-full max-w-60'
       >
-        <PieChart>
+        <PieChart title='Revenue by Channel'>
           <ChartTooltip
             content={
               <ChartTooltipContent

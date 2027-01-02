@@ -26,12 +26,12 @@ export function DataTableViewOptions<TData extends RowData>({
           <Button
             variant='filter'
             size='sm'
-            className='ms-auto hidden lg:flex'
+            className='ms-auto max-lg:size-8 max-lg:p-0'
           />
         }
       >
         <Settings2 className='size-4' />
-        View
+        <span className='max-lg:sr-only'>View</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align='end' className='w-37.5'>
         <DropdownMenuGroup>

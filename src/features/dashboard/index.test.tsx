@@ -16,6 +16,26 @@ vi.mock('@/components/layout/app-header', () => ({
 const agent = createAgent()
 
 describe('Dashboard', () => {
+  it('names the interactive charts and shows keyboard focus', async () => {
+    const screen = await render(<Dashboard />)
+    for (const name of [
+      'Revenue Comparison',
+      'Revenue by Channel',
+      'Traffic Overview',
+    ]) {
+      if (name === 'Traffic Overview')
+        await screen.getByRole('tab', { name: 'Analytics' }).click()
+      const chart = screen.getByRole('application', { name })
+      await expect.element(chart).toBeVisible()
+      chart.element().focus()
+      await userEvent.keyboard('{ArrowRight}')
+      await expect.element(chart).toHaveFocus()
+      await expect
+        .element(chart)
+        .toHaveStyle({ outlineStyle: 'solid', outlineWidth: '2px' })
+    }
+  })
+
   it('switches periods via SegmentedControl, updates semantic KPIs, opens Reports meters, exports CSV, and passes UI SDK agent audit', async () => {
     const createObjectUrlSpy = vi.spyOn(URL, 'createObjectURL')
     const anchorClickSpy = vi

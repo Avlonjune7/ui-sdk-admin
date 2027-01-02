@@ -2,9 +2,11 @@ import { themeRadius } from '@/test-utils/theme'
 import { describe, expect, it } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { page, userEvent } from 'vitest/browser'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
+import { CardDescription, CardTitle } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import {
@@ -281,14 +283,48 @@ describe('Rendered theme', () => {
     }
   )
 
+  it.each(['light', 'dark'])(
+    'keeps alert descriptions legible in %s mode',
+    async (theme) => {
+      const variants = ['info', 'success', 'warning', 'destructive'] as const
+      const screen = await render(
+        <div className={theme}>
+          {variants.map((variant) => (
+            <Alert key={variant} variant={variant}>
+              <AlertDescription>{variant}</AlertDescription>
+            </Alert>
+          ))}
+        </div>
+      )
+      for (const variant of variants) {
+        const text = screen.getByText(variant).element()
+        const a = luminance(getComputedStyle(text).color)
+        const b = luminance(
+          getComputedStyle(text.closest('[role="alert"]')!).backgroundColor
+        )
+        expect(
+          (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05),
+          variant
+        ).toBeGreaterThanOrEqual(4.5)
+      }
+    }
+  )
+
   it('orders the semantic typography and nested radius scales consistently', async () => {
     const screen = await render(
       <>
         <span className='text-page-title'>Page</span>
         <span className='text-metric'>123</span>
-        <span className='text-section-title'>Section</span>
-        <span className='text-caption'>Caption</span>
-        <span className='text-micro'>Micro</span>
+        <CardTitle className='text-foreground'>Section</CardTitle>
+        <CardDescription>Caption</CardDescription>
+        <Badge>Micro</Badge>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Column</TableHead>
+            </TableRow>
+          </TableHeader>
+        </Table>
       </>
     )
     const size = (label: string) =>
@@ -298,6 +334,10 @@ describe('Rendered theme', () => {
     expect(size('123')).toBeGreaterThan(size('Section'))
     expect(size('Section')).toBeGreaterThan(size('Caption'))
     expect(size('Caption')).toBeGreaterThan(size('Micro'))
+    expect(size('Column')).toBe(size('Micro'))
+    expect(size('Caption')).toBeLessThan(
+      parseFloat(getComputedStyle(document.body).fontSize)
+    )
 
     const px = (className: string) => parseFloat(themeRadius(className))
     expect(px('rounded-sm')).toBeLessThan(px('rounded-lg'))

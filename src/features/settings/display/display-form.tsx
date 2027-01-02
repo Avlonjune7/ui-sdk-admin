@@ -84,9 +84,12 @@ export function DisplayForm() {
                   onValueChange={field.onChange}
                   className='grid gap-2'
                 >
-                  {items.map((item) => (
+                  {items.map((item, index) => (
                     <Label key={item.id} className='font-normal'>
-                      <Checkbox value={item.id} />
+                      <Checkbox
+                        ref={index === 0 ? field.ref : undefined}
+                        value={item.id}
+                      />
                       {item.label}
                     </Label>
                   ))}

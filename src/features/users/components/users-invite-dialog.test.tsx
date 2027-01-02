@@ -70,6 +70,8 @@ describe('UsersInviteDialog', () => {
     await userEvent.fill(emailInput, 'test@example.com')
 
     const roleSelect = getByRole('combobox', { name: /Role/i })
+    await userEvent.click(submitButton)
+    await expect.element(roleSelect).toHaveFocus()
     await userEvent.click(roleSelect)
     await userEvent.click(getByRole('option', { name: /Superadmin/i }))
 

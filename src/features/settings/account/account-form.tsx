@@ -97,6 +97,7 @@ export function AccountForm() {
               <FormLabel>Date of birth</FormLabel>
               <FormControl>
                 <DatePicker
+                  ref={field.ref}
                   selected={field.value}
                   onSelect={field.onChange}
                   max={todayDate()}
@@ -125,6 +126,7 @@ export function AccountForm() {
                 <div className='w-50'>
                   <FormControl>
                     <ComboboxInput
+                      ref={field.ref}
                       placeholder='Select language'
                       onBlur={field.onBlur}
                     />

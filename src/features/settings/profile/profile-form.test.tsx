@@ -63,6 +63,15 @@ describe('ProfileForm', () => {
       .element(screen.getByText(FORM_MESSAGES.emailEmpty))
       .toBeVisible()
     expect(showSubmittedData).not.toHaveBeenCalled()
+    const username = screen.getByRole('textbox', { name: 'Username' })
+    await expect.element(username).toHaveFocus()
+    await userEvent.fill(username, 'alex')
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Update profile' })
+    )
+    await expect
+      .element(screen.getByRole('combobox', { name: 'Email' }))
+      .toHaveFocus()
   })
 
   it('validates the username and bio as you type', async () => {

@@ -40,43 +40,39 @@ export function DataTableToolbar<TData extends RowData>({
     ) || hasText(globalFilter)
 
   return (
-    <div className='flex items-center justify-between'>
-      <div className='flex min-w-0 flex-1 flex-col-reverse items-start gap-2 sm:flex-row sm:flex-wrap sm:items-center'>
-        <Input
-          aria-label={searchPlaceholder}
-          placeholder={searchPlaceholder}
-          value={(searchValue as string) ?? ''}
-          onChange={({ target }) => {
-            if (searchKey) searchColumn?.setFilterValue(target.value)
-            else table.setGlobalFilter(target.value)
-          }}
-          className='h-8 w-full sm:w-48 lg:w-62.5'
-        />
-        <div className='flex max-w-full flex-wrap gap-2'>
-          {filters.map((filter) => {
-            const column = table.getColumn(filter.columnId)
-            if (!column) return null
-            return (
-              <DataTableFacetedFilter
-                key={filter.columnId}
-                column={column}
-                title={filter.title}
-                options={filter.options}
-              />
-            )
-          })}
-        </div>
-        {isFiltered && (
-          <Button
-            variant='ghost'
-            onClick={onResetFilters}
-            className='h-8 px-2 lg:px-3'
-          >
-            Reset
-            <X className='ms-2 h-4 w-4' />
-          </Button>
-        )}
-      </div>
+    <div className='flex flex-wrap items-center gap-2'>
+      <Input
+        aria-label={searchPlaceholder}
+        placeholder={searchPlaceholder}
+        value={(searchValue as string) ?? ''}
+        onChange={({ target }) => {
+          if (searchKey) searchColumn?.setFilterValue(target.value)
+          else table.setGlobalFilter(target.value)
+        }}
+        className='h-8 w-full max-sm:order-last sm:w-48 lg:w-62.5'
+      />
+      {filters.map((filter) => {
+        const column = table.getColumn(filter.columnId)
+        if (!column) return null
+        return (
+          <DataTableFacetedFilter
+            key={filter.columnId}
+            column={column}
+            title={filter.title}
+            options={filter.options}
+          />
+        )
+      })}
+      {isFiltered && (
+        <Button
+          variant='ghost'
+          onClick={onResetFilters}
+          className='h-8 px-2 lg:px-3'
+        >
+          Reset
+          <X className='ms-2 h-4 w-4' />
+        </Button>
+      )}
       <DataTableViewOptions table={table} />
     </div>
   )

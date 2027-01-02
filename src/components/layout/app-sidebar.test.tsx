@@ -102,6 +102,17 @@ it.each(['ltr', 'rtl'])(
   }
 )
 
+it('allows scrolling to the last compact link on short screens', async () => {
+  await page.viewport(844, 390)
+  const screen = await renderLayout()
+  const rail = screen.container.querySelector('[data-sidebar="content"]')!
+  expect(rail.scrollHeight).toBeGreaterThan(rail.clientHeight)
+  expect(getComputedStyle(rail).overflowY).toBe('auto')
+  rail.scrollTop = rail.scrollHeight
+  const help = screen.getByRole('link', { name: 'Help Center' }).element()
+  expect(help.getBoundingClientRect().bottom).toBeLessThanOrEqual(innerHeight)
+})
+
 it('keeps links focusable in the compact rail', async () => {
   await page.viewport(1280, 900)
   setCookie('sidebar_state', 'true')
@@ -119,15 +130,22 @@ it('keeps links focusable in the compact rail', async () => {
   await expect.element(screen.getByRole('link', { name: 'Apps' })).toHaveFocus()
 })
 
-it('closes the mobile sidebar after navigating to account settings', async () => {
+it('closes the RTL mobile sidebar after navigating to account settings', async () => {
   await page.viewport(390, 844)
+  document.documentElement.dir = 'rtl'
   const screen = await renderLayout()
   const toggle = screen
     .getByRole('banner')
     .getByRole('button', { name: 'Toggle Sidebar' })
   await toggle.click()
   const sheet = screen.getByRole('dialog', { name: 'Sidebar' })
-  await sheet.getByRole('button', { name: 'Settings' }).click()
+  const settings = sheet.getByRole('button', { name: 'Settings' })
+  const chevron = settings
+    .element()
+    .querySelector<SVGSVGElement>('svg:last-child')!
+  await expect.element(chevron).toHaveStyle({ rotate: '180deg' })
+  await settings.click()
+  await expect.element(chevron).toHaveStyle({ rotate: '90deg' })
   await sheet.getByRole('link', { name: 'Account' }).click()
   await expect.element(sheet).not.toBeInTheDocument()
   await expect

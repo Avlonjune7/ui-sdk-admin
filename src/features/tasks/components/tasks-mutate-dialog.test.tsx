@@ -106,6 +106,20 @@ describe('TasksMutateDialog', () => {
     for (const radio of getByRole('radio').elements()) {
       expect(radio).not.toHaveAttribute('aria-describedby')
     }
+
+    await userEvent.fill(getByRole('textbox', { name: 'Title' }), 'New task')
+    await userEvent.click(saveButton)
+    const status = getByRole('combobox', { name: 'Status' })
+    await expect.element(status).toHaveFocus()
+    await userEvent.click(status)
+    await userEvent.click(getByRole('option', { name: 'Todo' }))
+    for (const name of ['Label', 'Priority']) {
+      await userEvent.click(saveButton)
+      await expect
+        .element(getByRole('radiogroup', { name }).getByRole('radio').first())
+        .toHaveFocus()
+      await userEvent.keyboard(' ')
+    }
   })
 
   it('submits create form and shows submitted data', async () => {

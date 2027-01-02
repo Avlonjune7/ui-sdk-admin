@@ -4,11 +4,15 @@ import { Button } from '@/components/ui/button'
 import { Input, InputGroup } from '@/components/ui/input'
 
 type ChatComposerProps = {
+  conversationId: string
   onSend: (message: string) => void
 }
 
-export function ChatComposer({ onSend }: ChatComposerProps) {
-  const [draft, setDraft] = useState('')
+export function ChatComposer({ conversationId, onSend }: ChatComposerProps) {
+  const [drafts, setDrafts] = useState<Record<string, string>>({})
+  const draft = drafts[conversationId] ?? ''
+  const setDraft = (value: string) =>
+    setDrafts((prev) => ({ ...prev, [conversationId]: value }))
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()

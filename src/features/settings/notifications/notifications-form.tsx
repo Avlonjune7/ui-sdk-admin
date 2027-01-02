@@ -67,7 +67,7 @@ export function NotificationsForm() {
                   className='flex flex-col gap-2'
                 >
                   <Label className='font-normal'>
-                    <RadioGroupItem value='all' />
+                    <RadioGroupItem ref={field.ref} value='all' />
                     All new messages
                   </Label>
                   <Label className='font-normal'>

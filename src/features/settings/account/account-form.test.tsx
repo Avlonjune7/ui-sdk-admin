@@ -27,9 +27,9 @@ describe('AccountForm', () => {
 
     await expect.element(dobButton).toHaveAttribute('aria-invalid', 'false')
 
-    await userEvent.click(
-      screen.getByRole('button', { name: /update account/i })
-    )
+    await userEvent.fill(screen.getByRole('textbox', { name: 'Name' }), 'Alex')
+    await submit(screen)
+    await expect.element(dobButton).toHaveFocus()
 
     const message = screen.getByText('Please select your date of birth.')
     await expect.element(message).toBeVisible()
@@ -49,6 +49,10 @@ describe('AccountForm', () => {
 
     await expect.element(message).not.toBeInTheDocument()
     await expect.element(dobButton).toHaveAttribute('aria-invalid', 'false')
+    await submit(screen)
+    await expect
+      .element(screen.getByRole('combobox', { name: 'Language' }))
+      .toHaveFocus()
   })
 
   it('asks for a name, a date of birth and a language when submitted empty', async () => {

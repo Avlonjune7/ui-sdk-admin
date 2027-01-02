@@ -45,6 +45,7 @@ export function Overview({
   return (
     <ChartContainer config={overviewChartConfig} className='h-80 w-full'>
       <AreaChart
+        title='Revenue Comparison'
         data={data}
         margin={{ top: 10, right: 12, left: 4, bottom: 0 }}
       >

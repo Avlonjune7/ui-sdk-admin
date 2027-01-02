@@ -313,7 +313,10 @@ export function Chats() {
                     </div>
                   </div>
                 </div>
-                <ChatComposer onSend={handleSendMessage} />
+                <ChatComposer
+                  conversationId={selectedUser.id}
+                  onSend={handleSendMessage}
+                />
               </div>
             </div>
           ) : (

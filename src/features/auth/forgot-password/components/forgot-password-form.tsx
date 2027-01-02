@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef } from 'react'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -28,32 +28,29 @@ export function ForgotPasswordForm({
   ...props
 }: React.HTMLAttributes<HTMLFormElement>) {
   const navigate = useNavigate()
-  const [isLoading, setIsLoading] = useState(false)
+  const formRef = useRef<HTMLFormElement>(null)
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: { email: '' },
   })
 
-  function onSubmit(data: z.infer<typeof formSchema>) {
-    setIsLoading(true)
+  const { isSubmitting } = form.formState
 
-    toast.promise(sleep(2000), {
-      loading: 'Sending email...',
-      success: () => {
-        setIsLoading(false)
-        form.reset()
-        navigate({ to: '/otp' })
-        return `Email sent to ${data.email}`
-      },
-      error: 'Error',
-    })
+  async function onSubmit(data: z.infer<typeof formSchema>) {
+    await sleep(2000)
+    if (!formRef.current) return
+
+    form.reset()
+    toast.success(`Email sent to ${data.email}`)
+    navigate({ to: '/otp' })
   }
 
   return (
     <Form {...form}>
       <form
-        onSubmit={form.handleSubmit(onSubmit)}
+        ref={formRef}
+        onSubmit={(event) => form.handleSubmit(onSubmit)(event)}
         className={cn('grid gap-2', className)}
         {...props}
       >
@@ -70,9 +67,9 @@ export function ForgotPasswordForm({
             </FormItem>
           )}
         />
-        <Button type='submit' className='mt-2' disabled={isLoading}>
+        <Button type='submit' className='mt-2' disabled={isSubmitting}>
           Continue
-          {isLoading ? (
+          {isSubmitting ? (
             <Loader2 className='animate-spin' />
           ) : (
             <ArrowRight className='rtl:rotate-180' />

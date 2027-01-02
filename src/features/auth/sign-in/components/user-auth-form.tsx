@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef } from 'react'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -40,7 +40,7 @@ export function UserAuthForm({
   redirectTo,
   ...props
 }: UserAuthFormProps) {
-  const [isLoading, setIsLoading] = useState(false)
+  const formRef = useRef<HTMLFormElement>(null)
   const navigate = useNavigate()
   const { auth } = useAuthStore()
 
@@ -52,39 +52,28 @@ export function UserAuthForm({
     },
   })
 
-  function onSubmit(data: z.infer<typeof formSchema>) {
-    setIsLoading(true)
+  const { isSubmitting } = form.formState
 
-    toast.promise(sleep(2000), {
-      loading: 'Signing in...',
-      success: () => {
-        setIsLoading(false)
+  async function onSubmit(data: z.infer<typeof formSchema>) {
+    await sleep(2000)
+    if (!formRef.current) return
 
-        // Mock successful authentication with expiry computed at success time
-        const mockUser = {
-          accountNo: 'ACC001',
-          email: data.email,
-          role: ['user'],
-          exp: Date.now() + 24 * 60 * 60 * 1000, // 24 hours from now
-        }
-
-        // Set user and access token
-        auth.setSession(mockUser, 'mock-access-token')
-
-        // Redirect to the validated internal location or default to dashboard
-        const target = parseRedirectTarget(redirectTo)
-        navigate({ ...target, replace: true })
-
-        return `Welcome back, ${data.email}!`
-      },
-      error: 'Error',
-    })
+    const mockUser = {
+      accountNo: 'ACC001',
+      email: data.email,
+      role: ['user'],
+      exp: Date.now() + 24 * 60 * 60 * 1000,
+    }
+    auth.setSession(mockUser, 'mock-access-token')
+    toast.success(`Welcome back, ${data.email}!`)
+    navigate({ ...parseRedirectTarget(redirectTo), replace: true })
   }
 
   return (
     <Form {...form}>
       <form
-        onSubmit={form.handleSubmit(onSubmit)}
+        ref={formRef}
+        onSubmit={(event) => form.handleSubmit(onSubmit)(event)}
         className={cn('grid gap-3', className)}
         {...props}
       >
@@ -123,14 +112,14 @@ export function UserAuthForm({
         <Button
           type='submit'
           className='mt-2'
-          disabled={isLoading}
+          disabled={isSubmitting}
           focusableWhenDisabled
         >
-          {isLoading ? <Loader2 className='animate-spin' /> : <LogIn />}
+          {isSubmitting ? <Loader2 className='animate-spin' /> : <LogIn />}
           Sign in
         </Button>
 
-        <SocialAuthButtons disabled={isLoading} />
+        <SocialAuthButtons disabled={isSubmitting} />
       </form>
     </Form>
   )

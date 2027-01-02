@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, type RenderResult } from 'vitest-browser-react'
 import { type Locator, userEvent } from 'vitest/browser'
+import { sleep } from '@/lib/utils'
 import { UserAuthForm } from './user-auth-form'
 
 const FORM_MESSAGES = {
@@ -80,6 +81,28 @@ describe('UserAuthForm', () => {
       await expect
         .element(screen.getByText(FORM_MESSAGES.passwordEmpty))
         .toBeInTheDocument()
+    })
+
+    it('ignores a pending sign-in after leaving and reopening the page', async () => {
+      let finish!: () => void
+      vi.mocked(sleep).mockReturnValueOnce(
+        new Promise<void>((resolve) => {
+          finish = resolve
+        })
+      )
+      await userEvent.fill(emailInput, 'a@b.com')
+      await userEvent.fill(passwordInput, '1234567')
+      await userEvent.click(signInButton)
+      await expect
+        .element(signInButton)
+        .toHaveAttribute('aria-disabled', 'true')
+
+      await screen.unmount()
+      await render(<UserAuthForm />)
+      finish()
+      await Promise.resolve()
+      expect(setSessionMock).not.toHaveBeenCalled()
+      expect(navigate).not.toHaveBeenCalled()
     })
 
     it('authenticates and navigates to default route on success', async () => {

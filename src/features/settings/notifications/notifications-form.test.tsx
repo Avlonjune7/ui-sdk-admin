@@ -84,7 +84,9 @@ describe('NotificationsForm', () => {
     for (const radio of screen.getByRole('radio').elements()) {
       expect(radio).not.toHaveAttribute('aria-describedby')
     }
-    screen.getByRole('radio', { name: 'All new messages' }).element().focus()
+    await expect
+      .element(screen.getByRole('radio', { name: 'All new messages' }))
+      .toHaveFocus()
     await userEvent.keyboard('{ArrowDown}')
     await expect
       .element(

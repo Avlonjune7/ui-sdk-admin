@@ -94,9 +94,7 @@ async function sortBy(header: string, direction: 'Asc' | 'Desc') {
 }
 
 async function toggleFacet(filter: string, option: string) {
-  await userEvent.click(
-    page.getByRole('button', { name: filter, exact: false }).first()
-  )
+  await userEvent.click(page.getByRole('combobox', { name: filter }))
   await userEvent.click(
     page.getByRole('option', { name: new RegExp(`^${option}`) })
   )
@@ -293,17 +291,14 @@ describe('TasksTable', () => {
         .element()
         .getBoundingClientRect()
       expect(input.width).toBe(288)
-      for (const name of [
-        /^Status/,
-        /^Priority/,
-        /Go to previous page/,
-        /Go to next page/,
+      for (const control of [
+        page.getByRole('combobox', { name: 'Status' }),
+        page.getByRole('combobox', { name: 'Priority' }),
+        page.getByRole('button', { name: 'View' }),
+        page.getByRole('button', { name: /Go to previous page/ }),
+        page.getByRole('button', { name: /Go to next page/ }),
       ]) {
-        const rect = page
-          .getByRole('button', { name })
-          .first()
-          .element()
-          .getBoundingClientRect()
+        const rect = control.first().element().getBoundingClientRect()
         expect(rect.left).toBeGreaterThanOrEqual(input.left)
         expect(rect.right).toBeLessThanOrEqual(input.right)
       }
@@ -456,12 +451,34 @@ describe('TasksTable', () => {
         .toEqual(['Zip logs'])
     })
 
+    it('keeps multiple applied filters distinct from the keyboard highlight', async () => {
+      await renderTable()
+      await page.getByRole('combobox', { name: 'Status' }).click()
+      const todo = page.getByRole('option', { name: /^Todo/ })
+      const done = page.getByRole('option', { name: /^Done/ })
+      await todo.click()
+      await done.click()
+      await userEvent.keyboard('{ArrowDown}')
+      await expect
+        .element(page.getByRole('listbox'))
+        .toHaveAttribute('aria-multiselectable', 'true')
+      await expect.element(todo).toHaveAttribute('aria-selected', 'true')
+      await expect.element(done).toHaveAttribute('aria-selected', 'true')
+      const canceled = page.getByRole('option', { name: /^Canceled/ })
+      await expect.element(canceled).toHaveAttribute('data-highlighted')
+      await expect.element(canceled).toHaveAttribute('aria-selected', 'false')
+      await userEvent.keyboard('{Tab}')
+      await expect
+        .element(page.getByRole('button', { name: 'Clear Status filters' }))
+        .toHaveFocus()
+      await userEvent.keyboard('{Enter}')
+      expect(router.getSearch()).toEqual({})
+    })
+
     it('shows how many rows each option has', async () => {
       await renderTable()
 
-      await userEvent.click(
-        page.getByRole('button', { name: 'Status' }).first()
-      )
+      await userEvent.click(page.getByRole('combobox', { name: 'Status' }))
       await expect
         .element(page.getByRole('option', { name: /^Todo/ }))
         .toHaveTextContent('Todo2')
@@ -555,7 +572,9 @@ describe('TasksTable', () => {
     it('changes the page size', async () => {
       const { container } = await renderTable(buildTasks(25))
 
-      await userEvent.click(page.getByRole('combobox'))
+      await userEvent.click(
+        page.getByRole('combobox', { name: 'Rows per page' })
+      )
       await userEvent.click(page.getByRole('option', { name: '30' }))
 
       await expect.element(page.getByText('Page 1 of 1').first()).toBeVisible()
@@ -679,6 +698,25 @@ describe('TasksTable', () => {
       await expect.element(page.getByRole('toolbar')).not.toBeInTheDocument()
     })
 
+    it('invalidates a deletion draft when URL filters change the target IDs', async () => {
+      await renderTable()
+      await page.getByRole('checkbox', { name: 'Select all' }).click()
+      router.setSearch({ filter: 'TASK-1001' })
+      await page.getByRole('button', { name: 'Delete selected tasks' }).click()
+      const input = page.getByRole('textbox', { name: /Confirm by typing/ })
+      const submit = page.getByRole('button', { name: 'Delete', exact: true })
+      for (const search of [{ filter: 'TASK-1002' }, {}]) {
+        await userEvent.fill(input, 'DELETE')
+        await expect.element(submit).toBeEnabled()
+        router.setSearch(search)
+        await expect.element(input).toHaveValue('')
+        await expect.element(submit).toBeDisabled()
+      }
+      await expect
+        .element(page.getByRole('heading', { name: 'Delete 5 tasks' }))
+        .toBeVisible()
+    })
+
     it('counts only the selected rows that match the search', async () => {
       await renderTable()
 
@@ -728,7 +766,8 @@ describe('TasksTable', () => {
         .toHaveLength(5)
     })
 
-    it('hides a column from its header menu', async () => {
+    it('restores a hidden column on narrow screens', async () => {
+      await page.viewport(320, 568)
       const { container } = await renderTable()
 
       await userEvent.click(
@@ -737,6 +776,11 @@ describe('TasksTable', () => {
       await userEvent.click(page.getByRole('menuitem', { name: 'Hide' }))
 
       await expect.poll(() => getColumnTexts(container, 'Status')).toBeNull()
+      await page.getByRole('button', { name: 'View' }).click()
+      await page.getByRole('menuitemcheckbox', { name: 'status' }).click()
+      await expect
+        .poll(() => getColumnTexts(container, 'Status'))
+        .toHaveLength(TASKS.length)
     })
   })
 })

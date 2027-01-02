@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, type RenderResult } from 'vitest-browser-react'
 import { userEvent, type Locator } from 'vitest/browser'
+import { sleep } from '@/lib/utils'
 import { ForgotPasswordForm } from './forgot-password-form'
 
 const navigateMock = vi.fn()
@@ -38,6 +39,23 @@ describe('ForgotPasswordForm', () => {
     await expect
       .element(screen.getByText(/^Please enter your email\.$/i))
       .toBeInTheDocument()
+  })
+
+  it('ignores a pending reset after leaving the page', async () => {
+    let finish!: () => void
+    vi.mocked(sleep).mockReturnValueOnce(
+      new Promise<void>((resolve) => {
+        finish = resolve
+      })
+    )
+    await userEvent.fill(emailInput, 'a@b.com')
+    await userEvent.click(continueButton)
+    await expect.element(continueButton).toBeDisabled()
+
+    await screen.unmount()
+    finish()
+    await Promise.resolve()
+    expect(navigateMock).not.toHaveBeenCalled()
   })
 
   it('resets the form and navigates to /otp on success', async () => {

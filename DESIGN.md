@@ -7,7 +7,7 @@
 ## 主题与视觉层级
 
 - 在 [theme.css](./src/styles/theme.css) 统一调整明暗配色、表面层级、字体、圆角、间距和阴影。页面与公共组件优先使用语义类，共享 SDK 与 Tailwind 映射。
-- 正文用 Geist Sans（`text-sm`），中文回退到系统字体，代码与技术标识用 Geist Mono。字阶收拢为 `text-page-title`、`text-metric`、`text-section-title`、`text-caption`、`text-micro` 五档，辅助说明用 `text-muted-foreground`。
+- 正文用 Geist Sans（`text-sm`），中文回退到系统字体，代码与技术标识用 Geist Mono。字阶收拢为 `text-page-title`、`text-metric`、`text-section-title`、`text-caption`、`text-micro` 五档，辅助说明用 `text-muted-foreground`。新增或重命名字阶时，同步更新 [cn 的字号配置](./src/lib/utils.ts)，避免 `tailwind-merge` 把字号和文字颜色当成同一类。
 - 圆角由 `--radius` 派生四级阶梯：`rounded-sm`（标签）< `rounded-lg`（控件与输入框）< `rounded-xl`（卡片、表格、浮层）< `--radius-action`（主次与危险按钮，默认胶囊形）；阴影仅用于浮层。
 - 色彩系统按语义分组：中性表面（`background` / `card` / `sidebar`）、五组状态语义（`info` 蓝、`success` 绿、`warning` 琥珀、`destructive` 红、`neutral` 灰，均配 `base / soft / strong` 三阶，其中 `destructive` 为明暗统一的红底白字）与独立五色图表序列。状态同时用颜色和文字表达，明暗模式下所有状态组合对比度均须达到 [4.5:1](./src/styles/theme.test.tsx)，表单边界与键盘焦点清晰可见。
 

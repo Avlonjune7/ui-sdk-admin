@@ -1,4 +1,3 @@
-import { cn } from '@/lib/utils'
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -14,6 +13,7 @@ type ConfirmDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
   onOpenChangeComplete?: (open: boolean) => void
+  finalFocus?: React.ComponentProps<typeof AlertDialogContent>['finalFocus']
   title: React.ReactNode
   disabled?: boolean
   desc: React.JSX.Element | string
@@ -35,6 +35,7 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
     desc,
     children,
     className,
+    finalFocus,
     confirmText,
     cancelBtnText,
     destructive,
@@ -65,7 +66,7 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
       }}
       onOpenChangeComplete={onOpenChangeComplete}
     >
-      <AlertDialogContent className={cn(className && className)}>
+      <AlertDialogContent className={className} finalFocus={finalFocus}>
         <AlertDialogHeader className='text-start'>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription render={<div />}>

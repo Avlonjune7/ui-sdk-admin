@@ -95,6 +95,40 @@ describe('Tasks Kanban & Detail views', () => {
     ).toBe('done')
   })
 
+  it.each([
+    ['/tasks', 'Open menu for TASK-1001', 'Delete', 'Open menu for TASK-1002'],
+    [
+      '/tasks?view=board',
+      'Board actions for TASK-1001',
+      'Delete task',
+      'Board actions for TASK-1006',
+    ],
+    ['/tasks?filter=TASK-1001', 'Open menu for TASK-1001', 'Delete', 'Create'],
+  ])(
+    'restores focus after cancelling or deleting in %s',
+    async (entry, name, action, next) => {
+      const router = buildTasksRouter(entry)
+      const screen = await render(<RouterProvider router={router} />)
+      const trigger = screen.getByRole('button', { name })
+      const openDialog = async () => {
+        await trigger.click()
+        await screen
+          .getByRole('menuitem', { name: action, exact: true })
+          .click()
+        await expect.element(screen.getByRole('alertdialog')).toBeVisible()
+      }
+      await openDialog()
+      await userEvent.keyboard('{Escape}')
+      await expect.element(trigger).toHaveFocus()
+      await openDialog()
+      await screen.getByRole('button', { name: 'Delete', exact: true }).click()
+      await expect.element(trigger).not.toBeInTheDocument()
+      await expect
+        .element(screen.getByRole('button', { name: next, exact: true }))
+        .toHaveFocus()
+    }
+  )
+
   it('returns focus after cancelling a column draft and starts the next dialog clean', async () => {
     const router = buildTasksRouter('/tasks?view=board&filter=TASK-1001')
     const screen = await render(<RouterProvider router={router} />)

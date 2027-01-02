@@ -123,7 +123,7 @@ function SidebarMenuCollapsible({ item }: { item: NavCollapsible }) {
         {item.icon && <item.icon />}
         <span>{item.title}</span>
         {item.badge && <NavBadge>{item.badge}</NavBadge>}
-        <ChevronRight className='ms-auto transition-transform duration-200 group-data-open/collapsible:rotate-90 rtl:rotate-180' />
+        <ChevronRight className='ms-auto transition-transform duration-200 group-data-open/collapsible:rotate-90 rtl:group-data-closed/collapsible:rotate-180' />
       </CollapsibleTrigger>
       <CollapsibleContent className='CollapsibleContent'>
         <SidebarMenuSub>
@@ -167,7 +167,6 @@ function SidebarMenuCollapsedDropdown({ item }: { item: NavCollapsible }) {
           {item.icon && <item.icon />}
           <span>{item.title}</span>
           {item.badge && <NavBadge>{item.badge}</NavBadge>}
-          <ChevronRight className='ms-auto transition-transform duration-200 group-data-open/collapsible:rotate-90 rtl:rotate-180' />
         </DropdownMenuTrigger>
         <DropdownMenuContent side='end' align='start' sideOffset={4}>
           <DropdownMenuGroup>

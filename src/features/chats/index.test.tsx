@@ -91,7 +91,7 @@ describe('Chats page semantics', () => {
     expect(document.querySelectorAll('h1')).toHaveLength(1)
   })
 
-  it('keeps the draft when switching chats and sends only to the active conversation', async () => {
+  it('keeps drafts separate and clears only the sent conversation', async () => {
     const screen = await render(<Chats />)
     const alex = screen.getByRole('button', { name: /Alex John/ })
     const taylor = screen.getByRole('button', { name: /Taylor Grande/ })
@@ -99,9 +99,10 @@ describe('Chats page semantics', () => {
     const history = screen.getByRole('region', { name: 'Conversation history' })
 
     await userEvent.click(alex)
-    await userEvent.fill(input, '  hello Taylor  ')
+    await userEvent.fill(input, 'Draft for Alex')
     await userEvent.click(taylor)
-    await expect.element(input).toHaveValue('  hello Taylor  ')
+    await expect.element(input).toHaveValue('')
+    await userEvent.fill(input, '  hello Taylor  ')
     await userEvent.click(
       screen.getByRole('button', { name: 'Send message', exact: true })
     )
@@ -110,6 +111,7 @@ describe('Chats page semantics', () => {
     expect(taylor.element().textContent).toMatch(/You: hello Taylor$/)
 
     await userEvent.click(alex)
+    await expect.element(input).toHaveValue('Draft for Alex')
     expect(history.element().textContent).not.toContain('hello Taylor')
   })
 

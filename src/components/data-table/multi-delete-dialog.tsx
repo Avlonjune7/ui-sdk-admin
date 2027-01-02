@@ -35,11 +35,13 @@ export function DataTableMultiDeleteDialog<TData extends RowData>({
   const noun = selectedRows.length > 1 ? entityNamePlural : entityName
   const formId = `${entityNamePlural}-multi-delete-form`
 
-  const handleOpenChange = (nextOpen: boolean) => {
-    if (!nextOpen) {
-      setValue('')
-    }
-    onOpenChange(nextOpen)
+  const targets = open
+    ? JSON.stringify(selectedRows.map((row) => row.id).sort())
+    : ''
+  const [previousTargets, setPreviousTargets] = useState(targets)
+  if (targets !== previousTargets) {
+    setPreviousTargets(targets)
+    setValue('')
   }
 
   const handleDelete = () => {
@@ -50,7 +52,7 @@ export function DataTableMultiDeleteDialog<TData extends RowData>({
     }
 
     const ids = selectedRows.map((row) => row.id)
-    handleOpenChange(false)
+    onOpenChange(false)
     table.setRowSelection((previous) => {
       const next = { ...previous }
       for (const id of ids) delete next[id]
@@ -67,7 +69,7 @@ export function DataTableMultiDeleteDialog<TData extends RowData>({
   return (
     <ConfirmDialog
       open={open}
-      onOpenChange={handleOpenChange}
+      onOpenChange={onOpenChange}
       form={formId}
       disabled={!selectedRows.length || value.trim() !== CONFIRM_WORD}
       title={

@@ -1,10 +1,24 @@
-import { useEffect, useRef } from 'react'
-import { showSubmittedData } from '@/lib/show-submitted-data'
+import { useEffect, useRef, useState } from 'react'
+import { toast } from '@/components/ui/toast'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { useTasksStore } from '../data/tasks-store'
 import { TasksImportDialog } from './tasks-import-dialog'
 import { TasksMutateDialog } from './tasks-mutate-dialog'
 import { useTasks } from './tasks-provider'
+
+function taskMenus() {
+  return Array.from(
+    document.querySelectorAll<HTMLButtonElement>('#content [data-task-menu]')
+  )
+}
+
+function focusAfterDelete(index: number) {
+  const menus = taskMenus()
+  const target =
+    menus[index] ?? menus[index - 1] ?? document.getElementById('create-task')
+  target?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  return target
+}
 
 export function TasksDialogs() {
   const {
@@ -18,6 +32,7 @@ export function TasksDialogs() {
   const createTask = useTasksStore((s) => s.createTask)
   const updateTask = useTasksStore((s) => s.updateTask)
   const deleteTask = useTasksStore((s) => s.deleteTask)
+  const [deletedIndex, setDeletedIndex] = useState<number>()
   const openRef = useRef(open)
   useEffect(() => {
     openRef.current = open
@@ -30,6 +45,7 @@ export function TasksDialogs() {
       openRef.current !== 'delete'
     ) {
       setCurrentRow(null)
+      setDeletedIndex(undefined)
     }
   }
 
@@ -71,15 +87,22 @@ export function TasksDialogs() {
             destructive
             agentConfirm={`Deletes task ${currentRow.id}`}
             open={open === 'delete'}
+            finalFocus={
+              deletedIndex === undefined
+                ? undefined
+                : () => focusAfterDelete(deletedIndex)
+            }
             onOpenChange={(nextOpen) => setOpen(nextOpen ? 'delete' : null)}
             onOpenChangeComplete={clearRowWhenIdle}
             handleConfirm={() => {
+              setDeletedIndex(
+                taskMenus().findIndex(
+                  (menu) => menu.dataset.taskMenu === currentRow.id
+                )
+              )
               deleteTask(currentRow.id)
               setOpen(null)
-              showSubmittedData(
-                currentRow,
-                'The following task has been deleted:'
-              )
+              toast.success(`Deleted ${currentRow.id}`)
             }}
             className='max-w-md'
             title={`Delete this task: ${currentRow.id} ?`}

@@ -7,14 +7,13 @@ const alertVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-card text-card-foreground',
-        info: 'border-info/25 bg-info-soft text-info-strong *:data-[slot=alert-description]:text-info-strong/90',
-        success:
-          'border-success/25 bg-success-soft text-success-strong *:data-[slot=alert-description]:text-success-strong/90',
-        warning:
-          'border-warning/25 bg-warning-soft text-warning-strong *:data-[slot=alert-description]:text-warning-strong/90',
+        default:
+          'bg-card text-card-foreground *:data-[slot=alert-description]:text-muted-foreground',
+        info: 'border-info/25 bg-info-soft text-info-strong',
+        success: 'border-success/25 bg-success-soft text-success-strong',
+        warning: 'border-warning/25 bg-warning-soft text-warning-strong',
         destructive:
-          'border-destructive/25 bg-destructive-soft text-destructive-strong *:data-[slot=alert-description]:text-destructive-strong/90',
+          'border-destructive/25 bg-destructive-soft text-destructive-strong',
       },
     },
     defaultVariants: {
@@ -59,7 +58,7 @@ function AlertDescription({
     <div
       data-slot='alert-description'
       className={cn(
-        'col-start-2 grid justify-items-start gap-1 text-sm text-muted-foreground [&_p]:leading-relaxed',
+        'col-start-2 grid justify-items-start gap-1 text-sm [&_p]:leading-relaxed',
         className
       )}
       {...props}
