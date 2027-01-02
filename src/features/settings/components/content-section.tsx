@@ -13,13 +13,11 @@ export function ContentSection({
   cards,
   children,
 }: ContentSectionProps) {
-  const layout = cards
-    ? 'grid grid-cols-1 gap-cards lg:max-w-3xl'
-    : 'lg:max-w-xl'
+  const layout = cards ? 'grid grid-cols-1 gap-cards' : 'max-w-2xl'
   return (
-    <section className='min-w-0 flex-1 p-1'>
-      <h2 className='text-lg font-medium'>{title}</h2>
-      <p className='text-sm text-muted-foreground'>{desc}</p>
+    <section className='min-w-0 flex-1'>
+      <h2 className='text-section-title'>{title}</h2>
+      <p className='mt-0.5 text-caption text-muted-foreground'>{desc}</p>
       <Separator className='my-4' />
       <div className={layout}>{children}</div>
     </section>

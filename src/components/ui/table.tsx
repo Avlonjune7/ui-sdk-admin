@@ -7,7 +7,12 @@ function Table({
   ...props
 }: React.ComponentProps<'table'> & { frameClassName?: string }) {
   return (
-    <div className={cn('overflow-hidden rounded-xl border', frameClassName)}>
+    <div
+      className={cn(
+        'overflow-hidden rounded-(--radius-surface) border',
+        frameClassName
+      )}
+    >
       <div
         data-slot='table-container'
         className='relative w-full overflow-x-auto'
@@ -76,7 +81,7 @@ function TableHead({ className, ...props }: React.ComponentProps<'th'>) {
     <th
       data-slot='table-head'
       className={cn(
-        'h-10 px-2 text-start align-middle text-xs font-(number:--weight-control) whitespace-nowrap text-muted-foreground',
+        'h-10 px-2 text-start align-middle text-micro font-(number:--weight-control) whitespace-nowrap text-muted-foreground',
         className
       )}
       {...props}

@@ -58,6 +58,7 @@ export function ChannelMix({
             outerRadius={76}
             strokeWidth={2}
             stroke='var(--card)'
+            animationDuration={250}
           >
             {channels.map((entry) => (
               <Cell key={entry.key} fill={entry.color} />

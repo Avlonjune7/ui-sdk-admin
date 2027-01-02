@@ -23,8 +23,9 @@ const FORM_MESSAGES = {
   urlInvalid: 'Please enter a valid URL.',
 } as const
 
-const DEFAULT_BIO = 'I own a computer.'
-const DEFAULT_URLS = ['https://shadcn.com', 'http://twitter.com/shadcn']
+const DEFAULT_BIO =
+  'Workspace administrator focused on design systems and operations.'
+const DEFAULT_URLS = ['https://example.com', 'https://github.com/alexchen']
 
 describe('ProfileForm', () => {
   beforeEach(() => vi.clearAllMocks())
@@ -101,7 +102,7 @@ describe('ProfileForm', () => {
 
     await userEvent.fill(
       screen.getByRole('textbox', { name: 'Username' }),
-      'shadcn'
+      'alex.chen'
     )
     await userEvent.click(screen.getByRole('combobox', { name: 'Email' }))
     await userEvent.click(screen.getByRole('option', { name: 'm@example.com' }))
@@ -111,7 +112,7 @@ describe('ProfileForm', () => {
 
     expect(showSubmittedData).toHaveBeenCalledOnce()
     expect(showSubmittedData).toHaveBeenCalledWith({
-      username: 'shadcn',
+      username: 'alex.chen',
       email: 'm@example.com',
       bio: DEFAULT_BIO,
       urls: DEFAULT_URLS.map((value) => ({ value })),

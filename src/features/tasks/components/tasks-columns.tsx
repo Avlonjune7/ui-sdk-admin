@@ -158,10 +158,8 @@ export const tasksColumns: ColumnDef<DataTableFeatures, Task>[] = [
       }
 
       return (
-        <div className='flex items-center gap-2'>
-          {priority.icon && (
-            <priority.icon className='size-4 text-muted-foreground' />
-          )}
+        <div className={`flex items-center gap-2 ${priority.className}`}>
+          {priority.icon && <priority.icon className='size-4' />}
           <span>{priority.label}</span>
         </div>
       )

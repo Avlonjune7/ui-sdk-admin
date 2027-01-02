@@ -29,7 +29,7 @@ export const statuses = [
   {
     label: 'Backlog',
     value: 'backlog',
-    variant: 'inactive',
+    variant: 'neutral',
     icon: HelpCircle,
   },
   {
@@ -41,7 +41,7 @@ export const statuses = [
   {
     label: 'In Progress',
     value: 'in progress',
-    variant: 'warning',
+    variant: 'info',
     icon: Timer,
   },
   {
@@ -53,7 +53,7 @@ export const statuses = [
   {
     label: 'Canceled',
     value: 'canceled',
-    variant: 'inactive',
+    variant: 'neutral',
     icon: CircleOff,
   },
 ] as const
@@ -63,20 +63,24 @@ export const priorities = [
     label: 'Low',
     value: 'low' as const,
     icon: ArrowDown,
+    className: 'text-muted-foreground',
   },
   {
     label: 'Medium',
     value: 'medium' as const,
     icon: ArrowRight,
+    className: 'text-foreground',
   },
   {
     label: 'High',
     value: 'high' as const,
     icon: ArrowUp,
+    className: 'text-warning-strong',
   },
   {
     label: 'Critical',
     value: 'critical' as const,
     icon: AlertCircle,
+    className: 'font-medium text-destructive-strong',
   },
 ]

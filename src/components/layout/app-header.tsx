@@ -17,8 +17,8 @@ export function AppHeader({ links, ...props }: AppHeaderProps) {
 
   return (
     <Header {...props}>
-      {links && <TopNav links={links} className='me-auto' />}
-      <Search className={links ? '' : 'me-auto'} />
+      {links && <TopNav links={links} />}
+      <Search className='ms-auto' />
       <ThemeSwitch />
       <NotificationBell
         onSelectNotification={(item) => {

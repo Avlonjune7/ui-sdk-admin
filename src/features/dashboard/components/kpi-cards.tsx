@@ -37,9 +37,7 @@ export function KpiCards({ items }: { items: DashboardKpi[] }) {
             </CardHeader>
             <CardContent className='space-y-2 px-5 @max-[290px]/kpi:px-4'>
               <div className='flex flex-wrap items-center justify-between gap-1.5'>
-                <div className='text-page-title tracking-[-0.04em] tabular-nums @max-[290px]/kpi:text-2xl'>
-                  {kpi.value}
-                </div>
+                <div className='text-metric tabular-nums'>{kpi.value}</div>
                 <Badge
                   variant={kpi.positive ? 'success' : 'destructive-soft'}
                   className='px-1.25 tabular-nums'

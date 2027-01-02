@@ -239,10 +239,22 @@ describe('Rendered theme', () => {
   })
 
   it.each(['light', 'dark'])(
-    'keeps all user status labels legible in %s mode',
+    'keeps all semantic and user status badges at >= 4.5:1 contrast in %s mode',
     async (theme) => {
+      const semanticVariants = [
+        'info',
+        'success',
+        'warning',
+        'neutral',
+        'destructive-soft',
+      ] as const
       const screen = await render(
         <div className={theme}>
+          {semanticVariants.map((variant) => (
+            <Badge key={variant} variant={variant}>
+              {variant}
+            </Badge>
+          ))}
           {statuses.map(({ value: status, variant }) => (
             <Badge key={status} variant={variant}>
               {status}
@@ -251,19 +263,50 @@ describe('Rendered theme', () => {
         </div>
       )
 
-      for (const { value: status } of statuses) {
+      const labels = [
+        ...semanticVariants,
+        ...statuses.map(({ value }) => value),
+      ]
+      for (const label of labels) {
         const { color, backgroundColor } = getComputedStyle(
-          screen.getByText(status, { exact: true }).element()
+          screen.getByText(label, { exact: true }).element()
         )
         const a = luminance(color)
         const b = luminance(backgroundColor)
         expect(
           (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05),
-          status
+          label
         ).toBeGreaterThanOrEqual(4.5)
       }
     }
   )
+
+  it('orders the semantic typography and nested radius scales consistently', async () => {
+    const screen = await render(
+      <>
+        <span className='text-page-title'>Page</span>
+        <span className='text-metric'>123</span>
+        <span className='text-section-title'>Section</span>
+        <span className='text-caption'>Caption</span>
+        <span className='text-micro'>Micro</span>
+      </>
+    )
+    const size = (label: string) =>
+      parseFloat(getComputedStyle(screen.getByText(label).element()).fontSize)
+
+    expect(size('Page')).toBeGreaterThan(size('Section'))
+    expect(size('123')).toBeGreaterThan(size('Section'))
+    expect(size('Section')).toBeGreaterThan(size('Caption'))
+    expect(size('Caption')).toBeGreaterThan(size('Micro'))
+
+    const px = (className: string) => parseFloat(themeRadius(className))
+    expect(px('rounded-(--radius-badge)')).toBeLessThan(
+      px('rounded-(--radius-control)')
+    )
+    expect(px('rounded-(--radius-control)')).toBeLessThan(
+      px('rounded-(--radius-surface)')
+    )
+  })
 
   it.each(['ltr', 'rtl'])(
     'preserves the continuous calendar range in %s',

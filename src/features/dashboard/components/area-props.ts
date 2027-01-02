@@ -7,5 +7,6 @@ export function areaProps(dataKey: string) {
     strokeWidth: 1.5,
     fill: color,
     fillOpacity: 0.062,
+    animationDuration: 250,
   }
 }

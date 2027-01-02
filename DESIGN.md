@@ -6,14 +6,14 @@
 
 ## 主题与视觉层级
 
-- 在 [theme.css](./src/styles/theme.css) 统一调整明暗配色、字体、圆角、间距和阴影。页面使用语义类，公共组件共享 SDK 与 Tailwind 映射。
-- 正文用 Geist Sans，中文回退到系统字体，代码与技术标识用 Geist Mono。页面标题用 `text-page-title`，辅助说明用 `text-muted-foreground`。
-- `--radius` 控制基础圆角。标签比输入框紧凑，卡片和表格外框更圆，阴影用于浮层。主次操作和危险按钮共用 `--radius-action`，默认胶囊形。
-- 状态同时用颜色和文字表达。明暗模式下状态文字对比度均须达到 [4.5:1](./src/styles/theme.test.tsx)，表单边界与键盘焦点清晰可见。
+- 在 [theme.css](./src/styles/theme.css) 统一调整明暗配色、表面层级、字体、圆角、间距和阴影。页面与公共组件优先使用语义类，共享 SDK 与 Tailwind 映射。
+- 正文用 Geist Sans（`text-sm`），中文回退到系统字体，代码与技术标识用 Geist Mono。字阶收拢为 `text-page-title`、`text-metric`、`text-section-title`、`text-caption`、`text-micro` 五档，辅助说明用 `text-muted-foreground`。
+- 圆角由 `--radius` 派生四级阶梯：`--radius-badge`（标签）< `--radius-control`（控件与输入框）< `--radius-surface`（卡片、表格、浮层）< `--radius-action`（主次与危险按钮，默认胶囊形）；阴影仅用于浮层。
+- 色彩系统按语义分组：中性表面（`background` / `card` / `surface-subtle` / `sidebar`）、五组状态语义（`info` 蓝、`success` 绿、`warning` 琥珀、`destructive` 红、`neutral` 灰，均配 `base / soft / strong` 三阶）与独立五色图表序列。状态同时用颜色和文字表达，明暗模式下所有状态组合对比度均须达到 [4.5:1](./src/styles/theme.test.tsx)，表单边界与键盘焦点清晰可见。
 
 ## 布局与响应式
 
-- [AppHeader](./src/components/layout/app-header.tsx) 统一搜索、主题、通知与账户操作。桌面侧栏默认折叠为图标栏，移动端用抽屉。
+- [AppHeader](./src/components/layout/app-header.tsx) 统一搜索、主题、通知与账户操作，右侧操作区跨页锚点固定不跳动。桌面侧栏默认折叠为图标栏，移动端用抽屉。
 - [Main](./src/components/layout/main.tsx) 控制内容宽度。[PageHeader](./src/components/layout/page-header.tsx) 组合标题、说明和操作，窄屏自动换行。
 - 同组控件用 `gap-2`，卡片网格用 `gap-cards`，模块之间用 `gap-section` 或 `space-y-section`。短屏用 `short:` 调整布局，确保操作可达。
 - 默认 LTR，边距、定位、边框和圆角使用逻辑方向。RTL 下镜像方向性箭头，侧向浮层按起始端或末端对齐。

@@ -11,18 +11,20 @@ export function Settings() {
       <AppHeader />
 
       <Main className='pb-16'>
-        <div className='short:sr-only'>
-          <PageHeader
-            title='Settings'
-            description='Manage your account preferences, workspace billing, and developer API keys.'
-          />
-          <Separator className='my-4 lg:my-6' />
-        </div>
-        <div className='flex flex-col gap-2 lg:flex-row lg:items-start lg:gap-12'>
-          <aside className='lg:sticky lg:top-4 lg:w-1/5'>
-            <SidebarNav />
-          </aside>
-          <Outlet />
+        <div className='max-w-5xl'>
+          <div className='short:sr-only'>
+            <PageHeader
+              title='Settings'
+              description='Manage your account preferences, workspace billing, and developer API keys.'
+            />
+            <Separator className='my-4 lg:my-6' />
+          </div>
+          <div className='flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-10'>
+            <aside className='lg:sticky lg:top-4 lg:w-52 lg:shrink-0'>
+              <SidebarNav />
+            </aside>
+            <Outlet />
+          </div>
         </div>
       </Main>
     </>

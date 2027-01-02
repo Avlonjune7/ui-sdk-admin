@@ -3,13 +3,18 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
 const alertVariants = cva(
-  'relative w-full rounded-lg border px-4 py-3 text-sm grid has-[>svg]:grid-cols-[calc(var(--spacing)*4)_1fr] grid-cols-[0_1fr] has-[>svg]:gap-x-3 gap-y-0.5 items-start [&>svg]:size-4 [&>svg]:translate-y-0.5 [&>svg]:text-current',
+  'relative w-full rounded-(--radius-surface) border px-4 py-3 text-sm grid has-[>svg]:grid-cols-[calc(var(--spacing)*4)_1fr] grid-cols-[0_1fr] has-[>svg]:gap-x-3 gap-y-0.5 items-start [&>svg]:size-4 [&>svg]:translate-y-0.5 [&>svg]:text-current',
   {
     variants: {
       variant: {
         default: 'bg-card text-card-foreground',
+        info: 'border-info/25 bg-info-soft text-info-strong *:data-[slot=alert-description]:text-info-strong/90',
+        success:
+          'border-success/25 bg-success-soft text-success-strong *:data-[slot=alert-description]:text-success-strong/90',
+        warning:
+          'border-warning/25 bg-warning-soft text-warning-strong *:data-[slot=alert-description]:text-warning-strong/90',
         destructive:
-          'text-destructive bg-card [&>svg]:text-current *:data-[slot=alert-description]:text-destructive-strong',
+          'border-destructive/25 bg-destructive-soft text-destructive-strong *:data-[slot=alert-description]:text-destructive-strong/90',
       },
     },
     defaultVariants: {
