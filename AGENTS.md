@@ -32,6 +32,12 @@
 - **业务页面模块**：`src/features/{dashboard,tasks,users,apps,chats,settings,auth,errors}/*`（含确定性周期联动 Dashboard 与 CSV 导出、`Tasks` 的 `Table ⇄ Kanban` URL 同步双视图与 `/tasks/$taskId` 主从详情页、`Settings` 下的 `Billing & Usage` 与 `API Keys` 权限密钥管理）
 - **浏览器测试严格模式初始化**：[src/test-utils/setup.ts](./src/test-utils/setup.ts)
 
+## 组件来源
+
+- **必须复用**。先查 `src/components/ui/`、共享业务组件及其变体。业务层组合它们，禁止手写同类控件、仿制样式或直接封装同类 SDK 原语。
+- **缺少时先引入官方源码**。按下文查 SDK 文档，再按[新增基础组件](./README.md#新增基础组件)用 `pnpm ui:add <name>` 引入匹配当前底座的 shadcn/ui 组件。只做必要调整，不覆盖既有定制。
+- **例外**。只有核实官方组件和组合都不能满足时才在公共层补缺。按文件记录查过的组件、缺口与适用范围。查询失败或配色不同都不算缺失。禁止把新文件列入历史基线或手填官方记录。
+
 ## UI SDK 核心不变量（严禁破坏）
 
 1. **禁止回退旧原语包**：严禁引入 `radix-ui`、`@radix-ui/*`、`cmdk`、`input-otp`、`react-day-picker`、`sonner`。新增或查阅组件 API 时，**必须先读** `node_modules/@ui-sdk/react/docs/llms.txt` 与对应的 `node_modules/@ui-sdk/react/docs/components/<name>.md`。
@@ -57,4 +63,4 @@
 pnpm check
 ```
 
-`pnpm check` 全核并发执行 `prettier --check .`、`tsc -b`、`eslint .`、`knip`、`vitest run --browser.headless` 与 `vite build`（[scripts/check.mjs](./scripts/check.mjs)），必须全部退出码为 `0`。
+`pnpm check` 全核并发执行 `prettier --check .`、`tsc -b`、`eslint .`、`pnpm check:ui`、`knip`、`vitest run --browser.headless` 与 `vite build`（[scripts/check.mjs](./scripts/check.mjs)），必须全部退出码为 `0`。

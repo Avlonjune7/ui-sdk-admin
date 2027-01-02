@@ -18,6 +18,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { Label } from '@/components/ui/label'
 import {
   Meter,
   MeterIndicator,
@@ -314,7 +315,7 @@ export function SettingsBilling() {
                 className='gap-2.5'
               >
                 {(Object.keys(PLANS) as PlanId[]).map((id) => (
-                  <label
+                  <Label
                     key={id}
                     className='flex items-start gap-3 rounded-xl border p-3 text-sm transition-colors hover:bg-muted/40'
                   >
@@ -330,7 +331,7 @@ export function SettingsBilling() {
                         {PLANS[id].summary}
                       </span>
                     </span>
-                  </label>
+                  </Label>
                 ))}
               </RadioGroup>
             </StepperPanel>

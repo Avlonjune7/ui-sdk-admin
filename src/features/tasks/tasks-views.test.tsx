@@ -247,6 +247,12 @@ describe('Tasks Kanban & Detail views', () => {
       expect(entry.label, `${entry.component} ${entry.ref}`).toBeTruthy()
     }
 
+    const title = 'Confirm acceptance criteria and edge cases'
+    const subtask = screen.getByRole('checkbox', { name: title })
+    await expect.element(subtask).toBeChecked()
+    await screen.getByText(title).click()
+    await expect.element(subtask).not.toBeChecked()
+
     await userEvent.click(screen.getByRole('button', { name: 'Done' }))
     expect(
       useTasksStore.getState().tasks.find((t) => t.id === 'TASK-1001')?.status

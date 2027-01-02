@@ -79,18 +79,20 @@ export function NewChat({ users, onOpenChange, open }: NewChatProps) {
             {selectedUsers.map((user) => (
               <Badge key={user.id} variant='default'>
                 {user.fullName}
-                <button
+                <Button
+                  variant='ghost'
                   type='button'
                   ref={(el) => {
                     if (el) removeButtonRefs.current.set(user.id, el)
                     else removeButtonRefs.current.delete(user.id)
                   }}
-                  className='ms-1 rounded-full ring-offset-background outline-hidden focus:ring-2 focus:ring-ring focus:ring-offset-2'
+                  size='icon-xs'
+                  className='ms-1 size-3 rounded-full border-0 ring-offset-background outline-hidden hover:bg-transparent focus:ring-2 focus:ring-ring focus:ring-offset-2'
                   onClick={() => handleRemoveBadge(user.id)}
                 >
                   <X className='size-3 text-primary-foreground' />
                   <span className='sr-only'>Remove {user.fullName}</span>
-                </button>
+                </Button>
               </Badge>
             ))}
           </div>

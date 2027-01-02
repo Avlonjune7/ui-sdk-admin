@@ -30,6 +30,7 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
+import { Label } from '@/components/ui/label'
 import {
   Progress,
   ProgressIndicator,
@@ -279,7 +280,7 @@ function TaskDetailContent({ taskId }: { taskId: string }) {
 
                 <div className='space-y-2.5'>
                   {subtasks.map((sub) => (
-                    <label
+                    <Label
                       key={sub.id}
                       className='flex items-center gap-3 rounded-lg border p-3 text-sm transition-colors hover:bg-muted/40'
                     >
@@ -294,7 +295,7 @@ function TaskDetailContent({ taskId }: { taskId: string }) {
                       >
                         {sub.title}
                       </span>
-                    </label>
+                    </Label>
                   ))}
                 </div>
               </CardContent>

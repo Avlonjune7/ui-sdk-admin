@@ -11,6 +11,7 @@ const tasks = [
   { name: 'format', command: 'prettier --check .' },
   { name: 'typecheck', command: 'tsc -b --pretty false' },
   { name: 'lint', command: 'eslint .' },
+  { name: 'ui', command: 'pnpm check:ui' },
   { name: 'knip', command: 'knip' },
   { name: 'test', command: 'vitest run --browser.headless' },
   { name: 'build', command: 'vite build' },

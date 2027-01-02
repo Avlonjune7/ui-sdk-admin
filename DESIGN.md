@@ -20,7 +20,7 @@
 
 ## 组件与交互
 
-- 页面组合[公共组件](./src/components/ui/)及其变体。跨页复用的样式归入主题，交互归入公共组件。筛选用 `Button` 或 `SelectTrigger` 的 `filter` 变体，状态用 `Badge` 的语义变体，计数用 `count`。
+- 页面必须组合[公共组件](./src/components/ui/)及其变体。缺少的基础组件按[组件来源](./AGENTS.md#组件来源)从 shadcn/ui 引入后微调。跨页复用的样式归入主题，交互归入公共组件。筛选用 `Button` 或 `SelectTrigger` 的 `filter` 变体，状态用 `Badge` 的语义变体，计数用 `count`。
 - [Table](./src/components/ui/table.tsx) 自带外框与横向滚动。加载时用 `Skeleton`，无结果用 [EmptyState](./src/components/empty-state.tsx)，有筛选时提供一键重置。
 - 编辑用居中弹窗，短屏内容可滚动，关闭后恢复焦点。危险操作用红底白字的 `destructive` 按钮和 [ConfirmDialog](./src/components/confirm-dialog.tsx) 人工确认，提交中锁定关闭。
 - 通知默认位于底部末端。操作反馈不回显密码、验证码或完整密钥。工程约束与验收见 [AGENTS.md](./AGENTS.md)。

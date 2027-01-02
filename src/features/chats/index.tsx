@@ -165,7 +165,8 @@ export function Chats() {
                       : lastConvo.message
                   return (
                     <Fragment key={id}>
-                      <button
+                      <Button
+                        variant='ghost'
                         ref={(el) => {
                           if (!el) return
                           listButtonsRef.current.set(id, el)
@@ -176,7 +177,7 @@ export function Chats() {
                         type='button'
                         className={cn(
                           'group hover:bg-accent hover:text-accent-foreground',
-                          'flex w-full items-center gap-2 rounded-lg p-2 text-start text-sm',
+                          'flex h-auto w-full items-center justify-start gap-2 rounded-lg border-0 p-2 text-start text-sm font-normal whitespace-normal',
                           selectedUser?.id === id && 'sm:bg-muted'
                         )}
                         onClick={() => {
@@ -196,7 +197,7 @@ export function Chats() {
                             {lastMsg}
                           </span>
                         </div>
-                      </button>
+                      </Button>
                       <Separator className='my-1' />
                     </Fragment>
                   )

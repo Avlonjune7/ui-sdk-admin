@@ -30,7 +30,7 @@ pnpm test:browser:install
 pnpm check
 ```
 
-`pnpm check` 全核并发运行 Prettier 格式校验、TypeScript、ESLint、Knip、Vitest 的 Chromium 测试和 Vite 生产构建。全部通过时命令退出码为 `0`，构建产物位于 `dist/`。需要逐项排查时，用 `pnpm check:serial` 按同一清单串行执行，遇到失败即停止。单独运行浏览器测试用 `pnpm test`，查看[配置范围](./vite.config.ts)内的测试覆盖率用 `pnpm test:coverage`，单独构建用 `pnpm build`。
+`pnpm check` 全核并发运行 Prettier 格式校验、TypeScript、ESLint、组件来源检查、Knip、Vitest 的 Chromium 测试和 Vite 生产构建。全部通过时命令退出码为 `0`，构建产物位于 `dist/`。需要逐项排查时，用 `pnpm check:serial` 按同一清单串行执行，遇到失败即停止。单独运行浏览器测试用 `pnpm test`，查看[配置范围](./vite.config.ts)内的测试覆盖率用 `pnpm test:coverage`，单独构建用 `pnpm build`。
 
 ## 技术栈与定制
 
@@ -39,6 +39,22 @@ pnpm check
 - 路由、表格和状态使用 TanStack Router、Table、Query 与 Zustand，HTTP 请求层采用零依赖原生 `fetch` 封装（[api-client.ts](./src/lib/api-client.ts)）。仅与 `VITE_API_BASE_URL` 同源的请求自动携带会话 Token，未配置时使用页面源。表单使用 React Hook Form 与 Zod，图表与图标使用 Recharts 和 Lucide。
 - 本地联调与生产鉴权开关见 [.env.example](./.env.example)：开发服默认将 `/api` 代理至 `VITE_API_PROXY_TARGET`（默认 `http://127.0.0.1:8080`）；设置 `VITE_AUTH_REQUIRED=true` 可开启 `/_authenticated` 路由登录守卫。API Keys 仅在守卫关闭且无会话时提供匿名管理演示，登录后管理操作要求管理员角色。
 - 复制模板后，集中修改 [theme.css](./src/styles/theme.css) 的明暗色板、`--radius`、`--radius-action`、标题与间距变量。公共组件用法和 RTL 约定见 [DESIGN.md](./DESIGN.md)，源码入口与开发约束见 [AGENTS.md](./AGENTS.md)。
+
+## 新增基础组件
+
+仅在项目缺少组件时使用。需安装 [shadcn CLI](https://ui.shadcn.com/docs/cli)（实测 4.24.1），以 Slider 为例。
+
+```bash
+shadcn add slider --dry-run
+pnpm ui:add slider
+shadcn add slider --diff
+```
+
+[引入脚本](./scripts/ui-add.mjs)用母版配置在临时目录执行官方 `shadcn add`，只复制缺少的 UI 层 TSX，复用项目 `cn` 并格式化。核对预览中的额外依赖、样式和 hooks，按需接入。用主题、变体或参数完成微调，接入业务后运行 `pnpm check`。
+
+[来源清单](./scripts/ui-sources.json)随代码提交。旧版定制保留在 `inherited`，新增官方组件自动写入 `shadcn`，包括条目名、生成时的源码 SHA-256 和结构。确需[例外](./AGENTS.md#组件来源)时，在 `exceptions` 以文件名记录 `reason` 和 `structure`（SDK 子路径和 JSX 标签去重排序，空格分隔）。删除组件时同步删除对应记录。
+
+验收离线检查文件登记和结构，ESLint 拦截业务层原生控件、模拟交互和直接引入控件原语。源码摘要供追溯，微调范围和例外理由仍需评审。
 
 ## 已复制旧版的项目如何迁移
 

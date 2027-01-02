@@ -32,6 +32,10 @@ describe('SaaS Settings: Billing & API Keys', () => {
       await screen.getByRole('button', { name: 'Change plan' }).click()
       await document.fonts.ready
       const dialog = screen.getByRole('dialog').element()
+      await screen.getByText('Enterprise', { exact: true }).click()
+      await expect
+        .element(screen.getByRole('radio', { name: /Enterprise/ }))
+        .toBeChecked()
       const steps = dialog.querySelector('[data-slot="stepper-list"]')!
       expect(steps.scrollWidth).toBeLessThanOrEqual(steps.clientWidth)
       await screen.getByRole('button', { name: 'Next' }).click()
