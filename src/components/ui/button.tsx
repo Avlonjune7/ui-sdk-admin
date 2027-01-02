@@ -8,7 +8,7 @@ const buttonVariants = cva('shrink-0', {
     variant: {
       default: '',
       destructive:
-        'border-transparent bg-destructive-solid text-destructive-solid-foreground hover:not-data-disabled:bg-destructive-solid-hover focus-visible:outline-offset-2',
+        'border-transparent bg-destructive text-destructive-foreground hover:not-data-disabled:bg-destructive-hover focus-visible:outline-offset-2',
       outline: '',
       filter: '',
       secondary:

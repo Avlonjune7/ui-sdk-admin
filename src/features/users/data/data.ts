@@ -2,7 +2,7 @@ import { Shield, UserCheck, Users, CreditCard } from 'lucide-react'
 
 export const statuses = [
   { label: 'Active', value: 'active', variant: 'success' },
-  { label: 'Inactive', value: 'inactive', variant: 'inactive' },
+  { label: 'Inactive', value: 'inactive', variant: 'neutral' },
   { label: 'Invited', value: 'invited', variant: 'warning' },
   { label: 'Suspended', value: 'suspended', variant: 'destructive-soft' },
 ] as const

@@ -10,7 +10,6 @@
   --background: #fafafa;
   --foreground: #171717;
   --card: #ffffff;
-  --surface-subtle: #f5f5f5;
   --secondary: #f2f2f2;
   --secondary-foreground: #525252;
   --secondary-hover: #e8e8e8;
@@ -19,8 +18,9 @@
   --muted: var(--secondary);
   --muted-foreground: #5d5d5d;
   --border: #e9e9e9;
-  --border-strong: #d4d4d4;
   --control: #858585;
+  --selection-foreground: #f2f2f2;
+  --sidebar: #f6f6f6;
 
   /* Interactive & semantic status palette (WCAG AA >= 4.5:1 on soft pairs) */
   --link: #0070f3;
@@ -41,24 +41,18 @@
   --neutral: #737373;
   --neutral-soft: #efefef;
   --neutral-strong: #525252;
-  --inactive: var(--neutral-soft);
 
-  --destructive-solid: #ee0000;
-  --destructive-solid-hover: #c50000;
-  --destructive-solid-foreground: #ffffff;
-  --destructive: var(--destructive-solid);
-  --destructive-foreground: var(--destructive-solid-foreground);
+  --destructive: #ee0000;
+  --destructive-hover: #c50000;
+  --destructive-foreground: #ffffff;
   --destructive-soft: #fce7e8;
-  --destructive-strong: var(--destructive-solid-hover);
+  --destructive-strong: #c50000;
 
   --chart-1: var(--foreground);
   --chart-2: #0070f3;
   --chart-3: #16a34a;
   --chart-4: #d97706;
   --chart-5: #7c3aed;
-
-  --selection-foreground: #f2f2f2;
-  --sidebar: #f6f6f6;
 }
 
 .dark {
@@ -67,7 +61,6 @@
   --background: #0a0a0a;
   --foreground: #ededed;
   --card: #161616;
-  --surface-subtle: #1c1c1c;
   --secondary: #262626;
   --secondary-foreground: #b5b5b5;
   --secondary-hover: #333333;
@@ -76,8 +69,9 @@
   --muted: #222222;
   --muted-foreground: #a1a1a1;
   --border: #2b2b2b;
-  --border-strong: #3f3f3f;
   --control: #777777;
+  --selection-foreground: var(--background);
+  --sidebar: #111111;
 
   --link: #52a8ff;
   --link-strong: #80c2ff;
@@ -97,10 +91,7 @@
   --neutral: #8c8c8c;
   --neutral-soft: #222222;
   --neutral-strong: #b3b3b3;
-  --inactive: var(--neutral-soft);
 
-  --destructive: #ff6268;
-  --destructive-foreground: var(--background);
   --destructive-soft: #2b1316;
   --destructive-strong: #ff7b80;
 
@@ -109,9 +100,6 @@
   --chart-3: #34d399;
   --chart-4: #f5a623;
   --chart-5: #a78bfa;
-
-  --selection-foreground: var(--background);
-  --sidebar: #111111;
 }
 
 @theme {
@@ -153,15 +141,10 @@
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
 
-  /* 4-step nested radius scale derived from --radius */
-  --radius-badge: calc(var(--radius) - 4px);
-  --radius-control: var(--radius);
-  --radius-surface: calc(var(--radius) + 4px);
-
-  --radius-sm: var(--radius-badge);
+  --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius-control);
-  --radius-xl: var(--radius-surface);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
   --radius-2xl: calc(var(--radius) + 8px);
 
   --shadow-floating:
@@ -213,7 +196,6 @@
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
-  --color-surface-subtle: var(--surface-subtle);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
@@ -226,10 +208,6 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-solid: var(--destructive-solid);
-  --color-destructive-solid-hover: var(--destructive-solid-hover);
-  --color-destructive-solid-foreground: var(--destructive-solid-foreground);
   --color-control: var(--control);
   --color-link: var(--link);
   --color-link-strong: var(--link-strong);
@@ -245,12 +223,12 @@
   --color-neutral: var(--neutral);
   --color-neutral-soft: var(--neutral-soft);
   --color-neutral-strong: var(--neutral-strong);
-  --color-inactive: var(--inactive);
+  --color-destructive: var(--destructive);
+  --color-destructive-hover: var(--destructive-hover);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-destructive-soft: var(--destructive-soft);
   --color-destructive-strong: var(--destructive-strong);
   --color-border: var(--border);
-  --color-border-strong: var(--border-strong);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-chart-1: var(--chart-1);

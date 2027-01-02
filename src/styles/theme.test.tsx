@@ -300,12 +300,8 @@ describe('Rendered theme', () => {
     expect(size('Caption')).toBeGreaterThan(size('Micro'))
 
     const px = (className: string) => parseFloat(themeRadius(className))
-    expect(px('rounded-(--radius-badge)')).toBeLessThan(
-      px('rounded-(--radius-control)')
-    )
-    expect(px('rounded-(--radius-control)')).toBeLessThan(
-      px('rounded-(--radius-surface)')
-    )
+    expect(px('rounded-sm')).toBeLessThan(px('rounded-lg'))
+    expect(px('rounded-lg')).toBeLessThan(px('rounded-xl'))
   })
 
   it.each(['ltr', 'rtl'])(

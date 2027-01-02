@@ -71,9 +71,9 @@ export function DataTableMultiDeleteDialog<TData extends RowData>({
       form={formId}
       disabled={!selectedRows.length || value.trim() !== CONFIRM_WORD}
       title={
-        <span className='text-destructive'>
+        <span className='text-destructive-strong'>
           <AlertTriangle
-            className='me-1 inline-block stroke-destructive'
+            className='me-1 inline-block stroke-destructive-strong'
             size={18}
           />{' '}
           Delete {selectedRows.length} {noun}

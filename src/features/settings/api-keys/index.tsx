@@ -295,7 +295,7 @@ function ApiKeys({ canManage }: { canManage: boolean }) {
                           type='button'
                           variant='ghost'
                           size='icon'
-                          className='text-destructive hover:text-destructive'
+                          className='text-destructive-strong hover:text-destructive-strong'
                           aria-label={`Revoke ${item.name}`}
                           onClick={() => {
                             setRevokeTarget(item)

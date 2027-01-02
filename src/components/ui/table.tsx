@@ -7,12 +7,7 @@ function Table({
   ...props
 }: React.ComponentProps<'table'> & { frameClassName?: string }) {
   return (
-    <div
-      className={cn(
-        'overflow-hidden rounded-(--radius-surface) border',
-        frameClassName
-      )}
-    >
+    <div className={cn('overflow-hidden rounded-xl border', frameClassName)}>
       <div
         data-slot='table-container'
         className='relative w-full overflow-x-auto'

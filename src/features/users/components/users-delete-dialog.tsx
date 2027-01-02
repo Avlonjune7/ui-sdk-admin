@@ -45,9 +45,9 @@ export function UsersDeleteDialog({
       form='users-delete-form'
       disabled={value.trim() !== currentRow.username}
       title={
-        <span className='text-destructive'>
+        <span className='text-destructive-strong'>
           <AlertTriangle
-            className='me-1 inline-block stroke-destructive'
+            className='me-1 inline-block stroke-destructive-strong'
             size={18}
           />{' '}
           Delete User

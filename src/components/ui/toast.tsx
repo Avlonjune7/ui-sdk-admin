@@ -49,7 +49,9 @@ const icons: Record<ToastType, ReactNode> = {
   warning: (
     <TriangleAlertIcon className='text-warning-strong' aria-hidden='true' />
   ),
-  error: <OctagonXIcon className='text-destructive' aria-hidden='true' />,
+  error: (
+    <OctagonXIcon className='text-destructive-strong' aria-hidden='true' />
+  ),
   loading: (
     <Loader2Icon className='motion-safe:animate-spin' aria-hidden='true' />
   ),

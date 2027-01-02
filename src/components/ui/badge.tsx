@@ -8,7 +8,7 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
 const badgeVariants = cva(
-  'inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-(--radius-badge) border px-1.75 py-0.5 text-micro font-(number:--weight-control) whitespace-nowrap transition-colors aria-invalid:border-destructive [&>svg]:pointer-events-none [&>svg]:size-3',
+  'inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-sm border px-1.75 py-0.5 text-micro font-(number:--weight-control) whitespace-nowrap transition-colors aria-invalid:border-destructive-strong [&>svg]:pointer-events-none [&>svg]:size-3',
   {
     variants: {
       variant: {
@@ -22,11 +22,10 @@ const badgeVariants = cva(
         success: 'border-transparent bg-success-soft text-success-strong',
         warning: 'border-transparent bg-warning-soft text-warning-strong',
         neutral: 'border-transparent bg-neutral-soft text-neutral-strong',
-        inactive: 'border-transparent bg-neutral-soft text-neutral-strong',
         'destructive-soft':
           'border-transparent bg-destructive-soft text-destructive-strong',
         destructive:
-          'border-transparent bg-destructive text-destructive-foreground [a&]:hover:bg-destructive-strong',
+          'border-transparent bg-destructive text-destructive-foreground [a&]:hover:bg-destructive-hover',
         outline:
           'text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground',
       },
